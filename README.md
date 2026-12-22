@@ -2,7 +2,7 @@
 
 Open-source Python library and benchmark of learning-augmented online trading rules: selling rules that use an ML price forecast when it is right, and keep a proven worst-case guarantee when it is wrong. Implements El-Yaniv, Sun et al. (NeurIPS 2021) and PROFILE/ADA-PO (NeurIPS 2024), with adversarial tests that check the bounds.
 
-> **Status:** early development. Weeks 1–3 are complete: the instance engine, the classical algorithms, naive forecast baselines, the Pareto-optimal algorithms of Sun et al. (2021), PROFILE and ADA-PO of Angelopoulos et al. (2024), and adversarial tests of every bound. Real data and ML forecasters arrive next (see the roadmap).
+> **Status:** early development. Weeks 1–4 are complete: the instance engine, the classical algorithms, naive forecast baselines, the Pareto-optimal algorithms of Sun et al. (2021), PROFILE and ADA-PO of Angelopoulos et al. (2024), adversarial tests of every bound, a Binance data loader and ML forecasters. The benchmark experiments come next (see the roadmap).
 
 ## The problem in one paragraph
 
@@ -70,7 +70,8 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.thresholds` | Piecewise threshold functions `φ(w)` (exponential and flat pieces, jumps allowed) and the generic threshold algorithm (OTA, Sun et al. Algorithm 1) |
 | `trustdial.angelopoulos2024` | `Profile` (a step function "if the peak lands here, my ratio must be ≤ t"), `profile_threshold` / `is_feasible` (Algorithm 1, PROFILE: decides feasibility in O(l) and builds the selling curve), `tolerance_profile` (the paper's ±10% profile), `ProfileAlgorithm`, and `AdaPO(r)` (Algorithm 2: adaptive Pareto-optimal) |
 | `trustdial.bounds` | Closed-form ratios from the papers: `√θ` (1-max-search), `α* = 1 + W((θ−1)/e)` (one-way trading), the naive linear-blend robustness, and the Pareto lower bound `θ/γ` |
-| `trustdial.predictors` | Forecasts of the window maximum; for now the "previous window's maximum" used by Sun et al. |
+| `trustdial.data` | Binance public data: `download_klines` (monthly zips with SHA-256 checksum checks, into a local git-ignored folder), `load_klines` (handles millisecond and post-2025 microsecond timestamps, headers, duplicates), and the `trustdial-fetch` command |
+| `trustdial.predictors` | Forecasts of the window maximum that only use past prices: `LastWindowMax` (Sun et al.'s prediction), `GBMPeakForecaster` (gradient-boosted trees on volatility, range and momentum features; optional quantile loss), `walk_forward_forecasts` (retrains on finished windows only) and `forecast_errors` |
 
 ## Roadmap
 
@@ -79,13 +80,21 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | 1 ✅ | Instance engine, El-Yaniv reservation price `√(LU)` and one-way threshold, follow-the-forecast, linear-blend and TWAP baselines, adversarial property tests |
 | 2 ✅ | Sun et al. (2021) Pareto-optimal λ-threshold rules for 1-max-search and one-way trading |
 | 3 ✅ | PROFILE and ADA-PO (Angelopoulos et al. 2024) |
-| 4 | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
+| 4 ✅ | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
 | 5 | Experiments, λ-selection study, write-up, interactive demo |
 | Stretch | Portfolio versions (NeurIPS 2025/2026) |
 
 ## Data policy
 
-Raw market data is **never committed** to this repository. Binance's terms restrict redistribution, so data is downloaded locally from [Binance public data](https://github.com/binance/binance-public-data) by a loader script (Week 4) into `data/`, which is git-ignored.
+Raw market data is **never committed** to this repository. Binance's terms restrict redistribution, so each user downloads it locally from [Binance public data](https://github.com/binance/binance-public-data) into `data/`, which is git-ignored:
+
+```bash
+pip install -e ".[ml]"
+trustdial-fetch BTCUSDT 5m 2021-01 2025-12          # ~60 monthly zips, checksums verified
+python examples/week4_forecasts.py --start 2021-01 --end 2025-12
+```
+
+Prices use each 5-minute candle's close. Intrabar highs are not assumed reachable.
 
 ## Model limits (honest scope)
 
