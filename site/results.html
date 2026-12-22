@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrustDial Results: the selling rules on real Bitcoin and Ethereum weeks</title>
-<meta name="description" content="How every selling rule in TrustDial did on 243 real weeks each of Bitcoin and Ethereum, with three forecasts and two crash tests, and how best to set the trust dial.">
+<meta name="description" content="How every selling rule in TrustDial did on 243 real weeks each of Bitcoin and Ethereum, with three forecasts and two crash tests, how best to set the trust dial, and how the portfolio rules did on eight coins.">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 </head>
@@ -26,7 +26,7 @@
   <div class="wrap">
     <p class="kicker">Results</p>
     <h1>How the rules did on real Bitcoin and Ethereum weeks</h1>
-    <p class="lead">Each rule sold one coin in every week from 2021 to 2025, guided by a forecast of the week's highest price. To test the safety nets, some weeks were made to end in a crash. Here is what happened, week by week, in plain numbers.</p>
+    <p class="lead">Each rule sold one coin in every week from 2021 to 2025, guided by a forecast of the week's highest price. To test the safety nets, some weeks were made to end in a crash. Here is what happened, week by week, in plain numbers. Further down: <a href="#portfolio">portfolio rules on eight coins</a>, with a playground.</p>
     <div class="grid4" id="headline" style="margin-top:22px">
       <div class="card stat"><div class="num-big" id="hWeeks">–</div><h3>weeks per coin</h3><p class="small muted" id="hWeeksText"></p></div>
       <div class="card stat"><div class="num-big" id="hViol">–</div><h3>broken promises</h3><p class="small muted" id="hViolText"></p></div>
@@ -156,9 +156,121 @@
 
 <section>
   <div class="wrap">
-    <p class="kicker">Coming next</p>
-    <h2>Portfolio rules on eight coins</h2>
-    <p class="lead">The results of the portfolio rules (RAM, MOP and POP) on a basket of eight coins, with a small playground, are the next step of this page.</p>
+    <p class="kicker">Portfolio rules</p>
+    <h2 id="portfolio">Investing in eight coins at once</h2>
+    <p class="lead">Here the task is different: keep money spread over eight coins (BTC, ETH, BNB, XRP, ADA, DOGE, LTC and LINK) and move it between them every day. A forecast says which coins will do best tomorrow. The safety net is the <b>floor</b>: the geometric mean of the eight coins' growth, which RAM, MOP and POP are proven never to fall below, whatever the forecast says.</p>
+    <div class="grid4" style="margin-top:18px">
+      <div class="card stat"><div class="num-big" id="pViol">–</div><h3>days below the floor</h3><p class="small muted" id="pViolText"></p></div>
+      <div class="card stat"><div class="num-big" id="pSkill">–</div><h3>top pick right</h3><p class="small muted" id="pSkillText"></p></div>
+      <div class="card stat"><div class="num-big" id="pFees">–</div><h3>lost to fees</h3><p class="small muted" id="pFeesText"></p></div>
+      <div class="card stat"><div class="num-big" id="pPerfect">–</div><h3>with a perfect forecast</h3><p class="small muted" id="pPerfectText"></p></div>
+    </div>
+
+    <div class="card filters" role="group" aria-label="Which year and fees">
+      <div class="filter wide"><span class="flabel">Year (each starts again from 1)</span>
+        <div class="seg five" id="pYear"></div></div>
+      <div class="filter"><span class="flabel">Trading fees</span>
+        <div class="seg" id="pFee"><button type="button" data-v="0" aria-pressed="true">None</button><button type="button" data-v="1" aria-pressed="false">0.1% each way</button></div></div>
+      <p class="small muted fnote" id="pNote"></p>
+    </div>
+
+    <div class="card chart">
+      <h3>Where each rule ended the year</h3>
+      <p class="sub">Wealth at the end of the year, starting from 1. The dashed line is the floor; the shaded zone left of it is where the proven rules may never end up. Hollow rings show the worst of many random forecasts.</p>
+      <div class="plotbox"><svg class="plot" id="pDots" viewBox="0 0 1100 520" role="img" aria-label="Wealth at the end of the year for each portfolio rule, with the floor"></svg><div class="tip" id="tipP" hidden></div></div>
+    </div>
+
+    <div class="card chart" style="margin-top:22px">
+      <h3>Year by year</h3>
+      <p class="sub">Wealth at the end of each year. Blue cells beat simply keeping equal amounts in every coin (rebalancing equally); coral cells did worse. Rows marked with a ✓ never ended a day below the floor.</p>
+      <div class="table-wrap"><table class="nice heat" id="pTable"><thead></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="grid2 rchart" style="margin-top:22px">
+      <div class="card chart">
+        <h3>How good were the forecasts?</h3>
+        <p class="sub">How often each forecast's top coin was the day's best, and the rank correlation between forecast and real order. A blind guess gets 12.5% and 0.</p>
+        <div class="table-wrap"><table class="nice" id="pSkillTable"><thead></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card chart">
+        <h3>What a perfect forecast would earn</h3>
+        <p class="sub">With tomorrow's prices known, wealth grows thousands of times (log scale). Every year MOP beat RAM and stayed above its proven minimum (the short bar).</p>
+        <div class="plotbox"><svg class="plot" id="pPerfectChart" viewBox="0 0 560 400" role="img" aria-label="Wealth with a perfect forecast by year, log scale"></svg><div class="tip" id="tipPerfect" hidden></div></div>
+        <div class="legend" id="pPerfectLegend"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <h3>What this shows</h3>
+      <ul class="findings" id="pFindings">
+        <li><b>The floor held on real data,</b> every day of every year, for every rule that promises it, including the worst of many random forecasts.</li>
+        <li><b>The forecasts had almost no skill:</b> neither the boosted trees nor 7-day momentum ordered the coins better than chance. So the rules mostly stayed near their floor.</li>
+        <li><b>Rebalancing equally beat buy-and-hold every year,</b> and was hard to beat: RAM with the boosted trees beat it in 2 of 5 years without fees, and only in 2024 after fees.</li>
+        <li><b>Fees matter:</b> following a daily forecast means trading a lot. With the boosted trees, POP, which plans for fees, traded half to three-quarters as much as MOP and ended above it after fees every year. With a perfect forecast it ended below MOP: the 2026 paper proves that no rule can be best on every path once there are fees.</li>
+        <li><b>A perfect forecast would be worth a fortune,</b> so all the value is in the forecast, and none of these forecasts had it.</li>
+      </ul>
+    </div>
+
+    <details class="formula">
+      <summary>How this was measured</summary>
+      <ul>
+        <li><b>Data.</b> Binance daily closing prices of the eight coins in USDT, January 2021 to November 2025. Each calendar year starts again from wealth 1. 2021 starts on 2 May, after the boosted trees' 120-day warm-up, and 2025 ends on 30 November.</li>
+        <li><b>The floor (GM)</b> is the geometric mean of the eight coins' growth over the year. RAM (Zhang, Zhao and Zomaya, NeurIPS 2025) never ends a day below it; MOP and POP (the same authors, NeurIPS 2026) are the best rules that keep that promise, without and with fees.</li>
+        <li><b>The forecasts</b>, made from past days only: gradient-boosted trees retrained every 30 days, and 7-day momentum. RAM uses the order of the coins; MOP and POP use the forecast gains themselves. "Random" uses a new random order every day (200 tries for RAM, 50 for MOP).</li>
+        <li><b>The trust dial</b> rows are TrustDial's own addition, not from the papers: a share λ of the money stays in buy-and-hold and the rest follows RAM.</li>
+        <li><b>Fees.</b> 0.1% on each sale and each purchase, so moving a share t of wealth costs 0.2% × t, the 2026 paper's cost model. For rules that ignore fees they are charged after the fact; POP plans for them. The first purchase is free, as in the paper.</li>
+      </ul>
+      <p class="small muted">Made by <code>examples/portfolio_b_benchmark.py</code> and <code>examples/portfolio_c_benchmark.py</code>; saved in <code>results/portfolio_b.csv</code> and <code>results/portfolio_c.csv</code>.</p>
+    </details>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <p class="kicker">Portfolio playground</p>
+    <h2 id="pplay">Try it: how much is a forecast worth?</h2>
+    <p class="lead">Simulate a year of eight coins that move like the real ones, choose how good the forecast is, and watch RAM and MOP against the floor. This runs the real TrustDial code in your browser.</p>
+    <div class="play">
+      <aside class="card controls" aria-label="Portfolio playground controls">
+        <div id="ppStartBox">
+          <p class="small" style="margin-top:0">The playground downloads Python into your browser the first time (about 30 MB), which takes 10 to 30 seconds.</p>
+          <button type="button" class="btn" id="ppStart">Start the playground</button>
+        </div>
+        <div id="ppControls" hidden>
+          <h3>How good is the forecast?</h3>
+          <div class="control">
+            <label for="ppQ">Forecast quality <span class="val" id="ppQv"></span></label>
+            <input id="ppQ" type="range" min="0" max="100" value="50">
+            <div class="ticks"><span>always backwards</span><span>random</span><span>always right</span></div>
+            <div class="hint" id="ppQhint"></div>
+          </div>
+          <h3>Trading fees</h3>
+          <div class="seg three" id="ppFee"><button type="button" data-v="0" aria-pressed="true">None</button><button type="button" data-v="0.001" aria-pressed="false">0.1%</button><button type="button" data-v="0.003" aria-pressed="false">0.3%</button></div>
+          <p class="hint small muted" style="margin:6px 0 0">Charged on each sale and each purchase.</p>
+          <h3>Market</h3>
+          <p style="margin:0"><button type="button" class="small-btn" id="ppNew">Simulate another year</button> <span class="small muted" id="ppSeed"></span></p>
+        </div>
+        <div class="status" id="ppStatus" role="status"></div>
+      </aside>
+      <div class="charts2">
+        <div class="card chart">
+          <h3>Wealth over the year</h3>
+          <p class="sub">Starting from 1, on a log scale. The dashed line is the floor; the shaded zone is below it.</p>
+          <div class="idle" id="ppIdle">
+            <p>Nothing has run yet. The playground starts only when you ask, because it first downloads Python into your browser (about 30 MB, 10 to 30 seconds).</p>
+            <button type="button" class="btn" id="ppStart2">Start the playground</button>
+          </div>
+          <div class="legend" id="ppLegend"></div>
+          <div class="plotbox"><svg class="plot" id="ppChart" hidden viewBox="0 0 760 420" role="img" aria-label="Wealth of each portfolio rule over the simulated year"></svg><div class="tip" id="tipPP" hidden></div></div>
+        </div>
+        <div class="card chart">
+          <h3>At the end of the year</h3>
+          <div class="results" id="ppResults"><p class="muted">Start the playground to see results.</p></div>
+          <p class="note" id="ppNote"></p>
+        </div>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:14px">The simulated coins use the daily averages, swings and co-movements measured on the eight real coins from 2021 to 2025 (Binance Vision data). The forecast is the paper's test forecaster: on each day it is right with some chance, backwards with some chance, and otherwise a random order. MOP gets forecast gains in the same order. POP, which plans for fees, is too slow to run live here; its real results are above.</p>
   </div>
 </section>
 </main>
@@ -166,7 +278,7 @@
 <footer class="site">
   <div class="wrap">
     <div class="logo"><img src="assets/logo.svg" alt="" width="26" height="26"> TrustDial</div>
-    <p>Rules: Sun et al.'s Pareto-optimal one-way and sell-all-at-once rules (Sun, Lee, Hajiesmaili, Wierman and Tsang, NeurIPS 2021); PROFILE and ADA-PO (Elenter, Angelopoulos, Dürr and Lefki, NeurIPS 2024); the one-way threshold rule in the form of Sun et al., whose ratio El-Yaniv, Fiat, Karp and Turpin (2001) proved is the best possible without a forecast; El-Yaniv et al.'s √(LU) reservation price; selling evenly; and following the forecast. TrustDial implements and benchmarks these rules; it did not invent them.</p>
+    <p>Selling rules: Sun et al.'s Pareto-optimal one-way and sell-all-at-once rules (Sun, Lee, Hajiesmaili, Wierman and Tsang, NeurIPS 2021); PROFILE and ADA-PO (Elenter, Angelopoulos, Dürr and Lefki, NeurIPS 2024); the one-way threshold rule in the form of Sun et al., whose ratio El-Yaniv, Fiat, Karp and Turpin (2001) proved is the best possible without a forecast; El-Yaniv et al.'s √(LU) reservation price; selling evenly; and following the forecast. Portfolio rules: RAM (Zhang, Zhao and Zomaya, NeurIPS 2025), MOP and POP (Zhang, Zhao and Zomaya, NeurIPS 2026); the trust-dial split is TrustDial's own addition. TrustDial implements and benchmarks these rules; it did not invent them.</p>
     <p>All results on this page are statistics computed from <a href="https://data.binance.vision/">Binance Vision</a> data, and are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (non-commercial, with credit). TrustDial is not affiliated with or endorsed by Binance.</p>
     <p>Model limits: no fees or market impact, and any fraction can be sold at once. Not financial advice.</p>
   </div>
@@ -174,5 +286,6 @@
 
 <script src="assets/chart.js"></script>
 <script src="assets/results.js"></script>
+<script src="assets/portfolio.js"></script>
 </body>
 </html>

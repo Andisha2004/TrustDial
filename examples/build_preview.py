@@ -8,7 +8,7 @@ copies site/ to DEST and adds a Pyodide folder beside it:
 * python_stdlib.zip and the numpy wheel, stored as base64 text (<name>.b64.txt), which the Playground turns back
   into bytes in the browser;
 * the Python sources under py/ renamed from <name>.py to <name>.py.txt, as such hosts refuse .py files too;
-* a <meta name="trustdial-pyodide" content="pyodide/" data-packed="1"> tag in playground.html that points there.
+* a <meta name="trustdial-pyodide" content="pyodide/" data-packed="1"> tag in playground.html and results.html that points there.
 
 Pyodide (MPL-2.0) and numpy (BSD-3-Clause) are redistributed unchanged. The published website (GitHub Pages) does
 not need this: it keeps using the CDN.
@@ -48,10 +48,11 @@ def build(pyodide: Path, dest: Path, search_note: str | None = None) -> None:
     (out / "README.txt").write_text(NOTE)
     for src in sorted((dest / "py").rglob("*.py")):
         src.rename(src.with_name(src.name + ".txt"))
-    play = dest / "playground.html"
-    html = play.read_text()
-    assert "<head>" in html
-    play.write_text(html.replace("<head>", "<head>\n" + META, 1))
+    for page in ("playground.html", "results.html"):   # both run Python: the Playground and the portfolio playground
+        play = dest / page
+        html = play.read_text()
+        assert "<head>" in html
+        play.write_text(html.replace("<head>", "<head>\n" + META, 1))
     if search_note:
         index = dest / "index.html"
         index.write_text(index.read_text().replace("<head>", f'<head>\n<meta name="claude:search" content="{search_note}">', 1))

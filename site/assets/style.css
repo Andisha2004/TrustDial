@@ -220,6 +220,12 @@ footer.site .logo { color: #fff; font-size: 21px; margin-bottom: 8px; }
 .flabel { font-size: 14px; color: var(--muted); font-style: italic; }
 .filters .seg button { min-height: 38px; font-size: 15px; padding: 4px 10px; }
 .seg.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.idle { display: grid; place-items: center; gap: 14px; text-align: center; min-height: 260px; padding: 24px; border: 1px dashed var(--sky-mid);
+        border-radius: 12px; background: var(--sky-wash); color: var(--muted); font-style: italic; margin-top: 8px; }
+.idle p { max-width: 460px; margin: 0; }
+.seg.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+table.heat td.num { transition: background .2s; }
+#pSkillTable th { white-space: normal; vertical-align: bottom; }
 .fnote { flex-basis: 100%; margin: 0; }
 .rchart { align-items: stretch; }
 .plotbox { position: relative; }
