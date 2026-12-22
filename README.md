@@ -2,7 +2,7 @@
 
 Open-source Python library and benchmark of learning-augmented online trading rules: selling rules that use an ML price forecast when it is right, and keep a proven worst-case guarantee when it is wrong. Implements El-Yaniv, Sun et al. (NeurIPS 2021) and PROFILE/ADA-PO (NeurIPS 2024), with adversarial tests that check the bounds.
 
-> **Status:** Weeks 1–5c are complete: every algorithm, adversarial tests of every bound, a Binance data loader, ML forecasters, a benchmark on real BTC and ETH weeks, and a λ-selection study. **Read the write-up: [docs/WRITEUP.md](docs/WRITEUP.md).** An interactive demo comes next.
+> **Status:** Weeks 1–5 are complete: every algorithm, adversarial tests of every bound, a Binance data loader, ML forecasters, a benchmark on real BTC and ETH weeks, a λ-selection study, a write-up ([docs/WRITEUP.md](docs/WRITEUP.md)) and an interactive demo (below).
 
 ## The problem in one paragraph
 
@@ -73,6 +73,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.data` | Binance public data: `download_klines` (monthly zips with SHA-256 checksum checks, into a local git-ignored folder), `load_klines` (handles millisecond and post-2025 microsecond timestamps, headers, duplicates), and the `trustdial-fetch` command |
 | `trustdial.benchmark` | `run_benchmark` (every rule × forecaster × crash level on the same weeks, ratio = best price / revenue, checks each proven bound on weeks inside `[L, U]`), `default_rules` (all rules, with PROFILE and ADA-PO matched to Sun et al.'s robustness at the same λ), `summarize` (mean, 95th percentile, worst) |
 | `trustdial.lambda_selection` | Ways to set the trust dial λ week by week from past weeks only: `fixed`, `follow_the_leader`, `hedge` (multiplicative weights; the coin is split across λ settings, which `Split` runs exactly), and `best_in_hindsight` as the yardstick, with `regret` and the Hedge regret bound |
+| `docs/demo/` | The interactive demo: `index.html` (page), `demo.py` (Python side, tested in `tests/test_demo.py`) and a copy of the package made by `examples/build_demo.py` |
 | `trustdial.predictors` | Forecasts of the window maximum that only use past prices: `LastWindowMax` (Sun et al.'s prediction), `GBMPeakForecaster` (gradient-boosted trees on volatility, range and momentum features; optional quantile loss), `walk_forward_forecasts` (retrains on finished windows only) and `forecast_errors` |
 
 ## Roadmap
@@ -86,7 +87,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | 5a ✅ | Benchmark on real BTC and ETH weeks (below) |
 | 5b ✅ | λ-selection study (below) |
 | 5c ✅ | Write-up with figures: [docs/WRITEUP.md](docs/WRITEUP.md) |
-| 5d | Interactive demo |
+| 5d ✅ | Interactive demo in the browser (below) |
 | Stretch | Portfolio versions (NeurIPS 2025/2026) |
 
 ## Results: real weeks, 2021–2025 (Week 5a)
@@ -153,6 +154,22 @@ All settings (3 rules × 2 forecasters × 3 crash levels × 2 assets) are in [`r
 ```bash
 python examples/week5b_lambda.py --symbols BTCUSDT ETHUSDT --start 2021-01 --end 2025-11 --out results
 ```
+
+## Interactive demo (Week 5d)
+
+![The demo](docs/demo/screenshot.png)
+
+`docs/demo/` is a single web page: drag the forecast, the true peak and the trust dial λ, and see each rule's selling curve, what it sells along the price path, its ratio, and its worst-case ratio for every possible peak. It runs the library's real Python code in the browser with [Pyodide](https://pyodide.org), so the demo cannot drift from the library. `examples/build_demo.py` copies the package next to the page, and `tests/test_demo.py` fails if the copy differs from `src/trustdial/`.
+
+To run it locally:
+
+```bash
+python examples/build_demo.py        # after changing the library
+cd docs/demo && python -m http.server 8000
+# open http://localhost:8000
+```
+
+It loads Pyodide and numpy (about 25 MB, once) from the jsDelivr CDN. To host it, turn on GitHub Pages for the `docs/` folder; the page is then at `/demo/`. GitHub Pages for a private repository needs a paid GitHub plan.
 
 ## Data policy
 
