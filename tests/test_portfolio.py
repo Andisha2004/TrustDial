@@ -10,7 +10,8 @@ from hypothesis import given, strategies as st
 from trustdial.portfolio import (
     adversarial_rankings, best_asset_in_hindsight, best_switching_in_hindsight, buy_and_hold,
     consistency_floor, constant_rebalanced, geometric_mean_benchmark, noisy_rankings,
-    perfect_rankings, ram,
+    momentum_rankings, perfect_rankings, ram, ranking_accuracy, ranking_features,
+    relatives_from_closes, trust_split, trust_split_floor,
 )
 
 RTOL = 1e-9
@@ -200,3 +201,87 @@ def test_exhaustive_small_case_over_all_rankings():
     best = max(ram(x, [a, b]).final for a in perms for b in perms)
     assert worst >= geometric_mean_benchmark(x) * (1 - RTOL)
     assert math.isclose(best, ram(x, perfect_rankings(x)).final, rel_tol=1e-12)
+
+
+# ------------------------------------------------------------------ trust dial (our addition)
+
+@given(markets(), st.floats(0.0, 1.0))
+def test_trust_split_is_the_mix_and_keeps_both_floors(mk, lam):
+    x, rng = mk
+    r = random_rankings(rng, *x.shape)
+    run = trust_split(x, r, lam)
+    mix = lam * buy_and_hold(x).final + (1 - lam) * ram(x, r).final
+    assert math.isclose(run.final, mix, rel_tol=1e-9)
+    assert run.final >= trust_split_floor(x, lam) * (1 - RTOL)
+    assert trust_split_floor(x, lam) >= geometric_mean_benchmark(x) * (1 - RTOL)
+    good = trust_split(x, perfect_rankings(x), lam).final
+    assert good >= (1 - lam) * consistency_floor(x) * (1 - RTOL)
+    assert np.allclose(run.weights.sum(axis=1), 1) and np.all(run.weights >= 0)
+    growth = (run.weights * x).sum(axis=1)
+    assert np.allclose(run.wealth, np.cumprod(growth), rtol=1e-9)
+
+
+def test_trust_split_endpoints():
+    rng = np.random.default_rng(3)
+    x = np.exp(rng.normal(0, 0.05, size=(60, 4)))
+    r = random_rankings(rng, 60, 4)
+    assert math.isclose(trust_split(x, r, 0.0).final, ram(x, r).final, rel_tol=1e-12)
+    assert math.isclose(trust_split(x, r, 1.0).final, buy_and_hold(x).final, rel_tol=1e-12)
+    with pytest.raises(ValueError):
+        trust_split(x, r, 1.2)
+
+
+# ------------------------------------------------------------------ real-data helpers
+
+def test_relatives_from_closes():
+    c = np.array([[10.0, 2.0], [11.0, 1.0], [11.0, 4.0]])
+    assert np.allclose(relatives_from_closes(c), [[1.1, 0.5], [1.0, 4.0]])
+
+
+def _future_changed(x, i):
+    y = x.copy()
+    y[i:] = np.exp(np.random.default_rng(99).normal(0, 0.3, size=y[i:].shape))
+    return y
+
+
+@pytest.mark.parametrize("make", [lambda x: momentum_rankings(x, 5),
+                                  lambda x: np.array([ranking_features(x, i) for i in range(len(x))])])
+def test_forecasts_use_only_the_past(make):
+    rng = np.random.default_rng(4)
+    x = np.exp(rng.normal(0, 0.05, size=(80, 4)))
+    a, b = make(x), make(_future_changed(x, 50))
+    assert np.array_equal(a[:51], b[:51])  # period 50 may use periods < 50 only
+
+
+def test_gbm_rankings_use_only_the_past():
+    pytest.importorskip("sklearn")
+    from trustdial.portfolio import gbm_rankings
+    rng = np.random.default_rng(5)
+    x = np.exp(rng.normal(0, 0.05, size=(200, 4)))
+    kw = dict(train_window=100, refit_every=20, min_train=60, max_iter=20)
+    a, b = gbm_rankings(x, **kw), gbm_rankings(_future_changed(x, 150), **kw)
+    assert np.array_equal(a[:151], b[:151])
+    assert all(sorted(row) == [0, 1, 2, 3] for row in a)
+
+
+def test_gbm_rankings_learn_a_planted_signal():
+    """If yesterday's winner tends to win again, the model should find it."""
+    pytest.importorskip("sklearn")
+    from trustdial.portfolio import gbm_rankings
+    rng = np.random.default_rng(6)
+    n, m = 400, 4
+    x = np.ones((n, m))
+    x[0] = np.exp(rng.normal(0, 0.02, m))
+    for i in range(1, n):
+        x[i] = np.exp(rng.normal(0, 0.02, m) + 0.6 * np.log(x[i - 1]))
+    r = gbm_rankings(x, train_window=200, refit_every=50, min_train=100, max_iter=50)
+    acc = ranking_accuracy(x[100:], r[100:])
+    assert acc["spearman"] > 0.2 and acc["top_hit"] > 1 / m
+
+
+def test_ranking_accuracy_endpoints():
+    rng = np.random.default_rng(7)
+    x = np.exp(rng.normal(0, 0.05, size=(50, 5)))
+    good, bad = ranking_accuracy(x, perfect_rankings(x)), ranking_accuracy(x, adversarial_rankings(x))
+    assert good["top_hit"] == 1.0 and math.isclose(good["spearman"], 1.0)
+    assert bad["top_hit"] == 0.0 and math.isclose(bad["spearman"], -1.0)

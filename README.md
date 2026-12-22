@@ -56,7 +56,7 @@ Property-based tests ([Hypothesis](https://hypothesis.readthedocs.io)) generate 
 - PROFILE respects every feasible random profile on every path; a flat profile is feasible exactly from `α*` (recovering El-Yaniv's threshold); shrinking the smallest feasible profile by 0.1% makes it infeasible;
 - ADA-PO is `r`-robust, meets the Pareto consistency bound, comes within 2% of both, and earns at least as much as Sun et al. at the first price above the forecast (dominance, Theorem 5.1);
 - no algorithm looks ahead, and each one always sells exactly one unit;
-- portfolio rule RAM (Zhang, Zhao & Zomaya 2025): with **any** ranking forecast, random, backwards or perfect, its wealth never falls below the geometric mean of the assets' own growth; with the perfect ranking it earns at least `1/m` of the best possible wealth (`m` assets), with the paper's exact formula for that wealth; both floors are reached on hand-built worst cases, and a brute force over every ranking of a small market agrees.
+- portfolio rule RAM (Zhang, Zhao & Zomaya 2025): with **any** ranking forecast, random, backwards or perfect, its wealth never falls below the geometric mean of the assets' own growth; with the perfect ranking it earns at least `1/m` of the best possible wealth (`m` assets), with the paper's exact formula for that wealth; both floors are reached on hand-built worst cases, and a brute force over every ranking of a small market agrees; our trust dial is exactly the mix of its two parts and keeps both floors, scaled; the forecasters never look ahead, and the ML ranking finds a planted signal.
 
 Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 
@@ -75,7 +75,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.benchmark` | `run_benchmark` (every rule × forecaster × crash level on the same weeks, ratio = best price / revenue, checks each proven bound on weeks inside `[L, U]`), `default_rules` (all rules, with PROFILE and ADA-PO matched to Sun et al.'s robustness at the same λ), `summarize` (mean, 95th percentile, worst) |
 | `trustdial.lambda_selection` | Ways to set the trust dial λ week by week from past weeks only: `fixed`, `follow_the_leader`, `hedge` (multiplicative weights; the coin is split across λ settings, which `Split` runs exactly), and `best_in_hindsight` as the yardstick, with `regret` and the Hedge regret bound |
 | `docs/demo/` | The interactive demo: `index.html` (page), `demo.py` (Python side, tested in `tests/test_demo.py`) and a copy of the package made by `examples/build_demo.py` |
-| `trustdial.portfolio` | Online portfolio selection with ranking forecasts: `ram` (Zhang, Zhao & Zomaya 2025, Algorithm 1), comparison rules `buy_and_hold`, `constant_rebalanced`, best asset and best switching in hindsight, the two proven floors, and forecasters `perfect_rankings`, `adversarial_rankings`, `noisy_rankings` (the paper's `D_p`) |
+| `trustdial.portfolio` | Online portfolio selection with ranking forecasts: `ram` (Zhang, Zhao & Zomaya 2025, Algorithm 1), comparison rules `buy_and_hold`, `constant_rebalanced`, best asset and best switching in hindsight, the two proven floors, and forecasters `perfect_rankings`, `adversarial_rankings`, `noisy_rankings` (the paper's `D_p`); for real data `relatives_from_closes`, `momentum_rankings`, `gbm_rankings` (walk-forward ML ranking), `ranking_accuracy`; and `trust_split`, our own dial that keeps a share in buy-and-hold (not from the paper) |
 | `trustdial.predictors` | Forecasts of the window maximum that only use past prices: `LastWindowMax` (Sun et al.'s prediction), `GBMPeakForecaster` (gradient-boosted trees on volatility, range and momentum features; optional quantile loss), `walk_forward_forecasts` (retrains on finished windows only) and `forecast_errors` |
 
 ## Roadmap
@@ -91,7 +91,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | 5c ✅ | Write-up with figures: [docs/WRITEUP.md](docs/WRITEUP.md) |
 | 5d ✅ | Interactive demo in the browser (below) |
 | P-A ✅ | Portfolio stretch, part A: RAM and its two guarantees (`examples/portfolio_a_demo.py`) |
-| P-B | RAM on a daily basket of Binance coins with an ML ranking forecaster |
+| P-B ✅ | RAM on a daily basket of 8 Binance coins with an ML ranking forecaster, and our trust dial (above) |
 | P-C | The 2026 robustness–consistency trade-off paper |
 
 ## Results: real weeks, 2021–2025 (Week 5a)
@@ -158,6 +158,17 @@ All settings (3 rules × 2 forecasters × 3 crash levels × 2 assets) are in [`r
 ```bash
 python examples/week5b_lambda.py --symbols BTCUSDT ETHUSDT --start 2021-01 --end 2025-11 --out results
 ```
+
+## Results: portfolios on real coins (portfolio part B)
+
+RAM (Zhang, Zhao & Zomaya 2025) on a daily basket of 8 Binance coins, 2021–2025, one calendar year at a time, with an ML ranking (gradient-boosted trees, past days only) and a 7-day momentum ranking. Full table: [results/portfolio_b_table.md](results/portfolio_b_table.md).
+
+- The proven safety floor held in every year (0 violations).
+- Neither forecast ranked the coins better than chance (rank correlation between −0.04 and +0.05), so RAM stayed close to its floor and beat simply rebalancing to equal weights in only 2 of 5 years (1 after fees). The one strong year (2024: 2.76 against 2.22) came with almost no measured skill.
+- With the ML ranking RAM trades 11–18% of wealth a day; a 0.1% fee cost 3.5–6.5% of wealth per year.
+- Our trust dial (part of the money in buy-and-hold) moves smoothly between the two, as its tests prove; it can't add skill the forecast doesn't have.
+
+The authors' code gives the same RAM wealth as ours on this coin data too (checked outside the repo).
 
 ## Interactive demo (Week 5d)
 
