@@ -86,8 +86,10 @@ class LinearBlendReservation(ReservationPrice):
 
 
 class OneWayThreshold(OnlineAlgorithm):
-    """Optimal prediction-free one-way trading (El-Yaniv et al. 2001; form of
-    Sun et al. 2021, Sec. 2).
+    """Optimal prediction-free one-way trading, in the threshold form of Sun et
+    al. (2021, Sec. 2; derived in Sun et al. 2020). Its ratio alpha* is the
+    optimal one of El-Yaniv et al. (2001, Eq. 29), whose own optimal rule is a
+    different, threat-based one (their Eqs. 8 and 10).
 
     Threshold on the sold fraction w in [0, 1]:
         phi(w) = L + (alpha - 1) * L * exp(alpha * w),
