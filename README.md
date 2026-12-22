@@ -71,6 +71,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.angelopoulos2024` | `Profile` (a step function "if the peak lands here, my ratio must be ≤ t"), `profile_threshold` / `is_feasible` (Algorithm 1, PROFILE: decides feasibility in O(l) and builds the selling curve), `tolerance_profile` (the paper's ±10% profile), `ProfileAlgorithm`, and `AdaPO(r)` (Algorithm 2: adaptive Pareto-optimal) |
 | `trustdial.bounds` | Closed-form ratios from the papers: `√θ` (1-max-search), `α* = 1 + W((θ−1)/e)` (one-way trading), the naive linear-blend robustness, and the Pareto lower bound `θ/γ` |
 | `trustdial.data` | Binance public data: `download_klines` (monthly zips with SHA-256 checksum checks, into a local git-ignored folder), `load_klines` (handles millisecond and post-2025 microsecond timestamps, headers, duplicates), and the `trustdial-fetch` command |
+| `trustdial.benchmark` | `run_benchmark` (every rule × forecaster × crash level on the same weeks, ratio = best price / revenue, checks each proven bound on weeks inside `[L, U]`), `default_rules` (all rules, with PROFILE and ADA-PO matched to Sun et al.'s robustness at the same λ), `summarize` (mean, 95th percentile, worst) |
 | `trustdial.predictors` | Forecasts of the window maximum that only use past prices: `LastWindowMax` (Sun et al.'s prediction), `GBMPeakForecaster` (gradient-boosted trees on volatility, range and momentum features; optional quantile loss), `walk_forward_forecasts` (retrains on finished windows only) and `forecast_errors` |
 
 ## Roadmap
@@ -81,8 +82,39 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | 2 ✅ | Sun et al. (2021) Pareto-optimal λ-threshold rules for 1-max-search and one-way trading |
 | 3 ✅ | PROFILE and ADA-PO (Angelopoulos et al. 2024) |
 | 4 ✅ | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
-| 5 | Experiments, λ-selection study, write-up, interactive demo |
+| 5a ✅ | Benchmark on real BTC and ETH weeks (below) |
+| 5b–d | λ-selection study, write-up, interactive demo |
 | Stretch | Portfolio versions (NeurIPS 2025/2026) |
+
+## Results: real weeks, 2021–2025 (Week 5a)
+
+Binance BTCUSDT and ETHUSDT, 5-minute closes, January 2021 to November 2025: 243 weekly windows per asset. `[L, U]` comes from the previous 4 weeks, widened by 10%, so it is known in advance but can be broken. The table uses only weeks that stayed inside their range (221 BTC and 201 ETH weeks with no crash), because the proven bounds only hold there. The forecast is the GBM quantile model (q = 0.3) from Week 4. "30% crash" means each week, with probability 0.3, its last 10% of prices drop to `L` (the stress test of Sun et al.). Each cell is mean / 95th percentile / worst competitive ratio (1.000 = sold at the week's best price; lower is better).
+
+| Rule | BTC no crash | BTC 30% crash | ETH no crash | ETH 30% crash |
+|---|---|---|---|---|
+| twap | 1.049 / 1.091 / 1.163 | 1.054 / 1.102 / 1.163 | 1.062 / 1.120 / 1.245 | 1.069 / 1.137 / 1.245 |
+| one-way-threshold | 1.048 / 1.102 / 1.134 | 1.077 / 1.179 / 1.357 | 1.059 / 1.121 / 1.195 | 1.097 / 1.233 / 1.456 |
+| reservation-sqrt(LU) | 1.048 / 1.127 / 1.198 | 1.064 / 1.192 / 1.440 | 1.056 / 1.146 / 1.304 | 1.077 / 1.268 / 1.576 |
+| follow-forecast | 1.047 / 1.122 / 1.288 | 1.070 / 1.281 / 1.614 | 1.058 / 1.155 / 1.514 | 1.090 / 1.375 / 1.898 |
+| sun-one-way(lam=0.25) | 1.048 / 1.123 / 1.289 | 1.070 / 1.281 / 1.614 | 1.056 / 1.155 / 1.514 | 1.083 / 1.316 / 1.898 |
+| sun-one-way(lam=0.75) | 1.050 / 1.120 / 1.232 | 1.055 / 1.122 / 1.232 | 1.062 / 1.139 / 1.255 | 1.075 / 1.185 / 1.391 |
+| sun-max-search(lam=0.5) | 1.046 / 1.122 / 1.289 | 1.048 / 1.124 / 1.289 | 1.062 / 1.152 / 1.225 | 1.067 / 1.187 / 1.363 |
+| profile(lam=0.5) | 1.049 / 1.100 / 1.273 | 1.064 / 1.114 / 1.273 | 1.060 / 1.117 / 1.229 | 1.075 / 1.142 / 1.229 |
+| ada-po(lam=0.5) | 1.047 / 1.122 / 1.283 | 1.068 / 1.276 / 1.515 | 1.057 / 1.155 / 1.441 | 1.086 / 1.339 / 1.702 |
+
+What it shows:
+
+- **No proven bound was broken** on any in-range week (0 violations across all 252 summary rows).
+- **Without crashes, every rule averages 5–6% below the week's best price, and the rules differ from each other by under 2%.** The trailing range is narrow (median θ = U/L of 1.51 for BTC and 1.62 for ETH), so a forecast has little room to help.
+- **Crashes separate the rules.** Rules that trust the forecast most (follow-forecast, Sun et al. with λ = 0.25, ADA-PO) have the worst tails: up to 1.61 on BTC and 1.90 on ETH. PROFILE keeps the smallest worst case of the forecast-using rules (1.27 BTC, 1.23 ETH), as Angelopoulos et al. (2024) predict.
+- **TWAP (sell evenly) is a strong simple baseline** on these mild weeks: under crashes it has the lowest worst case on BTC (1.16) and is close to PROFILE on ETH (1.25 vs 1.23). This is reported as measured.
+
+Full numbers for every rule, forecaster (last-week max, GBM, GBM q0.3) and crash level (0, 10%, 30%) are in [`results/benchmark_summary.csv`](results/benchmark_summary.csv). To reproduce them (about 10 minutes):
+
+```bash
+pip install -e ".[ml]"
+python examples/week5_benchmark.py --symbols BTCUSDT ETHUSDT --start 2021-01 --end 2025-11 --out results
+```
 
 ## Data policy
 
