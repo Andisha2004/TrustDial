@@ -169,8 +169,7 @@ conda-meta/
 # Rope project settings
 .ropeproject
 
-# mkdocs/Zensical documentation
-/site
+# mkdocs/Zensical documentation (not used: site/ holds TrustDial's website)
 
 # mypy
 .mypy_cache/
@@ -238,3 +237,6 @@ data/
 !results/nyse_table6_check.csv
 !results/benchmark_summary_sun_crash.csv
 !results/ram2025_table2_check.csv
+
+# The website's data files (computed summaries only, no raw prices) are kept
+!site/data/

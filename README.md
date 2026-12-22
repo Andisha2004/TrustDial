@@ -77,6 +77,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.benchmark` | `run_benchmark` (every rule × forecaster × crash level on the same weeks, ratio = best price / revenue, checks each proven bound on weeks inside `[L, U]`), `default_rules` (all rules, with PROFILE and ADA-PO matched to Sun et al.'s robustness at the same λ), `summarize` (mean, 95th percentile, worst) |
 | `trustdial.lambda_selection` | Ways to set the trust dial λ week by week from past weeks only: `fixed`, `follow_the_leader`, `hedge` (multiplicative weights; the coin is split across λ settings, which `Split` runs exactly), and `best_in_hindsight` as the yardstick, with `regret` and the Hedge regret bound |
 | `docs/demo/` | The interactive demo: `index.html` (page), `demo.py` (Python side, tested in `tests/test_demo.py`) and a copy of the package made by `examples/build_demo.py` |
+| `site/` | The website (in progress): static pages, shared style and charts in `site/assets/`, and data in `site/data/` written by `examples/build_site.py` and tested in `tests/test_site.py` |
 | `trustdial.portfolio` | Online portfolio selection with ranking forecasts: `ram` (Zhang, Zhao & Zomaya 2025, Algorithm 1), comparison rules `buy_and_hold`, `constant_rebalanced`, best asset and best switching in hindsight, the two proven floors, and forecasters `perfect_rankings`, `adversarial_rankings`, `noisy_rankings` (the paper's `D_p`); for real data `relatives_from_closes`, `momentum_rankings`, `gbm_rankings` (walk-forward ML ranking), `ranking_accuracy`; and `trust_split`, our own dial that keeps a share in buy-and-hold (not from the paper) |
 | `trustdial.portfolio_frontier` | The 2026 paper's optimal safe rules: `mop_gm` (Algorithm 1: each period the portfolio the forecast likes best among those that keep wealth above the geometric mean for any forecast), `pop_gm` (Algorithm 2: the same, planning for trading fees), the safe set and its closed-form optimiser (`in_safe_set`, `safe_argmax`, Lemma A.5), `consistency_lower_bound` (Theorem 3.4), and `with_costs` (the paper's fee model, charged after the fact on any run) |
 | `trustdial.predictors` | Forecasts of the window maximum that only use past prices: `LastWindowMax` (Sun et al.'s prediction), `GBMPeakForecaster` (gradient-boosted trees on volatility, range and momentum features; optional quantile loss), `walk_forward_forecasts` (retrains on finished windows only) and `forecast_errors` |
@@ -204,6 +205,16 @@ cd docs/demo && python -m http.server 8000
 ```
 
 It loads Pyodide and numpy (about 25 MB, once) from the jsDelivr CDN. To host it, turn on GitHub Pages for the `docs/` folder; the page is then at `/demo/`. GitHub Pages for a private repository needs a paid GitHub plan.
+
+## Website (in progress)
+
+`site/` is a small static website that explains the project to non-specialists: a Home page with an interactive example, and soon a Playground, Results and Papers page. It needs no server: every number it shows is in `site/data/`, which `examples/build_site.py` computes with the library or reads from `results/`. `tests/test_site.py` fails if those files are stale or a page links to a missing file.
+
+```bash
+python examples/build_site.py        # after changing the library or results/
+cd site && python -m http.server 8000
+# then open http://localhost:8000
+```
 
 ## Data policy
 
