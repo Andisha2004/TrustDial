@@ -99,8 +99,12 @@ def inject_crash(
     to: Optional[float] = None,
 ) -> Instance:
     """With probability ``prob``, crash the last ``tail_frac`` of the window to
-    price ``to`` (default: L). Mirrors the end-of-window crash stress test of
-    Sun et al. (2021)."""
+    price ``to`` (default: L); at least the last price always crashes.
+
+    ``tail_frac=0`` is exactly the stress test of Sun et al. (2021, Sec. 5 and
+    App. B): only the price in the last time slot drops to L. The default, 10%
+    of the window, is a harsher variant of ours: it also removes the chance to
+    sell during the last 10% of the week."""
     if not 0.0 <= prob <= 1.0:
         raise ValueError("prob must be in [0, 1]")
     if rng.random() >= prob:
