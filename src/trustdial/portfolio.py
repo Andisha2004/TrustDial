@@ -258,20 +258,32 @@ def ranking_features(x, i: int) -> np.ndarray:
     return np.hstack([f, f - f.mean(axis=0)])
 
 
-def gbm_rankings(x, train_window: int = 365, refit_every: int = 30, min_train: int = 120,
-                 random_state: int = 0, **gbm_kwargs) -> np.ndarray:
-    """Walk-forward ML ranking: gradient-boosted trees predict each asset's next
-    return from ``ranking_features``; assets are ranked by the prediction.
+def momentum_forecasts(x, lookback: int = 7) -> np.ndarray:
+    """Predicted log return of each asset: its mean log return over the previous
+    ``lookback`` periods (0 with no history). Ranks the same as ``momentum_rankings``."""
+    x = _check_relatives(x)
+    logx = np.vstack([np.zeros((1, x.shape[1])), np.cumsum(np.log(x), axis=0)])
+    out = np.zeros(x.shape)
+    for i in range(1, x.shape[0]):
+        k = min(lookback, i)
+        out[i] = (logx[i] - logx[i - k]) / k
+    return out
 
-    The model is refitted every ``refit_every`` periods on the last
-    ``train_window`` *finished* periods only. Before ``min_train`` periods of
-    history exist, it falls back to ``momentum_rankings``. Needs scikit-learn.
+
+def gbm_forecasts(x, train_window: int = 365, refit_every: int = 30, min_train: int = 120,
+                  random_state: int = 0, **gbm_kwargs) -> np.ndarray:
+    """Walk-forward ML forecast of each asset's next log return.
+
+    Gradient-boosted trees on ``ranking_features``, refitted every ``refit_every``
+    periods on the last ``train_window`` *finished* periods only. Before
+    ``min_train`` periods of history exist, it falls back to ``momentum_forecasts``.
+    Needs scikit-learn.
     """
     from sklearn.ensemble import HistGradientBoostingRegressor
 
     x = _check_relatives(x)
     n, m = x.shape
-    out = momentum_rankings(x)
+    out = momentum_forecasts(x)
     feats = [ranking_features(x, i) for i in range(n)]
     target = np.log(x)
     model = None
@@ -283,8 +295,20 @@ def gbm_rankings(x, train_window: int = 365, refit_every: int = 30, min_train: i
             params = dict(max_iter=200, learning_rate=0.05, max_depth=3, random_state=random_state)
             params.update(gbm_kwargs)
             model = HistGradientBoostingRegressor(**params).fit(X, y)
-        out[i] = np.argsort(-model.predict(feats[i]), kind="stable")
+        out[i] = model.predict(feats[i])
     return out
+
+
+def rankings_from_forecasts(forecasts) -> np.ndarray:
+    """Rank assets by forecast, highest first (ties by index)."""
+    return np.argsort(-np.asarray(forecasts, dtype=float), axis=1, kind="stable")
+
+
+def gbm_rankings(x, train_window: int = 365, refit_every: int = 30, min_train: int = 120,
+                 random_state: int = 0, **gbm_kwargs) -> np.ndarray:
+    """Walk-forward ML ranking: assets ranked by ``gbm_forecasts``. Needs scikit-learn."""
+    return rankings_from_forecasts(gbm_forecasts(x, train_window, refit_every, min_train,
+                                                 random_state, **gbm_kwargs))
 
 
 def ranking_accuracy(x, rankings) -> dict:

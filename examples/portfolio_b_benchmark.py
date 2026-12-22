@@ -10,8 +10,11 @@ over the whole series, so its first 120 days fall back to 7-day momentum; the
 2021 row therefore starts on 1 May 2021.
 
 No trading fees in the main column, as in the paper. Turnover (the share of
-wealth that changes hands per day) and a rough after-fees wealth (0.1% of each
-amount traded, Binance's standard spot fee) are reported alongside. Only summary
+wealth that changes hands per day) and wealth after fees are reported alongside.
+Fees follow the 2026 paper's model (trustdial.portfolio_frontier.with_costs):
+Binance's standard 0.1% spot fee is paid on the sell side *and* the buy side of
+every rebalance, so each period keeps 1 - 0.2% x turnover. (Before part C this
+script charged only one side; that halved the fee cost.) Only summary
 numbers go to results/; no raw market data.
 """
 
@@ -22,6 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from trustdial import download_klines, load_klines
+from trustdial.portfolio_frontier import with_costs
 from trustdial.portfolio import (
     best_asset_in_hindsight, best_switching_in_hindsight, buy_and_hold, consistency_floor,
     constant_rebalanced, gbm_rankings, geometric_mean_benchmark, momentum_rankings,
@@ -39,19 +43,13 @@ ap.add_argument("--out", default="results")
 ap.add_argument("--lams", nargs="+", type=float, default=[0.25, 0.5, 0.75])
 ap.add_argument("--random-draws", type=int, default=200)
 ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--fee", type=float, default=0.001, help="fee per unit traded, for the after-fees column (0.1%%)")
+ap.add_argument("--fee", type=float, default=0.001, help="fee on each sale and each purchase, for the after-fees column (0.1%%)")
 args = ap.parse_args()
 
 
-def per_period_turnover(x, run):
-    drifted = run.weights[:-1] * x[:-1]
-    drifted /= drifted.sum(axis=1, keepdims=True)
-    return 0.5 * np.abs(run.weights[1:] - drifted).sum(axis=1)
-
-
 def after_fees(run, x, fee):
-    """Rough wealth after fees: each period loses ``fee`` times the share of wealth traded."""
-    return float(run.final * np.prod(1 - fee * per_period_turnover(x, run)))
+    """Wealth after paying ``fee`` on every sale and every purchase (the paper's Phi)."""
+    return float(with_costs(run, x, fee, fee)[-1])
 
 
 def turnover(x, run):
@@ -141,7 +139,7 @@ for yr in sorted({r["year"] for r in rows}):
         if r.get("turnover") is not None:
             extra += f"  turnover {r['turnover']:.1%}/day"
         if "after_fees" in r:
-            extra += f"  after {args.fee:.1%} fees {r['after_fees']:.4g}"
+            extra += f"  after {args.fee:.1%} fees per side {r['after_fees']:.4g}"
         print(f"  {r['rule']:34s} {r['wealth']:10.4g}{extra}")
 broken = [r for r in rows if r["floor_ok"] is False or r.get("worst_ok") is False]
 print(f"\nfloor violations: {len(broken)}; wrote {out}/portfolio_b.csv ({len(rows)} rows)")

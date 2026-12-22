@@ -4,6 +4,8 @@
 
 - **Portfolio stretch, part A:** `trustdial.portfolio` with RAM (Zhang, Zhao & Zomaya, NeurIPS 2025, Algorithm 1), buy-and-hold and constant-rebalanced comparison rules, the two proven floors, and the paper's synthetic ranking forecaster `D_p`. Property tests check both parts of Theorem 2.1; `examples/portfolio_a_demo.py` (PR #11).
 - **Portfolio stretch, part B:** real-data helpers (`relatives_from_closes`), ranking forecasters (`momentum_rankings`, walk-forward `gbm_rankings`, `ranking_accuracy`), and `trust_split`, our own dial between buy-and-hold and RAM. `examples/portfolio_b_benchmark.py` runs 8 Binance coins, 2021–2025; results in `results/portfolio_b_table.md`.
+- **Portfolio stretch, part C:** `trustdial.portfolio_frontier` with the 2026 paper's rules (Zhang, Zhao & Zomaya, NeurIPS 2026): `mop_gm` (Algorithm 1), `pop_gm` (Algorithm 2, fee-aware, solved exactly by an interior-point method), the safe set and its closed-form optimiser, the consistency bound and the paper's fee model `with_costs`. Tests for each result in the paper, its worked example, and cross-checks of the POP solver against brute force and an independent conic solver. `examples/portfolio_c_benchmark.py`; results in `results/portfolio_c_table.md`. `gbm_rankings` now builds on new `momentum_forecasts` and `gbm_forecasts` (same rankings as before).
+- **Fix (part B fees):** `examples/portfolio_b_benchmark.py` charged the 0.1% fee on one side of each trade only, which halved the fee cost. It now uses the paper's cost model (fee on each sale and each purchase); `results/portfolio_b_table.md` and the README are corrected (fees cost RAM with the ML ranking 7–13% of wealth a year, not 3.5–6.5%).
 
 ## 0.1.0 (2026-12-22)
 
