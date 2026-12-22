@@ -372,3 +372,14 @@ a.term:hover, a.term:focus-visible { color: var(--blue); text-decoration-color: 
 .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .jump a { padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); text-decoration: none; color: var(--blue); font-weight: 700; }
 .jump a:hover { border-color: var(--orange); }
+.takeaway { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--sky-pale) 65%, var(--card)); border-left: 4px solid var(--blue); font-size: 16.5px; line-height: 1.5; }
+.takeaway b { color: var(--ink); }
+.takeaway .where { display: block; margin-top: 6px; font-size: 14.5px; color: var(--muted); font-style: italic; }
+.card p.why { margin-top: 10px; font-size: 15.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+.card p.why b { color: var(--orange); }
+.sub b { color: var(--ink); font-style: normal; }
+.cols { margin: 12px 0 0; padding-left: 20px; }
+.cols li { margin: 3px 0; }
+.cols b { color: var(--ink); }
+.helpfilters { margin-top: 10px; }
+.helpfilters summary { cursor: pointer; color: var(--blue); font-style: italic; }
