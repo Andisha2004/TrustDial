@@ -55,7 +55,8 @@ Property-based tests ([Hypothesis](https://hypothesis.readthedocs.io)) generate 
 - brittleness (Elenter et al. 2024): forecast the peak exactly and the one-way rule scores `≤ η`; miss it by 0.01% and it drops to about `γ`;
 - PROFILE respects every feasible random profile on every path; a flat profile is feasible exactly from `α*` (recovering El-Yaniv's threshold); shrinking the smallest feasible profile by 0.1% makes it infeasible;
 - ADA-PO is `r`-robust, meets the Pareto consistency bound, comes within 2% of both, and earns at least as much as Sun et al. at the first price above the forecast (dominance, Theorem 5.1);
-- no algorithm looks ahead, and each one always sells exactly one unit.
+- no algorithm looks ahead, and each one always sells exactly one unit;
+- portfolio rule RAM (Zhang, Zhao & Zomaya 2025): with **any** ranking forecast, random, backwards or perfect, its wealth never falls below the geometric mean of the assets' own growth; with the perfect ranking it earns at least `1/m` of the best possible wealth (`m` assets), with the paper's exact formula for that wealth; both floors are reached on hand-built worst cases, and a brute force over every ranking of a small market agrees.
 
 Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 
@@ -74,6 +75,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.benchmark` | `run_benchmark` (every rule × forecaster × crash level on the same weeks, ratio = best price / revenue, checks each proven bound on weeks inside `[L, U]`), `default_rules` (all rules, with PROFILE and ADA-PO matched to Sun et al.'s robustness at the same λ), `summarize` (mean, 95th percentile, worst) |
 | `trustdial.lambda_selection` | Ways to set the trust dial λ week by week from past weeks only: `fixed`, `follow_the_leader`, `hedge` (multiplicative weights; the coin is split across λ settings, which `Split` runs exactly), and `best_in_hindsight` as the yardstick, with `regret` and the Hedge regret bound |
 | `docs/demo/` | The interactive demo: `index.html` (page), `demo.py` (Python side, tested in `tests/test_demo.py`) and a copy of the package made by `examples/build_demo.py` |
+| `trustdial.portfolio` | Online portfolio selection with ranking forecasts: `ram` (Zhang, Zhao & Zomaya 2025, Algorithm 1), comparison rules `buy_and_hold`, `constant_rebalanced`, best asset and best switching in hindsight, the two proven floors, and forecasters `perfect_rankings`, `adversarial_rankings`, `noisy_rankings` (the paper's `D_p`) |
 | `trustdial.predictors` | Forecasts of the window maximum that only use past prices: `LastWindowMax` (Sun et al.'s prediction), `GBMPeakForecaster` (gradient-boosted trees on volatility, range and momentum features; optional quantile loss), `walk_forward_forecasts` (retrains on finished windows only) and `forecast_errors` |
 
 ## Roadmap
@@ -88,7 +90,9 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | 5b ✅ | λ-selection study (below) |
 | 5c ✅ | Write-up with figures: [docs/WRITEUP.md](docs/WRITEUP.md) |
 | 5d ✅ | Interactive demo in the browser (below) |
-| Stretch | Portfolio versions (NeurIPS 2025/2026) |
+| P-A ✅ | Portfolio stretch, part A: RAM and its two guarantees (`examples/portfolio_a_demo.py`) |
+| P-B | RAM on a daily basket of Binance coins with an ML ranking forecaster |
+| P-C | The 2026 robustness–consistency trade-off paper |
 
 ## Results: real weeks, 2021–2025 (Week 5a)
 
@@ -193,9 +197,10 @@ The model is stylised: no market impact or fees, any fraction can be sold instan
 - B. Sun, R. Lee, M. Hajiesmaili, A. Wierman, D. H. K. Tsang. *Pareto-Optimal Learning-Augmented Algorithms for Online Conversion Problems.* NeurIPS 2021. [arXiv:2109.01556](https://arxiv.org/abs/2109.01556)
 - A. Elenter, S. Angelopoulos, C. Dürr, Y. Lefki. *Overcoming Brittleness in Pareto-Optimal Learning Augmented Algorithms.* NeurIPS 2024. [arXiv:2408.04122](https://arxiv.org/abs/2408.04122)
 - M. Mitzenmacher, S. Vassilvitskii. *Algorithms with Predictions.* 2020. [arXiv:2006.09123](https://arxiv.org/abs/2006.09123)
-- Portfolio extensions (stretch goal): [NeurIPS 2025 poster](https://neurips.cc/virtual/2025/poster/115052), [NeurIPS 2026 poster](https://neurips.cc/virtual/2026/poster/150779). Authors not yet verified.
+- Z. Zhang, T. Zhao, A. Zomaya. *Online Portfolio Selection with ML Predictions.* NeurIPS 2025. [Proceedings](https://papers.neurips.cc/paper_files/paper/2025/hash/76981cb7a06b5ad53639f5bbe9924388-Abstract-Conference.html)
+- Z. Zhang, T. Zhao, A. Zomaya. *Learning-Augmented Online Portfolio Selection: Optimal Robustness-Consistency Tradeoffs.* NeurIPS 2026. [Poster page](https://neurips.cc/virtual/2026/poster/150779) (not implemented yet)
 
-This project **implements and benchmarks** these published algorithms; it does not claim to have invented them. As of December 2026 we found no code linked from either core paper's arXiv or NeurIPS page.
+This project **implements and benchmarks** these published algorithms; it does not claim to have invented them. As of December 2026 we found no code linked from either conversion paper's arXiv or NeurIPS page. The 2025 portfolio paper links its authors' code ([mroymd/OPML](https://github.com/mroymd/OPML), no licence, so nothing was copied); our `ram` was written from the paper and gives the same final wealth as theirs, to every printed digit, on the paper's six NYSE asset groups.
 
 ## Citing
 

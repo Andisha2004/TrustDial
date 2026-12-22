@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Portfolio stretch, part A:** `trustdial.portfolio` with RAM (Zhang, Zhao & Zomaya, NeurIPS 2025, Algorithm 1), buy-and-hold and constant-rebalanced comparison rules, the two proven floors, and the paper's synthetic ranking forecaster `D_p`. Property tests check both parts of Theorem 2.1; `examples/portfolio_a_demo.py`.
+
 ## 0.1.0 (2026-12-22)
 
 First release.

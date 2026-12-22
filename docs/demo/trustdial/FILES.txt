@@ -7,6 +7,7 @@ core.py
 data.py
 instances.py
 lambda_selection.py
+portfolio.py
 predictors.py
 sun2021.py
 thresholds.py
