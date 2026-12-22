@@ -17,6 +17,7 @@
       <a href="playground.html">Playground</a>
       <a href="results.html">Results</a>
       <a href="papers.html" aria-current="page">Papers</a>
+      <a href="glossary.html">Glossary</a>
     </nav>
   </div>
 </header>
@@ -26,7 +27,7 @@
   <div class="wrap">
     <p class="kicker">Papers</p>
     <h1>The research behind every rule</h1>
-    <p class="lead">TrustDial did not invent any of these rules. It implements them from five published papers, tests them against the papers' own promises, and benchmarks them on real prices. Each card says, in plain words, what the paper proved, what TrustDial built from it, and what we found when we checked our code against the full paper.</p>
+    <p class="lead">TrustDial did not invent any of these rules. It implements them from five published papers, tests them against the papers' own promises, and benchmarks them on real prices. Each card opens with the paper's idea in one sentence, then says what it proved, what TrustDial built from it, and what we found when we checked our code against the full paper. Hard words are explained in the <a href="glossary.html">glossary</a>.</p>
     <div class="timeline" aria-label="The five papers by year">
       <a href="#elyaniv2001"><b>2001</b><span>El-Yaniv et al.</span></a>
       <a href="#sun2021"><b>2021</b><span>Sun et al.</span></a>
@@ -41,7 +42,7 @@
   <div class="wrap">
     <p class="kicker">Selling one coin</p>
     <h2>Three papers on when to sell</h2>
-    <p class="lead">You must sell one coin within a week. Prices stay between a known low L and high U, and θ = U / L measures how wide that range is. A rule's <b>ratio</b> is the week's best price divided by the average price the rule sold at: 1 is perfect, and lower is better.</p>
+    <p class="lead">You must sell one coin within a week. Prices stay between a known low L and high U, and <a class="term" href="glossary.html#theta">θ = U / L</a> measures how wide that <a class="term" href="glossary.html#range">range</a> is. A rule's <a class="term" href="glossary.html#ratio">ratio</a> is the week's best price divided by the average price the rule sold at: 1 is perfect, and lower is better.</p>
 
     <article class="card paper" id="elyaniv2001">
       <div class="paper-head">
@@ -51,6 +52,7 @@
           <p class="authors">Ran El-Yaniv, Amos Fiat, Richard M. Karp and G. Turpin · <i>Algorithmica</i> 30, pages 101–139</p>
         </div>
       </div>
+      <p class="inshort"><b>In one sentence:</b> Without any forecast, how close to the best price can a seller be sure to get? This paper found the exact answer.</p>
       <p class="links"><a href="https://doi.org/10.1007/s00453-001-0003-0">Paper (Springer, DOI)</a></p>
       <div class="paper-grid">
         <div><h4>What it proved</h4><p>The best possible ratios when you have <b>no forecast</b>. Selling everything at once, the best rule waits for the price √(LU) and has ratio √θ. Selling a little at a time does better: its best ratio grows only like the logarithm of θ. No rule can beat these numbers on every price path.</p></div>
@@ -71,9 +73,10 @@
           <p class="authors">Bo Sun, Russell Lee, Mohammad Hajiesmaili, Adam Wierman and Danny H. K. Tsang · NeurIPS 2021</p>
         </div>
       </div>
+      <p class="inshort"><b>In one sentence:</b> How to use a forecast without being ruined when it is wrong: a trust dial that trades a better result when the forecast is right for a safer one when it is wrong, in the best way possible.</p>
       <p class="links"><a href="https://papers.neurips.cc/paper_files/paper/2021/hash/55a988dfb00a914717b3000a3374694c-Abstract.html">NeurIPS proceedings</a> · <a href="https://arxiv.org/abs/2109.01556">arXiv:2109.01556</a></p>
       <div class="paper-grid">
-        <div><h4>What it proved</h4><p>How to use a <b>forecast of the week's highest price</b> safely. A dial λ trades off two promises: how close to perfect the rule gets when the forecast is right (<i>consistency</i>), and how bad it can ever be when the forecast is wrong (<i>robustness</i>). For every setting of the dial, no rule can keep both promises better: the trade-off is <i>Pareto-optimal</i>.</p></div>
+        <div><h4>What it proved</h4><p>How to use a <b>forecast of the week's highest price</b> safely. A dial λ trades off two promises: how close to perfect the rule gets when the forecast is right (<a class="term" href="glossary.html#consistency">consistency</a>), and how bad it can ever be when the forecast is wrong (<a class="term" href="glossary.html#robustness">robustness</a>). For every setting of the dial, no rule can keep both promises better: the trade-off is <i>Pareto-optimal</i>.</p></div>
         <div><h4>What TrustDial built</h4><p>Sun et al.'s sell-at-once and sell-gradually rules with the λ dial, and their lower bounds, in <code>sun2021</code>, <code>thresholds</code> and <code>bounds</code>. The λ study on the Results page asks how to set the dial on real weeks.</p></div>
         <div><h4>What our checks found</h4><p>Every formula, rule and bound matches the paper, and tests show both promises hold, with equality on worst cases. One doc fix: their crash test drops only the week's last price, while ours drops the last 10%. We added theirs too (<code>--crash-tail 0</code>); results are nearly the same. They tune λ with a different learning method from ours.</p></div>
       </div>
@@ -91,9 +94,10 @@
           <p class="authors">Alex Elenter, Spyros Angelopoulos, Christoph Dürr and Yanni Lefki · NeurIPS 2024</p>
         </div>
       </div>
+      <p class="inshort"><b>In one sentence:</b> The best trade-offs can be fragile, falling apart when the forecast is only a little off; this paper shows how to fix that.</p>
       <p class="links"><a href="https://papers.neurips.cc/paper_files/paper/2024/hash/11c6625b0481a7d5625831369f6b7c82-Abstract-Conference.html">NeurIPS proceedings</a> · <a href="https://arxiv.org/abs/2408.04122">arXiv:2408.04122</a></p>
       <div class="paper-grid">
-        <div><h4>What it proved</h4><p>Pareto-optimal rules can be <b>brittle</b>: when the forecast is off by a tiny amount, the ratio can jump from the best case to the worst. Their fix is <b>PROFILE</b>, which lets you ask for a guarantee that changes smoothly with how far off the forecast is, and checks in linear time whether that guarantee is possible. They also give <b>ADA-PO</b>, a Pareto-optimal rule that adapts to the prices it sees.</p></div>
+        <div><h4>What it proved</h4><p>Pareto-optimal rules can be <a class="term" href="glossary.html#brittle">brittle</a>: when the forecast is off by a tiny amount, the ratio can jump from the best case to the worst. Their fix is <b>PROFILE</b>, which lets you ask for a guarantee that changes smoothly with how far off the forecast is, and checks in linear time whether that guarantee is possible. They also give <b>ADA-PO</b>, a Pareto-optimal rule that adapts to the prices it sees.</p></div>
         <div><h4>What TrustDial built</h4><p>PROFILE (with a ±10% band around the forecast) and ADA-PO, in <code>angelopoulos2024</code>, plus a rerun of the paper's Section 6 experiments in <code>examples/elenter2024_section6_check.py</code>.</p></div>
         <div><h4>What our checks found</h4><p>Both rules match the paper's Algorithms 1 and 2 (one garbled line in print follows the paper's appendix). Sun et al.'s rule is brittle only when the forecast is the top of the range, as Sun et al.'s own proof implies, not at forecasts inside it. Rerunning their Figure 2c, PROFILE beats it by 14% on average, against 22% in the paper. On real weeks with crashes, PROFILE had the smallest worst case of the forecast-using rules, as the paper predicts.</p></div>
       </div>
@@ -108,7 +112,7 @@
   <div class="wrap">
     <p class="kicker">Investing in many assets</p>
     <h2>Two papers on portfolios</h2>
-    <p class="lead">Now money is spread over several assets and moved between them every day. The safety net is the <b>floor</b>: the geometric mean of the assets' own growth. Both papers give rules that never end a day below it, whatever the forecast says.</p>
+    <p class="lead">Now money is spread over several assets and moved between them every day. The safety net is the <a class="term" href="glossary.html#floor">floor</a>: the geometric mean of the assets' own growth. Both papers give rules that never end a day below it, whatever the forecast says.</p>
 
     <article class="card paper" id="zhang2025">
       <div class="paper-head">
@@ -118,6 +122,7 @@
           <p class="authors">Ziliang Zhang, Tianming Zhao and Albert Y. Zomaya · NeurIPS 2025</p>
         </div>
       </div>
+      <p class="inshort"><b>In one sentence:</b> For investing in many coins at once: follow a forecast's ranking of the coins, but never end a day below a safe average.</p>
       <p class="links"><a href="https://papers.neurips.cc/paper_files/paper/2025/hash/76981cb7a06b5ad53639f5bbe9924388-Abstract-Conference.html">NeurIPS proceedings</a> · <a href="https://github.com/mroymd/OPML">Authors' code</a> <span class="muted small">(no licence, so used only as a reference)</span></p>
       <div class="paper-grid">
         <div><h4>What it proved</h4><p><b>RAM</b> takes a forecast that ranks the assets from best to worst for tomorrow and gives the most money to the top-ranked ones. Whatever the ranking, even backwards, its wealth never falls below the floor. With a perfect ranking it earns at least 1/m of the best possible wealth, for m assets.</p></div>
@@ -138,6 +143,7 @@
           <p class="authors">Ziliang Zhang, Tianming Zhao and Albert Y. Zomaya · NeurIPS 2026</p>
         </div>
       </div>
+      <p class="inshort"><b>In one sentence:</b> The best possible way to follow a forecast while keeping that safe average, with and without trading fees.</p>
       <p class="links"><a href="https://openreview.net/forum?id=fRxSvIiNAR">OpenReview</a></p>
       <div class="paper-grid">
         <div><h4>What it proved</h4><p><b>MOP</b> uses a forecast of each asset's gain and, each day, picks the portfolio the forecast likes best among those that can never fall below the floor. No rule with the same safety net can always do better. <b>POP</b> does the same while planning for trading fees. The paper also proves that once there are fees, no rule can be best on every price path.</p></div>
@@ -171,5 +177,6 @@
     <p>Code: MIT licence. Results from real markets are computed from <a href="https://data.binance.vision/">Binance Vision</a> data and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; TrustDial is not affiliated with Binance. Not financial advice.</p>
   </div>
 </footer>
+<script src="assets/terms.js"></script>
 </body>
 </html>

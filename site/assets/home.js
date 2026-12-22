@@ -81,7 +81,7 @@
 
   function findings(f) {
     $("violations").textContent = f.bound_violations;
-    $("violationsText").textContent = `Automated tests try thousands of adversarial price paths against every proven bound. In the benchmark, ` +
+    $("violationsText").textContent = `Automatic tests search thousands of the hardest price paths for a broken guarantee. In the benchmark, ` +
       `${f.result_rows_checked} rule-and-setting results, each over every real week, broke ${f.bound_violations === 0 ? "none" : f.bound_violations}.`;
     const w = f.worst_week;
     $("weeks").textContent = w.follow.weeks;
