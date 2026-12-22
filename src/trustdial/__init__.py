@@ -1,5 +1,12 @@
 """TrustDial: learning-augmented online conversion with tested guarantees."""
 
+from .algorithms import (
+    TWAP,
+    FollowForecast,
+    LinearBlendReservation,
+    OneWayThreshold,
+    ReservationPrice,
+)
 from .bounds import (
     linear_blend_robustness,
     max_search_ratio,
@@ -22,6 +29,7 @@ __version__ = "0.1.0"
 __all__ = [
     "Execution", "OnlineAlgorithm", "run",
     "Instance", "rolling_windows", "inject_crash", "gbm_path", "gbm_instance", "rise_then_crash",
+    "ReservationPrice", "FollowForecast", "LinearBlendReservation", "OneWayThreshold", "TWAP",
     "max_search_ratio", "one_way_trading_ratio", "linear_blend_robustness",
     "pareto_max_search_consistency_lower_bound",
     "previous_window_max",
