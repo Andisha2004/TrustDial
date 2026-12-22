@@ -229,3 +229,6 @@ data/
 *.zip
 *.parquet
 *.csv
+
+# Benchmark summaries (statistics only, no prices) are kept
+!results/benchmark_summary.csv
