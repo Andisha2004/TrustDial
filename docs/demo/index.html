@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustDial demo: how much should a seller trust a forecast?</title>
+<style>
+  :root { --ink:#1b1b1b; --muted:#5f5f5f; --line:#d9d9d9; --bg:#fafafa;
+          --sun:#1F5FA8; --profile:#C2410C; --adapo:#5B8C3A; --owt:#6B6B6B; --ff:#1b1b1b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 28px 8px; max-width:1240px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  header p { margin:4px 0; color:var(--muted); max-width:900px; }
+  main { display:grid; grid-template-columns: 300px 1fr; gap:20px; padding:12px 28px 28px; max-width:1240px; margin:auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .controls label { display:block; font-weight:600; margin-top:12px; }
+  .controls .hint { font-weight:400; color:var(--muted); font-size:13px; }
+  .controls input[type=range] { width:100%; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row input[type=number] { width:90px; }
+  .val { font-variant-numeric: tabular-nums; float:right; font-weight:600; }
+  button { font:inherit; padding:4px 10px; border:1px solid #bbb; background:#fff; border-radius:6px; cursor:pointer; }
+  button:hover { background:#f0f0f0; }
+  .charts { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  .charts .wide { grid-column: 1 / -1; }
+  @media (max-width: 1100px) { .charts { grid-template-columns: 1fr; } }
+  h2 { font-size:15px; margin:0 0 2px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 6px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-size:12px; fill:var(--ink); }
+  svg .tick text { font-size:11px; fill:var(--muted); }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+  .swatch { display:inline-block; width:18px; height:0; border-top:3px solid; vertical-align:middle; margin-right:6px; }
+  #status { color:var(--muted); font-size:13px; margin-top:12px; min-height:1.4em; }
+  .busy { opacity:.55; transition:opacity .2s; }
+  footer { max-width:1240px; margin:auto; padding:0 28px 28px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>How much should a seller trust a price forecast?</h1>
+  <p>You must sell 1 coin within a week. Prices arrive one at a time, every sale is final, and whatever is left at the end is sold at the last price.
+     A forecast says how high the price will go. Drag the <b>forecast</b>, the <b>true peak</b> and the <b>trust dial λ</b> to see how each selling rule reacts.
+     The score is the <b>competitive ratio</b>: the week's best price divided by what the rule earned (1 is perfect, lower is better).</p>
+  <p>Everything runs in your browser with the real <a href="https://github.com/Andisha2004/TrustDial">TrustDial</a> Python code (via Pyodide), so the numbers are exactly the library's.</p>
+</header>
+<main>
+  <section class="panel controls" aria-label="Controls">
+    <div class="row"><button id="presetPaper" title="Rates in [1, 100], as in Angelopoulos et al. (2024)">Paper example</button>
+      <button id="presetWeek" title="A typical real week: range 100 to 150">Typical week</button></div>
+    <label>Price range [L, U] <span class="hint">known in advance</span></label>
+    <div class="row">L <input id="L" type="number" value="1" step="any" min="0.0001"> U <input id="U" type="number" value="100" step="any"></div>
+
+    <label for="P">Forecast of the peak, P <span class="val" id="Pv"></span></label>
+    <input id="P" type="range" min="0" max="1000" value="677">
+
+    <label for="peak">True peak <span class="val" id="peakv"></span></label>
+    <input id="peak" type="range" min="0" max="1000" value="646">
+    <div class="hint">The price path's actual highest price.</div>
+
+    <label for="lam">Trust dial λ <span class="val" id="lamv"></span></label>
+    <input id="lam" type="range" min="0" max="1000" value="990">
+    <div class="hint">0 = trust the forecast fully, 1 = ignore it. Sets the worst-case promise of the three forecast rules.</div>
+
+    <label for="tol">PROFILE's tolerance <span class="val" id="tolv"></span></label>
+    <input id="tol" type="range" min="1" max="30" value="10">
+    <div class="hint">PROFILE promises a better ratio if the peak is within ±tolerance of P.</div>
+
+    <label>Price path</label>
+    <div class="row"><label style="margin:0;font-weight:400"><input type="radio" name="kind" value="rise-crash" checked> Rise, then crash</label></div>
+    <div class="row"><label style="margin:0;font-weight:400"><input type="radio" name="kind" value="random"> Random walk</label>
+      <button id="reseed">New path</button></div>
+    <div class="hint">"Rise, then crash" is the worst case for these rules.</div>
+    <div id="status">Loading Python…</div>
+  </section>
+
+  <section class="charts" id="charts">
+    <div class="panel wide">
+      <h2>Price path, and how much each rule has sold</h2>
+      <p class="sub">Top: the price. Bottom: the share of the coin each rule has sold so far. A rule that is still holding at a crash is forced to sell at the bottom.</p>
+      <svg id="pathChart" viewBox="0 0 900 330" role="img" aria-label="Price path and cumulative sales"></svg>
+    </div>
+    <div class="panel">
+      <h2>Selling curve</h2>
+      <p class="sub">Share sold by the time a rising price first reaches each level. This is each rule's "threshold".</p>
+      <svg id="curveChart" viewBox="0 0 440 300" role="img" aria-label="Selling curves"></svg>
+    </div>
+    <div class="panel">
+      <h2>Worst-case ratio for every possible peak</h2>
+      <p class="sub">Each point: the price rises to that peak, then crashes. Dotted step: PROFILE's promise; grey band: ±tolerance around P. Updates when you let go of a slider.</p>
+      <svg id="ratioChart" viewBox="0 0 440 300" role="img" aria-label="Ratio against where the peak lands"></svg>
+    </div>
+    <div class="panel wide">
+      <h2>On this path</h2>
+      <table id="table"><thead><tr><th>Rule</th><th>Uses the forecast?</th><th class="num">Promise (worst case)</th><th class="num">Revenue</th><th class="num">Ratio</th></tr></thead><tbody></tbody></table>
+      <p class="sub" id="promiseNote" style="margin-top:8px"></p>
+    </div>
+  </section>
+</main>
+<footer>Rules: Sun et al. (NeurIPS 2021) Pareto-optimal one-way rule; PROFILE and ADA-PO (Angelopoulos, Dürr, Elenter, Lefki, NeurIPS 2024); El-Yaniv et al. (2001) one-way threshold; and following the forecast.
+  The three forecast rules get the same worst-case promise at each λ. Model limits: no fees or market impact, any fraction can be sold instantly.</footer>
+
+<script>
+"use strict";
+const PYODIDE = new URLSearchParams(location.search).get("pyodide") || "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
+const RULES = [
+  {name:"Sun et al.", color:"var(--sun)", dash:"6 4", width:1.8},
+  {name:"PROFILE", color:"var(--profile)", dash:"", width:2.6},
+  {name:"ADA-PO", color:"var(--adapo)", dash:"8 3 2 3", width:1.8},
+  {name:"One-way threshold", color:"var(--owt)", dash:"2 3", width:1.6},
+  {name:"Follow the forecast", color:"var(--ff)", dash:"", width:1.1},
+];
+const FORECAST_RULES = RULES.slice(0, 3);
+const $ = id => document.getElementById(id);
+let py = null, api = null, seed = 0, busy = false, pending = false, ratioPending = false;
+
+function fmt(x, d=3) { if (!isFinite(x)) return "–"; const a = Math.abs(x); return a >= 1000 ? x.toFixed(0) : a >= 100 ? x.toFixed(1) : x.toFixed(d); }
+
+function readState() {
+  let L = parseFloat($("L").value), U = parseFloat($("U").value);
+  if (!(L > 0) || !(U > L)) return null;
+  const pos = id => L * Math.pow(U / L, $(id).value / 1000);  // log scale between L and U
+  const s = {L, U, P: pos("P"), peak: pos("peak"), lam: $("lam").value / 1000, tol: $("tol").value / 100,
+             kind: document.querySelector("input[name=kind]:checked").value, seed};
+  $("Pv").textContent = fmt(s.P, 2); $("peakv").textContent = fmt(s.peak, 2);
+  $("lamv").textContent = s.lam.toFixed(3); $("tolv").textContent = "±" + Math.round(s.tol * 100) + "%";
+  return s;
+}
+
+function call(fn, kw) { return JSON.parse(api.callKwargs(fn, kw)); }
+
+// ---------- a small SVG line-chart helper ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function niceTicks(lo, hi, n=5) {
+  const span = hi - lo; if (!(span > 0)) return [lo];
+  const step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9 * span; v += step) out.push(+v.toPrecision(12)); return out;
+}
+function logTicks(lo, hi) {
+  const out = []; for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) for (const m of [1, 2, 5]) { const v = m * Math.pow(10, e); if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); }
+  return out.length >= 2 ? out : niceTicks(lo, hi);
+}
+function panel(svg, box, o) {
+  // o: {xlo,xhi,ylo,yhi,xlog,xlabel,ylabel,xticks:true}
+  const g = el("g", {}, svg);
+  const X = o.xlog ? v => box.x + box.w * Math.log(v / o.xlo) / Math.log(o.xhi / o.xlo) : v => box.x + box.w * (v - o.xlo) / (o.xhi - o.xlo);
+  const Y = v => box.y + box.h * (1 - (v - o.ylo) / (o.yhi - o.ylo));
+  el("line", {x1:box.x, y1:box.y + box.h, x2:box.x + box.w, y2:box.y + box.h, stroke:"#888"}, g);
+  el("line", {x1:box.x, y1:box.y, x2:box.x, y2:box.y + box.h, stroke:"#888"}, g);
+  for (const v of niceTicks(o.ylo, o.yhi, o.yn || 4)) {
+    const t = el("g", {class:"tick"}, g); el("line", {x1:box.x - 4, x2:box.x, y1:Y(v), y2:Y(v), stroke:"#888"}, t);
+    el("text", {x:box.x - 7, y:Y(v) + 4, "text-anchor":"end"}, t).textContent = o.yfmt ? o.yfmt(v) : v;
+  }
+  if (o.xticks !== false) for (const v of (o.xlog ? logTicks(o.xlo, o.xhi) : niceTicks(o.xlo, o.xhi, 6))) {
+    const t = el("g", {class:"tick"}, g); el("line", {x1:X(v), x2:X(v), y1:box.y + box.h, y2:box.y + box.h + 4, stroke:"#888"}, t);
+    el("text", {x:X(v), y:box.y + box.h + 16, "text-anchor":"middle"}, t).textContent = +v.toPrecision(4);
+  }
+  if (o.xlabel) el("text", {x:box.x + box.w / 2, y:box.y + box.h + 32, "text-anchor":"middle"}, g).textContent = o.xlabel;
+  if (o.ylabel) el("text", {x:14, y:box.y + box.h / 2, "text-anchor":"middle", transform:`rotate(-90 14 ${box.y + box.h / 2})`}, g).textContent = o.ylabel;
+  const clip = "c" + Math.random().toString(36).slice(2);
+  const cp = el("clipPath", {id:clip}, g); el("rect", {x:box.x, y:box.y - 2, width:box.w, height:box.h + 4}, cp);
+  const data = el("g", {"clip-path":`url(#${clip})`}, g);
+  return {X, Y, g, data, box};
+}
+function poly(p, xs, ys, st) {
+  const d = xs.map((x, i) => (i ? "L" : "M") + p.X(x).toFixed(1) + "," + p.Y(ys[i]).toFixed(1)).join("");
+  return el("path", {d, fill:"none", stroke:st.color, "stroke-width":st.width || 1.6, "stroke-dasharray":st.dash || "", "stroke-linejoin":"round"}, p.data);
+}
+function vline(p, x, label, color, anchorRight) {
+  el("line", {x1:p.X(x), x2:p.X(x), y1:p.box.y, y2:p.box.y + p.box.h, stroke:color, "stroke-width":1}, p.data);
+  if (label) el("text", {x:p.X(x) + (anchorRight ? -4 : 4), y:p.box.y + 12, "text-anchor":anchorRight ? "end" : "start", fill:color}, p.g).textContent = label;
+}
+function legend(svg, x, y, items) {
+  items.forEach((it, i) => { const yy = y + i * 17;
+    el("line", {x1:x, x2:x + 24, y1:yy, y2:yy, stroke:it.color, "stroke-width":it.width, "stroke-dasharray":it.dash}, svg);
+    el("text", {x:x + 30, y:yy + 4}, svg).textContent = it.name; });
+}
+
+// ---------- drawing ----------
+function drawPath(sim, s) {
+  const svg = $("pathChart"); svg.innerHTML = "";
+  const n = sim.prices.length, xs = [...Array(n).keys()];
+  const top = panel(svg, {x:62, y:12, w:640, h:150}, {xlo:0, xhi:n - 1, ylo:s.L, yhi:s.U, ylabel:"Price", xticks:false, yn:4});
+  el("rect", {x:top.box.x, y:top.Y(s.U), width:top.box.w, height:Math.max(0, top.Y(s.L) - top.Y(s.U)), fill:"#f4f4f4"}, top.data);
+  poly(top, xs, sim.prices, {color:"#222", width:1.6});
+  const yP = top.Y(s.P);
+  el("line", {x1:top.box.x, x2:top.box.x + top.box.w, y1:yP, y2:yP, stroke:"#888", "stroke-dasharray":"4 3"}, top.data);
+  el("text", {x:top.box.x + top.box.w + 6, y:yP + 4}, svg).textContent = "forecast P";
+  const yb = top.Y(sim.best);
+  el("text", {x:top.box.x + top.box.w + 6, y:Math.abs(yb - yP) < 16 ? (yb < yP ? yP - 12 : yP + 18) : yb + 4, fill:"#222"}, svg).textContent = "true peak";
+  const bot = panel(svg, {x:62, y:182, w:640, h:110}, {xlo:0, xhi:n - 1, ylo:0, yhi:1, ylabel:"Sold", xlabel:"Time step", yn:2});
+  for (const r of RULES) poly(bot, xs, sim.rules[r.name].cum_sold, r);
+  legend(svg, 722, 196, RULES);
+}
+function drawCurves(sc, s) {
+  const svg = $("curveChart"); svg.innerHTML = "";
+  const p = panel(svg, {x:56, y:14, w:360, h:220}, {xlo:s.L, xhi:s.U, ylo:0, yhi:1, xlog:true, xlabel:"Price level (log scale)", ylabel:"Share sold", yn:4});
+  for (const r of RULES) poly(p, sc.levels, sc.curves[r.name], r);
+  vline(p, s.P, "P", "#666", s.P > Math.sqrt(s.L * s.U) * Math.pow(s.U / s.L, 0.3));
+}
+function drawRatio(rv, s, sim) {
+  const svg = $("ratioChart"); svg.innerHTML = "";
+  const g = rv.guarantees, r = g.robustness;
+  const ymax = r * 1.08 + 0.05;
+  const p = panel(svg, {x:56, y:14, w:360, h:220}, {xlo:s.L, xhi:s.U, ylo:1, yhi:ymax, xlog:true, xlabel:"Where the peak lands (log scale)", ylabel:"Ratio", yn:4});
+  const bp = g.profile_breakpoints, pr = g.profile_ratios;
+  if (bp.length > 2) { const i = pr.indexOf(Math.min(...pr)); el("rect", {x:p.X(bp[i]), y:p.box.y, width:p.X(bp[i + 1]) - p.X(bp[i]), height:p.box.h, fill:"#efefef"}, p.data); }
+  const sx = [], sy = []; for (let i = 0; i < pr.length; i++) { sx.push(bp[i], bp[i + 1]); sy.push(pr[i], pr[i]); }
+  poly(p, sx, sy, {color:"#777", dash:"2 3", width:1.2});
+  for (const rr of FORECAST_RULES) poly(p, rv.peaks, rv.ratios[rr.name], rr);
+  vline(p, s.P, "P", "#666", s.P > Math.sqrt(s.L * s.U) * Math.pow(s.U / s.L, 0.3));
+  const cur = Math.min(Math.max(s.peak, s.L), s.U);
+  el("line", {x1:p.X(cur), x2:p.X(cur), y1:p.box.y, y2:p.box.y + p.box.h, stroke:"#222", "stroke-dasharray":"1 3"}, p.data);
+}
+function drawTable(sim, s) {
+  const g = sim.guarantees, r = g.robustness;
+  const promise = {"Sun et al.":fmt(r), "PROFILE":fmt(r) + " (" + fmt(Math.min(...g.profile_ratios)) + " near P)", "ADA-PO":fmt(r),
+                   "One-way threshold":fmt(1 + lambertW((g.theta - 1) / Math.E)), "Follow the forecast":fmt(g.theta)};
+  $("table").querySelector("tbody").innerHTML = RULES.map(rr => { const x = sim.rules[rr.name];
+    return `<tr><td><span class="swatch" style="border-color:${rr.color};border-top-style:${rr.dash ? "dashed" : "solid"}"></span>${rr.name}</td>
+      <td>${rr.name === "One-way threshold" ? "no" : "yes"}</td><td class="num">${promise[rr.name]}</td>
+      <td class="num">${fmt(x.revenue, 2)}</td><td class="num"><b>${fmt(x.ratio)}</b></td></tr>`; }).join("");
+  $("promiseNote").textContent = `Range θ = U/L = ${fmt(g.theta, 2)}. At λ = ${s.lam.toFixed(2)}, the three forecast rules promise a ratio of at most ${fmt(r)} whatever the forecast; ` +
+    `Sun et al. promise ${fmt(g.sun_consistency)} when the forecast is exactly right. Best price on this path: ${fmt(sim.best, 2)}.`;
+}
+function lambertW(x) { let w = Math.log(1 + x); for (let i = 0; i < 50; i++) { const e = Math.exp(w); w -= (w * e - x) / (e * (w + 1)); } return w; }
+
+// ---------- updates ----------
+function update() {
+  if (!api) return;
+  if (busy) { pending = true; return; }
+  const s = readState(); if (!s) { $("status").textContent = "Need 0 < L < U."; return; }
+  busy = true;
+  requestAnimationFrame(() => {
+    try {
+      const sim = call("simulate", s), sc = call("selling_curves", {L:s.L, U:s.U, P:s.P, lam:s.lam, tol:s.tol});
+      drawPath(sim, s); drawCurves(sc, s); drawTable(sim, s);
+      window.__last = {sim, sc};
+      $("status").textContent = "Ready.";
+    } catch (e) { $("status").textContent = "Error: " + e.message.split("\n").slice(-2).join(" "); }
+    busy = false; if (pending) { pending = false; update(); }
+  });
+}
+function updateRatio() {
+  if (!api) return;
+  const s = readState(); if (!s) return;
+  $("ratioChart").classList.add("busy"); $("status").textContent = "Computing worst cases…";
+  setTimeout(() => {
+    try { const rv = call("ratio_vs_peak", {L:s.L, U:s.U, P:s.P, lam:s.lam, tol:s.tol}); drawRatio(rv, s); window.__ratio = rv; $("status").textContent = "Ready."; }
+    catch (e) { $("status").textContent = "Error: " + e.message.split("\n").slice(-2).join(" "); }
+    $("ratioChart").classList.remove("busy");
+  }, 20);
+}
+function wire() {
+  for (const id of ["P", "peak", "lam", "tol"]) {
+    $(id).addEventListener("input", update);
+    $(id).addEventListener("change", () => { update(); if (id !== "peak") updateRatio(); else updateRatio(); });
+  }
+  for (const id of ["L", "U"]) $(id).addEventListener("change", () => { update(); updateRatio(); });
+  document.querySelectorAll("input[name=kind]").forEach(r => r.addEventListener("change", update));
+  $("reseed").addEventListener("click", () => { seed += 1; document.querySelector("input[value=random]").checked = true; update(); });
+  $("presetPaper").addEventListener("click", () => { $("L").value = 1; $("U").value = 100; $("P").value = 916; $("peak").value = 900; $("lam").value = 990; update(); updateRatio(); });
+  $("presetWeek").addEventListener("click", () => { $("L").value = 100; $("U").value = 150; $("P").value = 700; $("peak").value = 600; $("lam").value = 500; update(); updateRatio(); });
+}
+
+async function boot() {
+  readState(); wire();
+  try {
+    await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = PYODIDE + "pyodide.js"; sc.onload = ok; sc.onerror = () => bad(new Error("could not load Pyodide from " + PYODIDE)); document.head.appendChild(sc); });
+    $("status").textContent = "Starting Python…";
+    py = await loadPyodide({indexURL: PYODIDE});
+    $("status").textContent = "Loading numpy…";
+    await py.loadPackage("numpy");
+    $("status").textContent = "Loading TrustDial…";
+    const files = (await (await fetch("trustdial/FILES.txt")).text()).split(/\s+/).filter(Boolean);
+    py.FS.mkdirTree("/home/pyodide/trustdial");
+    for (const f of files) py.FS.writeFile("/home/pyodide/trustdial/" + f, await (await fetch("trustdial/" + f)).text());
+    py.FS.writeFile("/home/pyodide/demo.py", await (await fetch("demo.py")).text());
+    py.runPython(`import sys, json\nsys.path.insert(0, "/home/pyodide")\nimport demo\ndef _api(fn, **kw):\n    return json.dumps(getattr(demo, fn)(**kw))`);
+    api = py.globals.get("_api");
+    update(); updateRatio();
+  } catch (e) { $("status").textContent = "Could not start: " + e.message + ". Serve this folder over http (python -m http.server) rather than opening the file directly."; }
+}
+$("P").value = 916; $("peak").value = 900;  // paper example: P = 67.8 of [1, 100], peak just below
+boot();
+</script>
+</body>
+</html>
