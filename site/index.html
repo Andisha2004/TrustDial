@@ -32,26 +32,27 @@
     </div>
     <svg class="hero-art" viewBox="0 0 560 390" role="img" aria-label="A price climbs towards a forecast, the seller sells a little at each new high, then the price crashes; a dial sets how much to trust the forecast">
       <defs>
-        <linearGradient id="heroArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient>
-        <linearGradient id="heroDial" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8573a"/><stop offset=".5" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient>
+        <linearGradient id="heroArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa" stop-opacity=".45"/><stop offset=".6" stop-color="#a5b4fc" stop-opacity=".18"/><stop offset="1" stop-color="#c4b5fd" stop-opacity="0"/></linearGradient>
+        <linearGradient id="heroLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0ea5e9"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+        <linearGradient id="heroDial" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0563c"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
       </defs>
-      <rect x="6" y="6" width="548" height="378" rx="22" fill="#ffffff" stroke="#d6e7f5"/>
-      <g stroke="#e3eef8" stroke-dasharray="2 5"><line x1="40" x2="520" y1="150" y2="150"/><line x1="40" x2="520" y1="225" y2="225"/><line x1="40" x2="520" y1="300" y2="300"/></g>
-      <line x1="40" x2="520" y1="78" y2="78" stroke="#0b2545" stroke-width="1.5" stroke-dasharray="7 6" opacity=".55"/>
-      <text x="516" y="68" text-anchor="end" font-size="17" font-style="italic" fill="#4a5f78">forecast of the peak</text>
+      <rect x="6" y="6" width="548" height="378" rx="22" fill="#ffffff" stroke="#dfe6f5"/>
+      <g stroke="#e4eafa" stroke-dasharray="2 5"><line x1="40" x2="520" y1="150" y2="150"/><line x1="40" x2="520" y1="225" y2="225"/><line x1="40" x2="520" y1="300" y2="300"/></g>
+      <line x1="40" x2="520" y1="78" y2="78" stroke="#0c1a3a" stroke-width="1.5" stroke-dasharray="7 6" opacity=".55"/>
+      <text x="516" y="68" text-anchor="end" font-size="17" font-style="italic" fill="#4f5d7a">forecast of the peak</text>
       <path d="M40,318 C110,312 170,296 220,262 S300,186 340,150 L356,160 L372,128 L392,140 L410,96 L432,320 L520,326 L520,350 L40,350 Z" fill="url(#heroArea)"/>
-      <path d="M40,318 C110,312 170,296 220,262 S300,186 340,150 L356,160 L372,128 L392,140 L410,96 L432,320 L520,326" fill="none" stroke="#0369a1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-      <g fill="#ffffff" stroke="#0ea5e9" stroke-width="3.5"><circle cx="220" cy="262" r="6"/><circle cx="290" cy="198" r="7.5"/><circle cx="340" cy="150" r="9"/><circle cx="372" cy="128" r="10.5"/><circle cx="410" cy="96" r="12"/></g>
-      <text x="180" y="304" font-size="17" font-style="italic" fill="#0369a1">sell a little at each new high</text>
-      <circle cx="432" cy="320" r="8" fill="#e8573a"/>
+      <path d="M40,318 C110,312 170,296 220,262 S300,186 340,150 L356,160 L372,128 L392,140 L410,96 L432,320 L520,326" fill="none" stroke="url(#heroLine)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <g fill="#ffffff" stroke="#2563eb" stroke-width="3.5"><circle cx="220" cy="262" r="6"/><circle cx="290" cy="198" r="7.5"/><circle cx="340" cy="150" r="9"/><circle cx="372" cy="128" r="10.5"/><circle cx="410" cy="96" r="12"/></g>
+      <text x="180" y="304" font-size="17" font-style="italic" fill="#1d4ed8">sell a little at each new high</text>
+      <circle cx="432" cy="320" r="8" fill="#f0563c"/>
       <text x="446" y="306" font-size="17" font-style="italic" fill="#c2382b">crash</text>
       <g transform="translate(118 150)">
         <path d="M-62,0 A62,62 0 0 1 62,0" fill="none" stroke="url(#heroDial)" stroke-width="14" stroke-linecap="round"/>
-        <line x1="0" y1="0" x2="30" y2="-46" stroke="#0b2545" stroke-width="5" stroke-linecap="round"/>
-        <circle r="9" fill="#0b2545"/>
-        <text x="-62" y="26" text-anchor="middle" font-size="15" fill="#4a5f78">trust</text>
-        <text x="62" y="26" text-anchor="middle" font-size="15" fill="#4a5f78">ignore</text>
-        <text y="-80" text-anchor="middle" font-size="19" font-weight="700" fill="#0b2545">trust dial λ</text>
+        <line x1="0" y1="0" x2="30" y2="-46" stroke="#0c1a3a" stroke-width="5" stroke-linecap="round"/>
+        <circle r="9" fill="#0c1a3a"/>
+        <text x="-62" y="26" text-anchor="middle" font-size="15" fill="#4f5d7a">trust</text>
+        <text x="62" y="26" text-anchor="middle" font-size="15" fill="#4f5d7a">ignore</text>
+        <text y="-80" text-anchor="middle" font-size="19" font-weight="700" fill="#0c1a3a">trust dial λ</text>
       </g>
     </svg>
   </div>
