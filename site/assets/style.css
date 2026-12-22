@@ -191,6 +191,15 @@ footer.site .logo { color: #fff; font-size: 21px; margin-bottom: 8px; }
 .status { font-size: 15px; color: var(--muted); font-style: italic; min-height: 1.5em; margin-top: 12px; }
 .status.err { color: var(--bad); font-style: normal; }
 .busy { opacity: .55; transition: opacity .2s; }
+.boot { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 14px; background: var(--sky-pale);
+        color: var(--ink); border: 1px solid var(--sky-mid); font-size: 16px; }
+.boot.err { background: #fdecea; border-color: var(--bad); color: #7a1c10; }
+.boot.err .spinner { display: none; }
+.spinner { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 3px solid var(--sky-mid); border-top-color: var(--sky-deep);
+           animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.wait-text { fill: var(--muted); color: var(--muted); font-style: italic; font-size: 16px; text-align: center; padding: 28px 8px !important; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 15px; margin: 4px 0 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 @media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { color: #081a2e; } }

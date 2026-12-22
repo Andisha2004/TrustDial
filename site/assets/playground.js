@@ -1,7 +1,12 @@
 // TrustDial website, Playground: runs site/py/playground.py and the trustdial package in the browser with Pyodide.
 "use strict";
 (function () {
-  const PYODIDE = new URLSearchParams(location.search).get("pyodide") || "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
+  // Where Pyodide comes from: ?pyodide=<url> for tests, else a <meta name="trustdial-pyodide"> tag (used by the private
+  // preview, which may only fetch its own files), else the jsDelivr CDN. data-packed="1" means the two zip-type files
+  // (Python's standard library and the numpy wheel) are stored as base64 text, for hosts that refuse binary archives.
+  const META = document.querySelector('meta[name="trustdial-pyodide"]');
+  const PYODIDE = new URLSearchParams(location.search).get("pyodide") || (META && META.content) || "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
+  const PACKED = !!(META && META.dataset.packed === "1" && !new URLSearchParams(location.search).get("pyodide"));
   const {svgEl, axes, line, area, label} = window.TDChart;
   const $ = id => document.getElementById(id);
   const RULES = [
@@ -17,7 +22,7 @@
   const S = {kind: "rise-crash", mood: "typical", walkSeed: 0, weekSeed: 1, on: new Set(DEFAULT_ON), week: null, weeks: null,
              real: {}, realIndex: {BTCUSDT: 19, ETHUSDT: 19}};
   let py = null;
-  let api = null, busy = false, pending = false, ratioTimer = null;
+  let api = null, busy = false, pending = false, ratioTimer = null, needWeek = false;
 
   const fmt = (x, d = 3) => !isFinite(x) ? "–" : Math.abs(x) >= 1000 ? x.toFixed(0) : Math.abs(x) >= 100 ? x.toFixed(1) : x.toFixed(d);
   const pctOf = r => (100 / r).toFixed(1) + "%";
@@ -28,7 +33,18 @@
   const realAsset = () => (S.kind === "btc-real" ? "BTCUSDT" : "ETHUSDT");
   const realPath = a => `/home/pyodide/real_${a}.json`;
   const call = (fn, kw) => JSON.parse(api.callKwargs(fn, kw));
-  const setStatus = (t, err) => { $("status").textContent = t; $("status").classList.toggle("err", !!err); };
+  const setStatus = (t, err) => {
+    $("status").textContent = t; $("status").classList.toggle("err", !!err);
+    if (!api || err) { $("bootText").textContent = t; $("boot").classList.toggle("err", !!err); $("boot").hidden = false; }
+  };
+  // Until Python is ready, every chart box says so instead of standing empty.
+  function placeholders(text) {
+    for (const id of ["pathChart", "curveChart", "ratioChart"]) {
+      const svg = $(id), [, , w, h] = svg.getAttribute("viewBox").split(" ").map(Number);
+      svg.innerHTML = ""; svgEl("text", {x: w / 2, y: h / 2, "text-anchor": "middle", class: "wait-text"}, svg).textContent = text;
+    }
+    $("table").querySelector("tbody").innerHTML = `<tr><td colspan="5" class="wait-text">${text}</td></tr>`;
+  }
 
   // ---------- controls ----------
   function range() {
@@ -44,7 +60,7 @@
     const s = {L: r.L, U: r.U, P: logPos(r, +$("P").value), lam: +$("lam").value / 1000, tol: +$("tol").value / 100,
                crash: $("crash").checked, crash_tail: +$("crashTail").value, rules: [...S.on]};
     if (real()) Object.assign(s, {kind: "real", path: realPath(realAsset()), index: S.realIndex[realAsset()]});
-    else if (crypto()) { Object.assign(s, {kind: "crypto", seed: S.weekSeed, sigma: S.weeks.assets[S.kind === "btc" ? "BTCUSDT" : "ETHUSDT"].sigma_5min[S.mood]}); }
+    else if (crypto()) { if (!S.weeks) return s; Object.assign(s, {kind: "crypto", seed: S.weekSeed, sigma: S.weeks.assets[S.kind === "btc" ? "BTCUSDT" : "ETHUSDT"].sigma_5min[S.mood]}); }
     else Object.assign(s, {kind: S.kind, peak: logPos(r, +$("peak").value), seed: S.walkSeed});
     $("Pv").textContent = fmt(s.P, 2); $("lamv").textContent = s.lam.toFixed(3); $("tolv").textContent = "±" + Math.round(s.tol * 100) + "%";
     if (!weekMode()) $("peakv").textContent = fmt(s.peak, 2);
@@ -56,8 +72,11 @@
     document.querySelectorAll("#mood button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mood === S.mood));
     $("madeUp").hidden = weekMode(); $("cryptoBox").hidden = !weekMode(); $("seedRow").hidden = S.kind !== "random";
     $("mood").hidden = !crypto(); $("reseedWeek").hidden = !crypto(); $("realWrap").hidden = !real(); $("credit").hidden = !real();
-    $("crash").disabled = S.kind === "rise-crash"; $("crashTail").disabled = S.kind === "rise-crash" || !$("crash").checked;
-    $("crashHint").textContent = S.kind === "rise-crash" ? "The worst-case path always ends in a crash." : "";
+    // The worst-case path already ends in a crash to L, so its crash controls are hidden rather than greyed out.
+    const wc = S.kind === "rise-crash";
+    $("crash").parentElement.hidden = wc; $("crashTailRow").hidden = wc;
+    $("crashHint").textContent = wc ? "The worst-case path always ends in a crash to L, so there is nothing to add here. Pick another price path to add a crash." :
+      $("crash").checked ? "" : "Tick the box to add the crash; choosing what crashes ticks it for you.";
     $("kindHint").textContent = {
       "rise-crash": "The price climbs from L to the true peak, then crashes to L: the worst case for these rules.",
       "random": "A random walk squeezed into [L, true peak]: an easier, more typical case.",
@@ -185,9 +204,10 @@
 
   // ---------- updates ----------
   function update() {
+    const s = readState();             // slider labels follow the sliders even while Python is still starting
     if (!api) return;
     if (busy) { pending = true; return; }
-    const s = readState(); if (!s) { setStatus("Need 0 < L < U.", true); return; }
+    if (!s) { setStatus("Need 0 < L < U.", true); return; }
     busy = true;
     requestAnimationFrame(() => {
       try {
@@ -201,6 +221,7 @@
     });
   }
   function updateRatio() {
+    readState();
     if (!api) return;
     clearTimeout(ratioTimer);
     ratioTimer = setTimeout(() => {
@@ -226,27 +247,48 @@
     for (const id of ["P", "peak", "lam", "tol"]) { $(id).addEventListener("input", update); $(id).addEventListener("change", updateRatio); }
     for (const id of ["L", "U"]) $(id).addEventListener("change", both);
     $("crash").addEventListener("change", () => { showKind(); update(); });
-    $("crashTail").addEventListener("change", update);
+    $("crashTail").addEventListener("change", () => { $("crash").checked = true; showKind(); update(); });
     document.querySelectorAll("#kind button").forEach(b => b.addEventListener("click", async () => {
-      if (!api) return;
-      const was = weekMode(); S.kind = b.dataset.kind; showKind();
-      try { if (weekMode()) await loadWeek(true); else if (was) { $("P").value = 916; } }
+      const was = weekMode(); S.kind = b.dataset.kind; S.week = null; showKind();
+      if (!weekMode() && was) $("P").value = 916;
+      if (!api) { needWeek = weekMode(); readState(); $("cryptoInfo").textContent = "This week loads as soon as Python is ready."; return; }
+      try { if (weekMode()) await loadWeek(true); }
       catch (e) { setStatus("Could not load the week: " + e.message, true); return; }
       both();
     }));
-    $("realWeek").addEventListener("change", async () => { S.realIndex[realAsset()] = +$("realWeek").value; await loadReal(true); both(); });
-    document.querySelectorAll("#mood button").forEach(b => b.addEventListener("click", () => { S.mood = b.dataset.mood; showKind(); loadWeek(true); both(); }));
-    $("reseedWeek").addEventListener("click", () => { S.weekSeed += 1; loadWeek(true); both(); });
-    $("useLastHigh").addEventListener("click", () => { $("P").value = posOf(S.week, S.week.forecast); both(); });
+    $("realWeek").addEventListener("change", async () => { S.realIndex[realAsset()] = +$("realWeek").value; if (api) { await loadReal(true); both(); } });
+    document.querySelectorAll("#mood button").forEach(b => b.addEventListener("click", () => { S.mood = b.dataset.mood; showKind(); if (api) { loadWeek(true); both(); } }));
+    $("reseedWeek").addEventListener("click", () => { S.weekSeed += 1; if (api) { loadWeek(true); both(); } });
+    $("useLastHigh").addEventListener("click", () => { if (!S.week) return; $("P").value = posOf(S.week, S.week.forecast); both(); });
     $("reseedWalk").addEventListener("click", () => { S.walkSeed += 1; update(); });
     $("presetPaper").addEventListener("click", () => { $("L").value = 1; $("U").value = 100; $("P").value = 916; $("peak").value = 900; $("lam").value = 990; both(); });
     $("presetNarrow").addEventListener("click", () => { $("L").value = 100; $("U").value = 150; $("P").value = 700; $("peak").value = 600; $("lam").value = 500; both(); });
   }
 
+  // Packed mode (see examples/build_preview.py): the host refuses .zip, .whl and .py files, so the preview stores them
+  // as <name>.b64.txt (archives, base64) and <name>.txt (Python sources). This wraps fetch so that Pyodide and the
+  // loader below get the original bytes back, unchanged.
+  if (PACKED) {
+    const plain = window.fetch.bind(window);
+    window.fetch = async (u, opts) => {
+      const url = String(u && u.url ? u.url : u);
+      if (/\.(zip|whl)$/.test(url)) {
+        const r = await plain(url + ".b64.txt");
+        if (!r.ok) return r;
+        const bin = atob((await r.text()).replace(/\s+/g, "")), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(bytes, {status: 200, headers: {"Content-Type": "application/octet-stream"}});
+      }
+      if (/\.py$/.test(url)) return plain(url + ".txt", opts);
+      return plain(u, opts);
+    };
+  }
+
   async function boot() {
-    showKind(); wire(); readState();
+    showKind(); wire(); readState(); placeholders("Waiting for Python to start…");
     try {
       S.weeks = await (await fetch("data/crypto_weeks.json")).json();
+      setStatus("Downloading Python (Pyodide) into your browser…");
       await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = PYODIDE + "pyodide.js"; sc.onload = ok;
         sc.onerror = () => bad(new Error("could not load Pyodide from " + PYODIDE)); document.head.appendChild(sc); });
       setStatus("Starting Python…");
@@ -260,10 +302,16 @@
       py.FS.writeFile("/home/pyodide/playground.py", await (await fetch("py/playground.py")).text());
       py.runPython(`import sys, json\nsys.path.insert(0, "/home/pyodide")\nimport playground\ndef _api(fn, **kw):\n    return json.dumps(getattr(playground, fn)(**kw))`);
       api = py.globals.get("_api");
+      $("boot").hidden = true;
+      if (needWeek && weekMode()) await loadWeek(true);
       both();
       let wasNarrow = narrow();
       window.addEventListener("resize", () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); both(); } });
-    } catch (e) { setStatus("Could not start: " + e.message + ". Open this page through a web server, not as a file.", true); }
+    } catch (e) {
+      const why = location.protocol === "file:" ? " Open this page through a web server, not as a file." : " Try reloading the page.";
+      setStatus("Could not start Python: " + e.message + "." + why, true);
+      placeholders("Python could not start, so nothing can be computed. See the message above.");
+    }
   }
   boot();
 })();

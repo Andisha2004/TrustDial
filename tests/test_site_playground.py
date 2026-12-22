@@ -104,3 +104,32 @@ def test_calibration_file_has_what_the_page_reads():
     for a in ("BTCUSDT", "ETHUSDT"):
         s = d["assets"][a]["sigma_5min"]
         assert 0 < s["calm"] < s["typical"] < s["wild"] < 0.05
+
+
+def test_build_preview_packs_pyodide_for_hosts_that_refuse_archives(tmp_path):
+    """examples/build_preview.py makes a copy that fetches only its own text, wasm and script files."""
+    import base64
+    import importlib.util
+    import json
+
+    spec = importlib.util.spec_from_file_location("build_preview", ROOT / "examples" / "build_preview.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    pyo = tmp_path / "pyodide"
+    pyo.mkdir()
+    wheel = "numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl"
+    for name in mod.COPY:
+        (pyo / name).write_bytes(b"x")
+    (pyo / "pyodide-lock.json").write_text(json.dumps({"packages": {"numpy": {"file_name": wheel}}}))
+    (pyo / "python_stdlib.zip").write_bytes(b"PK\x03\x04stdlib")
+    (pyo / wheel).write_bytes(b"PK\x03\x04numpy")
+    dest = tmp_path / "preview"
+    mod.build(pyo, dest, "note")
+    out = dest / "pyodide"
+    assert base64.b64decode((out / "python_stdlib.zip.b64.txt").read_text()) == b"PK\x03\x04stdlib"
+    assert base64.b64decode((out / f"{wheel}.b64.txt").read_text()) == b"PK\x03\x04numpy"
+    assert not list(dest.rglob("*.zip")) and not list(dest.rglob("*.whl")) and not list(dest.rglob("*.py"))
+    assert (dest / "py" / "playground.py.txt").exists() and (dest / "py" / "trustdial" / "core.py.txt").exists()
+    assert 'name="trustdial-pyodide" content="pyodide/" data-packed="1"' in (dest / "playground.html").read_text()
+    assert 'name="claude:search" content="note"' in (dest / "index.html").read_text()
+    assert "trustdial-pyodide" not in (SITE / "playground.html").read_text()  # the real site keeps using the CDN

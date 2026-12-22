@@ -92,7 +92,7 @@
 
     <h3>Crash</h3>
     <label class="toggle"><input type="checkbox" id="crash"> Crash to L at the end of the week</label>
-    <div class="field"><label for="crashTail">What crashes</label>
+    <div class="field" id="crashTailRow"><label for="crashTail">What crashes</label>
       <select id="crashTail"><option value="0">Only the last price (Sun et al.'s test)</option><option value="0.1">The last 10% of the week (our harsher test)</option></select></div>
     <p class="hint small muted" id="crashHint" style="margin:6px 0 0"></p>
 
@@ -102,6 +102,7 @@
   </aside>
 
   <div class="charts2" id="charts">
+    <div class="boot" id="boot" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="bootText">Starting Python in your browser. The charts and table fill in once it is ready, usually within 10 to 30 seconds.</span></div>
     <div class="card chart">
       <h3>Price path, and how much each rule has sold</h3>
       <p class="sub">Top: the price, with the forecast dashed and the known range shaded. Bottom: the share of the coin each rule has sold so far. Anything still held at the end is sold at the last price.</p>
