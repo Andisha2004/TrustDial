@@ -35,9 +35,11 @@ Guarantees (Theorem 2.1 of the paper), both checked by ``tests/test_portfolio.py
   i.e. at least 1/m of what moving everything into each period's best asset
   would earn.
 
-The paper's Eq. 5 writes the weight update in a different form from its
-Algorithm 1; this module follows Algorithm 1, which is also what the authors'
-code (github.com/mroymd/OPML) runs.
+The paper's Eq. 5 writes the weight update in rank order and leaves unclear
+which asset holds each new weight; it gives the same set of weights as its
+Algorithm 1, and since RAM re-sorts the weights every period, the same wealth.
+This module follows Algorithm 1, which is also what the authors' code
+(github.com/mroymd/OPML) runs.
 """
 
 from __future__ import annotations

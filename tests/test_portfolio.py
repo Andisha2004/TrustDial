@@ -285,3 +285,30 @@ def test_ranking_accuracy_endpoints():
     good, bad = ranking_accuracy(x, perfect_rankings(x)), ranking_accuracy(x, adversarial_rankings(x))
     assert good["top_hit"] == 1.0 and math.isclose(good["spearman"], 1.0)
     assert bad["top_hit"] == 0.0 and math.isclose(bad["spearman"], -1.0)
+
+
+def test_paper_lemma_a1_zero_growth_error_is_above_one_half():
+    """RAM paper, Lemma A.1 (two assets, bet lam on the forecast winner, rest 50/50).
+
+    Parts 1, 2 and 4 hold as printed. Part 3 says the zero-growth error rate
+    eps*(lam) lies in (0, 1/2) for lam >= 1/3; in fact, with the paper's own
+    formula, it lies in [1/2, 1): growth at eps = 1/2 is log(5/4) + log(1 - (3 lam/5)^2)/2,
+    which is >= 0 for every lam in [0, 1]. So a forecast that is right more often
+    than not never loses money in expectation of log-growth here.
+    """
+    def growth(lam, eps):
+        return math.log(1.25) + (1 - eps) * math.log(1 + 0.6 * lam) + eps * math.log(1 - 0.6 * lam)
+
+    def eps_star(lam):   # the paper's closed form
+        return (math.log(1.25) + math.log(1 + 0.6 * lam)) / (math.log(1 + 0.6 * lam) - math.log(1 - 0.6 * lam))
+
+    for lam in np.linspace(1 / 3 + 1e-6, 1.0, 50):
+        e = eps_star(lam)
+        assert growth(lam, e) == pytest.approx(0.0, abs=1e-12)
+        assert 0.5 - 1e-12 <= e < 1.0
+        assert growth(lam, 0.5) >= -1e-12
+    # Part 1 (expected wealth) by exact enumeration over the number of wrong forecasts.
+    lam, eps, n = 0.5, 0.3, 12
+    exact = sum(math.comb(n, k) * eps**k * (1 - eps)**(n - k)
+                * (1.25 - 0.75 * lam)**k * (1.25 + 0.75 * lam)**(n - k) for k in range(n + 1))
+    assert exact == pytest.approx(1.25**n * (1 + 0.6 * lam * (1 - 2 * eps))**n, rel=1e-12)
