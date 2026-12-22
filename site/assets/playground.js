@@ -10,13 +10,13 @@
   const {svgEl, axes, line, area, label} = window.TDChart;
   const $ = id => document.getElementById(id);
   const RULES = [
-    {name: "Sun et al.", color: "var(--dial)", dash: "8 5", width: 2.4, forecast: true, desc: "Pareto-optimal rule (2021)"},
-    {name: "PROFILE", color: "var(--profile)", dash: "", width: 3.2, forecast: true, desc: "Elenter et al. (2024)"},
-    {name: "ADA-PO", color: "var(--adapo)", dash: "10 4 2 4", width: 2.4, forecast: true, desc: "Elenter et al. (2024)"},
-    {name: "One-way threshold", color: "var(--ignore)", dash: "2 4", width: 2.2, forecast: false, desc: "best without a forecast"},
-    {name: "Reservation price", color: "var(--resv)", dash: "14 5", width: 2.2, forecast: false, desc: "sell all at √(LU)"},
-    {name: "Sell evenly", color: "var(--twap)", dash: "", width: 1.8, forecast: false, desc: "the same amount every step"},
-    {name: "Follow the forecast", color: "var(--follow)", dash: "", width: 1.6, forecast: true, desc: "sell all at P"},
+    {name: "Sun et al.", color: "var(--dial)", dash: "8 5", width: 2.4, forecast: true, desc: "uses the forecast, as far as the trust dial allows (2021)"},
+    {name: "PROFILE", color: "var(--profile)", dash: "", width: 3.2, forecast: true, desc: "near-perfect if the forecast is close, safe otherwise (2024)"},
+    {name: "ADA-PO", color: "var(--adapo)", dash: "10 4 2 4", width: 2.4, forecast: true, desc: "uses the forecast and adjusts as prices arrive (2024)"},
+    {name: "One-way threshold", color: "var(--ignore)", dash: "2 4", width: 2.2, forecast: false, desc: "ignores the forecast, sells a bit at each new high"},
+    {name: "Reservation price", color: "var(--resv)", dash: "14 5", width: 2.2, forecast: false, desc: "sells everything once the price reaches √(L × U)"},
+    {name: "Sell evenly", color: "var(--twap)", dash: "", width: 1.8, forecast: false, desc: "sells the same amount at every price"},
+    {name: "Follow the forecast", color: "var(--follow)", dash: "", width: 1.6, forecast: true, desc: "sells everything once the price reaches the forecast"},
   ];
   const DEFAULT_ON = new Set(["Sun et al.", "PROFILE", "ADA-PO", "One-way threshold", "Follow the forecast"]);
   const S = {kind: "rise-crash", mood: "typical", walkSeed: 0, weekSeed: 1, on: new Set(DEFAULT_ON), week: null, weeks: null,
@@ -78,12 +78,12 @@
     $("crashHint").textContent = wc ? "The worst-case path always ends in a crash to L, so there is nothing to add here. Pick another price path to add a crash." :
       $("crash").checked ? "" : "Tick the box to add the crash; choosing what crashes ticks it for you.";
     $("kindHint").textContent = {
-      "rise-crash": "The price climbs from L to the true peak, then crashes to L: the worst case for these rules.",
-      "random": "A random walk squeezed into [L, true peak]: an easier, more typical case.",
-      "btc-real": "A real Bitcoin week (Binance Vision data), set up exactly as in our benchmark.",
-      "eth-real": "A real Ethereum week (Binance Vision data), set up exactly as in our benchmark.",
-      "btc": "A simulated week that moves like a real Bitcoin week, set up as in our benchmark.",
-      "eth": "A simulated week that moves like a real Ethereum week, set up as in our benchmark.",
+      "rise-crash": "Worst case: the price climbs from the lowest price to the true top, then crashes back down. It is the hardest week for every rule, the one their guarantees are built for.",
+      "random": "Random walk: prices that wander up and down at random between the lowest price and the true top. An easier, more ordinary week.",
+      "btc-real": "A real Bitcoin week from 2021 to 2025 (Binance Vision data). Its range and forecast are set exactly as in our benchmark: the past four weeks' range, and last week's high.",
+      "eth-real": "A real Ethereum week from 2021 to 2025 (Binance Vision data). Its range and forecast are set exactly as in our benchmark: the past four weeks' range, and last week's high.",
+      "btc": "A made-up week that swings as much as a real Bitcoin week. Press \"New simulated week\" for another one.",
+      "eth": "A made-up week that swings as much as a real Ethereum week. Press \"New simulated week\" for another one.",
     }[S.kind];
   }
 
@@ -155,8 +155,8 @@
         `<div class="small muted">${r.desc}</div></td><td>${r.forecast ? "yes" : "no"}</td><td class="num">${promise}</td>` +
         `<td class="num${top ? " best" : ""}">${pctOf(x.ratio)}${top ? " ★" : ""}</td><td class="num">${fmt(x.ratio)}</td></tr>`;
     }).join("");
-    $("promiseNote").textContent = `Range θ = U/L = ${fmt(g.theta, 2)}. At λ = ${(+$("lam").value / 1000).toFixed(2)}, Sun et al., PROFILE and ADA-PO promise a ratio of at most ${fmt(g.robustness)} whatever the forecast. ` +
-      `Best price on this path: ${fmt(sim.best, 2)}; last price: ${fmt(sim.last, 2)}.` + (sim.in_range ? "" : " Some prices on this path fall outside [L, U], so the promises need not hold.");
+    $("promiseNote").textContent = `This range is ${fmt(g.theta, 2)} times wide (highest ÷ lowest price, θ). At trust dial ${(+$("lam").value / 1000).toFixed(2)}, Sun et al., PROFILE and ADA-PO promise a ratio of at most ${fmt(g.robustness)}, at least ${Math.round(100 / g.robustness)}% of the best price, however wrong the forecast. ` +
+      `Best price this week: ${fmt(sim.best, 2)}; last price: ${fmt(sim.last, 2)}.` + (sim.in_range ? "" : " Some prices this week fall outside the known range, so the promises need not hold.");
   }
 
   function drawCurves(sc, s) {

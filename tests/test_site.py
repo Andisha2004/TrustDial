@@ -84,7 +84,7 @@ def test_every_local_link_and_file_exists(page):
 @pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
 def test_every_page_has_the_same_menu(page):
     menu = re.search(r'<nav class="menu".*?</nav>', page.read_text(), re.S).group(0)
-    for name in ("Home", "Playground", "Results", "Papers"):
+    for name in ("Home", "Playground", "Results", "Papers", "Glossary"):
         assert name in menu
     assert menu.count('aria-current="page"') == 1
 

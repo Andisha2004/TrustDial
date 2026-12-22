@@ -238,7 +238,7 @@
     const pick = rule => ours.find(e => e.asset === "BTCUSDT" && e.crash === 0.3 && e.rule === rule && (e.forecaster === "gbm-q0.3" || e.forecaster === "-")).in_range.worst;
     const fol = pick("follow-forecast"), pro = pick("profile(lam=0.5)"), twap = pick("twap");
     $("hGap").textContent = `${pct(fol, 0)} vs ${pct(pro, 0)}`;
-    $("hGapText").textContent = `Worst Bitcoin week with a 30% chance of a crash: following the forecast kept ${pct(fol, 0)} of the best price, PROFILE ${pct(pro, 0)}, selling evenly ${pct(twap, 0)}.`;
+    $("hGapText").textContent = `Worst Bitcoin week inside its range, with a 30% chance of a crash and the boosted-trees forecast leaning low: following the forecast kept ${pct(fol, 0)} of the best price, PROFILE ${pct(pro, 0)}, selling evenly ${pct(twap, 0)}.`;
   }
 
   // ---------- controls ----------

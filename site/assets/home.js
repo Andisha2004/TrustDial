@@ -81,7 +81,7 @@
 
   function findings(f) {
     $("violations").textContent = f.bound_violations;
-    $("violationsText").textContent = `Automated tests try thousands of adversarial price paths against every proven bound. In the benchmark, ` +
+    $("violationsText").textContent = `Automatic tests search thousands of the hardest price paths for a broken guarantee. In the benchmark, ` +
       `${f.result_rows_checked} rule-and-setting results, each over every real week, broke ${f.bound_violations === 0 ? "none" : f.bound_violations}.`;
     const w = f.worst_week;
     $("weeks").textContent = w.follow.weeks;
@@ -94,9 +94,8 @@
       return `<div class="bar-row"><div>${it.name}</div>` +
         `<div class="track"><div class="fill" style="width:${v.toFixed(1)}%;background:linear-gradient(90deg, color-mix(in srgb, ${it.color} 55%, transparent), ${it.color})"></div></div>` +
         `<div class="v" style="color:${it.color}">${v.toFixed(0)}%</div></div>`; }).join("");
-    $("worstNote").textContent = "The forecast is last week's high, as in Sun et al. A safety net cuts the worst loss. " +
-      "Selling evenly did even better on these real weeks, which are much calmer than the worst case. " +
-      "PROFILE is the rule of Elenter et al. (2024). Source: results/benchmark_summary.csv, computed from Binance Vision data (CC BY-NC-SA 4.0).";
+    $("worstNote").textContent = `Where the numbers come from: ${w.follow.weeks} real Bitcoin weeks, 2021 to 2025, with last week's high as the forecast (as in Sun et al.) and the trust dial at 0.5. ` +
+      "PROFILE is the rule of Elenter et al. (2024). Saved in results/benchmark_summary.csv, computed from Binance Vision data (CC BY-NC-SA 4.0).";
   }
 
   Promise.all(["data/home_example.json", "data/home_findings.json"].map(u => fetch(u).then(r => {
