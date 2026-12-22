@@ -25,7 +25,10 @@ from .instances import (
     rise_then_crash,
     rolling_windows,
 )
-from .predictors import previous_window_max
+from .data import Klines, download_klines, kline_urls, load_klines
+from .predictors import (
+    LastWindowMax, forecast_errors, previous_window_max, walk_forward_forecasts, window_features,
+)
 from .angelopoulos2024 import (
     AdaPO, Profile, ProfileAlgorithm, ProfileResult, is_feasible, profile_threshold,
     smallest_feasible, tolerance_profile,
@@ -41,7 +44,8 @@ __all__ = [
     "ReservationPrice", "FollowForecast", "LinearBlendReservation", "OneWayThreshold", "TWAP",
     "max_search_ratio", "one_way_trading_ratio", "linear_blend_robustness",
     "pareto_max_search_consistency_lower_bound",
-    "previous_window_max",
+    "previous_window_max", "LastWindowMax", "walk_forward_forecasts", "window_features", "forecast_errors",
+    "Klines", "download_klines", "kline_urls", "load_klines",
     "sun_max_search_tradeoff", "sun_one_way_tradeoff", "one_way_consistency_lower_bound",
     "SunMaxSearch", "SunOneWay", "sun_one_way_threshold",
     "PiecewiseThreshold", "Segment", "ThresholdAlgorithm",
