@@ -256,8 +256,12 @@
         <div class="card chart">
           <h3>Wealth over the year</h3>
           <p class="sub">Starting from 1, on a log scale. The dashed line is the floor; the shaded zone is below it.</p>
+          <div class="idle" id="ppIdle">
+            <p>Nothing has run yet. The playground starts only when you ask, because it first downloads Python into your browser (about 30 MB, 10 to 30 seconds).</p>
+            <button type="button" class="btn" id="ppStart2">Start the playground</button>
+          </div>
           <div class="legend" id="ppLegend"></div>
-          <div class="plotbox"><svg class="plot" id="ppChart" viewBox="0 0 760 420" role="img" aria-label="Wealth of each portfolio rule over the simulated year"></svg><div class="tip" id="tipPP" hidden></div></div>
+          <div class="plotbox"><svg class="plot" id="ppChart" hidden viewBox="0 0 760 420" role="img" aria-label="Wealth of each portfolio rule over the simulated year"></svg><div class="tip" id="tipPP" hidden></div></div>
         </div>
         <div class="card chart">
           <h3>At the end of the year</h3>

@@ -211,7 +211,8 @@
       return plain(u, opts);
     };
   }
-  const status = (t, err) => { $("ppStatus").textContent = t; $("ppStatus").classList.toggle("err", !!err); };
+  const status = (t, err) => { $("ppStatus").textContent = t; $("ppStatus").classList.toggle("err", !!err);
+    if (!api && t) $("ppIdle").querySelector("p").textContent = t; };
   const pOf = () => PP.q / 100;
   function qLabel() {
     const p = pOf();
@@ -221,7 +222,9 @@
   }
 
   async function start() {
-    $("ppStart").disabled = true;
+    if (api) return;
+    $("ppStart").disabled = $("ppStart2").disabled = true;
+    $("ppIdle").querySelector("p").textContent = "Starting… this takes 10 to 30 seconds the first time.";
     try {
       packFetch();
       status("Downloading Python (Pyodide) into your browser…");
@@ -239,10 +242,11 @@
       py.FS.writeFile("/home/pyodide/portfolio_market.json", await (await fetch("data/portfolio_market.json")).text());
       py.runPython(`import sys, json\nsys.path.insert(0, "/home/pyodide")\nimport portfolio_playground as _pp\n_pp.load_market("/home/pyodide/portfolio_market.json")\ndef _pp_api(**kw):\n    return json.dumps(_pp.simulate(**kw))`);
       api = py.globals.get("_pp_api");
-      $("ppStartBox").hidden = true; $("ppControls").hidden = false;
+      $("ppStartBox").hidden = true; $("ppControls").hidden = false; $("ppIdle").hidden = true; $("ppChart").hidden = false;
       run();
     } catch (e) {
-      $("ppStart").disabled = false;
+      $("ppStart").disabled = $("ppStart2").disabled = false;
+      $("ppIdle").querySelector("p").textContent = "Python could not start. Try reloading the page.";
       status("Could not start Python: " + e.message + ". Try reloading the page.", true);
     }
   }
@@ -309,6 +313,7 @@
 
   function wirePlay() {
     $("ppStart").addEventListener("click", start);
+    $("ppStart2").addEventListener("click", start);
     $("ppQ").addEventListener("input", () => { PP.q = +$("ppQ").value; qLabel(); run(); });
     $("ppFee").addEventListener("click", e => { const bt = e.target.closest("button"); if (!bt) return; PP.fee = +bt.dataset.v;
       $("ppFee").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === bt))); run(); });

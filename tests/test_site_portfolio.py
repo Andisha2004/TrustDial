@@ -114,5 +114,5 @@ def test_playground_with_fees_and_pop(market):
 
 def test_page_credits_and_wiring():
     for s in ("Zhang, Zhao and Zomaya, NeurIPS 2025", "Zhang, Zhao and Zomaya, NeurIPS 2026", "Binance Vision",
-              "TrustDial's own addition", 'src="assets/portfolio.js"', 'id="ppStart"', "Coming next"):
+              "TrustDial's own addition", 'src="assets/portfolio.js"', 'id="ppStart"', 'id="ppStart2"', "Coming next"):
         assert (s in PAGE) == (s != "Coming next"), s
