@@ -61,3 +61,11 @@ def test_rise_then_crash_shape():
     inst = rise_then_crash(1.0, 10.0, peak=5.0, n_rise=50, n_after=3)
     assert len(inst.prices) == 53 and inst.opt == pytest.approx(5.0)
     assert np.all(np.diff(inst.prices[:50]) > 0) and np.all(inst.prices[50:] == 1.0)
+
+
+def test_crash_of_only_the_last_price_matches_sun_et_al():
+    """tail_frac=0 is Sun et al.'s stress test: only the last time slot drops to L."""
+    inst = Instance(np.linspace(2.0, 9.0, 50), 1.0, 10.0)
+    out = inject_crash(inst, 1.0, np.random.default_rng(0), tail_frac=0.0)
+    assert out.prices[-1] == 1.0
+    assert np.array_equal(out.prices[:-1], inst.prices[:-1])

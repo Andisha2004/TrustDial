@@ -85,7 +85,7 @@ We think the difference comes from the Pareto-optimal rule being compared. Sun e
 
 The gradient-boosted models use volatility, range and momentum features and are retrained every 4 weeks on finished weeks only. The 0.3-quantile model deliberately leans low, since over-predicting the peak is the costly mistake for a seller.
 
-**Crash test.** Following Sun et al., each week, with probability 0.3, its last 10% of prices drop to `L`. Every rule sees the same crashed weeks.
+**Crash test.** Each week, with probability 0.3, its last 10% of prices drop to `L`. Every rule sees the same crashed weeks. This is a harsher version of Sun et al.'s test, in which only the last price drops to `L` (their Section 5, with crash chances 0, 0.15, 0.3 and 0.45). We reran the benchmark with their exact test as a check: at a 30% chance every mean moves by at most 0.007 and every worst case by at most 0.005 (TWAP on ETH, 1.306 against 1.301), with no bound violations. At 45%, the forecast-trusting rules' worst weeks grow (follow-the-forecast 1.66 on BTC and 2.13 on ETH) while PROFILE stays at 1.40 and 1.56. Results: `results/benchmark_summary_sun_crash.csv`.
 
 ![Mean vs worst ratio](figures/fig2_mean_vs_worst.png)
 
@@ -121,6 +121,8 @@ Sun et al.'s one-way rule, PROFILE and ADA-PO were run at λ = 0, 0.1, …, 1 on
 - **Hedge:** multiplicative weights over the 11 settings, with the standard rate `η = √(8 ln K / T)`. The coin is *split* across the settings by their weights. Revenue is linear in the amount sold, so the split is itself a valid selling rule, and by Jensen's inequality its ratio is never worse than the weighted average of its parts' ratios. It therefore keeps their worst-case guarantees.
 - **best in hindsight:** the single λ that turned out best, as a yardstick.
 
+Sun et al. (2021) also learn λ online in their experiment, but with a different method: the adversarial Lipschitz algorithm of Maillard & Munos (2010). The three methods above are our own choice and are not a rerun of theirs.
+
 Sun et al.'s one-way rule with the gradient-boosted 0.3-quantile forecast, mean / worst ratio over all 243 weeks (from `results/week5b_table.md`):
 
 | How λ is chosen | BTC no crash | BTC 30% crash | ETH no crash | ETH 30% crash |
@@ -146,7 +148,7 @@ Findings:
 - **A stylised model.** No fees, market impact or slippage. Any fraction can be sold instantly at the 5-minute close, and intrabar highs are not assumed reachable.
 - **Estimated ranges.** `[L, U]` is estimated from past weeks and was broken in 10% (BTC) and 17% (ETH) of weeks. The proven guarantees say nothing about those weeks.
 - **Mild weeks.** With `θ` usually below 2, real weeks give the forecast little room to help. The theory's advantages show most in wide ranges and crashes, which we simulate rather than observe.
-- **One crash model and one seed.** The crash test follows Sun et al.: each week, with probability 0.3, the last 10% of prices drop to `L`. Other crash shapes and seeds could change the ordering of close rules.
+- **Two crash models and one seed.** Our main test drops the last 10% of a week's prices to `L`; Sun et al.'s drops only the last price. Both give nearly the same results here. Other crash shapes and seeds could change the ordering of close rules.
 - **Two assets, one period.** BTC and ETH from 2021 to 2025, both spot markets on one exchange.
 - **The Section 4 comparison** depends on which Pareto-optimal rule is compared. We used Sun et al.'s, which may not be the one the 2024 paper used.
 

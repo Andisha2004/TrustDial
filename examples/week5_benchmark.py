@@ -3,6 +3,10 @@
     pip install -e ".[ml]"
     python examples/week5_benchmark.py --symbols BTCUSDT ETHUSDT --start 2021-01 --end 2025-11
 
+A crash drops the last 10% of each crashed week to L (``--crash-tail``). Sun et al.
+(2021) drop only the last price; ``--crash-tail 0 --crash 0 0.15 0.3 0.45`` runs
+their exact version.
+
 Weekly instances use 5-minute closes. [L, U] comes from the previous 4 weeks,
 widened by 10% (realistic: known in advance, but it can be broken). Results go to
 results/ as CSV (summary statistics only; no raw market data).
@@ -24,6 +28,8 @@ ap.add_argument("--end", default="2025-11")
 ap.add_argument("--dest", default="data/binance")
 ap.add_argument("--out", default="results")
 ap.add_argument("--crash", nargs="+", type=float, default=[0.0, 0.1, 0.3])
+ap.add_argument("--crash-tail", type=float, default=0.1,
+                help="share of the week that crashes to L (0 = only the last price, as in Sun et al. 2021)")
 ap.add_argument("--lams", nargs="+", type=float, default=[0.25, 0.5, 0.75])
 ap.add_argument("--margin", type=float, default=0.10)
 ap.add_argument("--seed", type=int, default=0)
@@ -44,7 +50,8 @@ for sym in args.symbols:
         "gbm-q0.3": walk_forward_forecasts(prices, weeks, lambda: GBMPeakForecaster(quantile=0.3), W,
                                            train_stride=288, min_train=52, retrain_every=4),
     }
-    rows = run_benchmark(sym, weeks, fc, default_rules(args.lams), crash_probs=args.crash, seed=args.seed)
+    rows = run_benchmark(sym, weeks, fc, default_rules(args.lams), crash_probs=args.crash,
+                        crash_tail_frac=args.crash_tail, seed=args.seed)
     summ = summarize(rows)
     print(f"{sym}: {len({r.week for r in rows})} weeks, "
           f"{np.mean([w.in_range() for w in weeks]):.0%} of weeks inside their trailing [L, U]")
