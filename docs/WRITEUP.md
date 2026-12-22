@@ -24,7 +24,7 @@ We asked three questions:
 | Rule | Source | What it does | Proven guarantee |
 |---|---|---|---|
 | Reservation price `√(LU)` | El-Yaniv et al. 2001 | Sell everything at the first price ≥ `√(LU)` | ratio ≤ `√θ` |
-| One-way threshold | El-Yaniv et al. 2001 | Sell gradually as the price sets new highs | ratio ≤ `α* = 1 + W((θ−1)/e)` |
+| One-way threshold | ratio: El-Yaniv et al. 2001; threshold form: Sun et al. 2020, 2021 | Sell gradually as the price sets new highs | ratio ≤ `α* = 1 + W((θ−1)/e)` |
 | Follow the forecast | baseline | Sell everything when the price reaches `P` | 1 if `P` is exact, up to `θ` otherwise |
 | TWAP | baseline | Sell the same amount every step | none |
 | Sun et al. 1-max-search and one-way rules | Sun et al. 2021 | Thresholds that lean on `P` by an amount set by λ | `η(λ)`-consistent, `γ(λ)`-robust, on the Pareto frontier |
@@ -165,7 +165,8 @@ Data downloads go to `data/`, which git ignores. The benchmark and λ study take
 
 ## References
 
-- R. El-Yaniv, A. Fiat, R. Karp, G. Turpin. *Optimal search and one-way trading online algorithms.* Algorithmica, 2001.
+- R. El-Yaniv, A. Fiat, R. M. Karp, G. Turpin. *Optimal search and one-way trading online algorithms.* Algorithmica 30(1):101–139, 2001.
+- B. Sun, A. Zeynali, T. Li, M. Hajiesmaili, A. Wierman, D. H. K. Tsang. *Competitive algorithms for the online multiple knapsack problem with application to electric vehicle charging.* Proc. ACM Meas. Anal. Comput. Syst. 4(3), 2020.
 - B. Sun, R. Lee, M. Hajiesmaili, A. Wierman, D. H. K. Tsang. *Pareto-Optimal Learning-Augmented Algorithms for Online Conversion Problems.* NeurIPS 2021. [arXiv:2109.01556](https://arxiv.org/abs/2109.01556)
 - A. Elenter, S. Angelopoulos, C. Dürr, Y. Lefki. *Overcoming Brittleness in Pareto-Optimal Learning Augmented Algorithms.* NeurIPS 2024. [arXiv:2408.04122](https://arxiv.org/abs/2408.04122)
 - Y. Freund, R. E. Schapire. *A decision-theoretic generalization of on-line learning and an application to boosting.* Journal of Computer and System Sciences, 1997.
