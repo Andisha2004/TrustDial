@@ -3,11 +3,11 @@
 "use strict";
 (function () {
   const $ = id => document.getElementById(id);
-  const {svgEl, axes, line} = window.TDChart;
+  const {svgEl, axes, line, area, label} = window.TDChart;
   const RULES = [
-    {key: "follow", name: "Follow the forecast", desc: "Waits for $150k, then sells everything.", color: "var(--follow)", width: 2, dash: "", css: ""},
+    {key: "follow", name: "Follow the forecast", desc: "Waits for $150k, then sells everything.", color: "var(--follow)", width: 2.4, dash: "", css: ""},
     {key: "ignore", name: "Ignore the forecast", desc: "Sells a bit more at every new high, and never looks at the forecast.", color: "var(--ignore)", width: 2.2, dash: "2 4", css: "dotted"},
-    {key: "dial", name: "Trust dial", desc: "Sun et al.'s rule: uses the forecast, keeps a safety net.", color: "var(--dial)", width: 3, dash: "8 4", css: "dashed"},
+    {key: "dial", name: "Trust dial", desc: "Sun et al.'s rule: uses the forecast, keeps a safety net.", color: "var(--dial)", width: 3.4, dash: "9 5", css: "dashed"},
   ];
   const pct = r => 100 / r;
   const fmtPct = r => Math.round(pct(r)) + "%";
@@ -30,7 +30,8 @@
       const ratio = s.e.ratios[r.key][s.i];
       return `<div class="result"><span class="key ${r.css}" style="border-color:${r.color}"></span>
         <div><div class="name">${r.name}</div><div class="desc">${r.desc}</div></div>
-        <div class="pct">${fmtPct(ratio)}</div></div>`;
+        <div class="pct" style="color:${r.color}">${fmtPct(ratio)}</div>
+        <div class="meter"><span style="width:${pct(ratio).toFixed(1)}%;background:${r.color}"></span></div></div>`;
     }).join("");
     $("promise").textContent = `At λ = ${s.e.lambda.toFixed(2)}, the trust-dial rule promises at least ${pct(s.e.robustness).toFixed(0)}% of the best price ` +
       `wherever the peak lands, and ${pct(s.e.consistency).toFixed(0)}% when the forecast is exactly right.`;
@@ -41,14 +42,28 @@
     const p = axes(svg, {x: 56, y: 12, w: W() - 80, h: 220}, {xlo: ex.L, xhi: ex.U, ylo: 0, yhi: 100,
       xticks: XT(), xfmt: v => "$" + v + "k", yticks: [0, 25, 50, 75, 100], yfmt: v => v + "%",
       xlabel: "Where the real peak lands", ylabel: "Share of best price"});
+    const net = pct(s.e.robustness);
+    svgEl("rect", {x: p.box.x, y: p.Y(net), width: p.box.w, height: p.box.y + p.box.h - p.Y(net), class: "band"}, p.data);
+    svgEl("line", {x1: p.box.x, x2: p.box.x + p.box.w, y1: p.Y(net), y2: p.Y(net), stroke: "var(--dial)", "stroke-width": 1.5, opacity: 0.7}, p.data);
     const xP = p.X(ex.P);
     svgEl("line", {x1: xP, x2: xP, y1: p.box.y, y2: p.box.y + p.box.h, stroke: "var(--muted)", "stroke-dasharray": "5 4"}, p.data);
-    svgEl("text", {x: xP + 5, y: p.box.y + p.box.h - 6, fill: "var(--muted)"}, p.g).textContent = "forecast";
-    const net = pct(s.e.robustness);
-    svgEl("line", {x1: p.box.x, x2: p.box.x + p.box.w, y1: p.Y(net), y2: p.Y(net), stroke: "var(--dial)", "stroke-opacity": 0.45, "stroke-width": 6}, p.data);
-    svgEl("text", {x: p.box.x + 6, y: p.Y(net) + 18, fill: "var(--dial)"}, p.g).textContent = `safety net ${net.toFixed(0)}%`;
+    area(p, ex.peaks, s.e.ratios.dial.map(pct), "var(--dial)", 0.22);
     for (const r of RULES) line(p, ex.peaks, s.e.ratios[r.key].map(pct), r);
-    for (const r of RULES) svgEl("circle", {cx: p.X(s.peak), cy: p.Y(pct(s.e.ratios[r.key][s.i])), r: 5, fill: r.color, stroke: "var(--card)", "stroke-width": 1.5}, p.data);
+    const xs = p.X(s.peak);
+    svgEl("line", {x1: xs, x2: xs, y1: p.box.y, y2: p.box.y + p.box.h, stroke: "var(--coral)", "stroke-width": 1.5, opacity: 0.6}, p.data);
+    for (const r of RULES) svgEl("circle", {cx: xs, cy: p.Y(pct(s.e.ratios[r.key][s.i])), r: 6, fill: "var(--card)", stroke: r.color, "stroke-width": 3}, p.data);
+    label(p, p.box.x + 8, p.Y(net) + 18, `safety net ${net.toFixed(0)}%`, {fill: "var(--dial)", "font-style": "italic"});
+    label(p, xP + 6, p.box.y + p.box.h - 8, "forecast", {fill: "var(--muted)", "font-style": "italic"});
+    // Point at the chart (or drag on it) to move the real peak.
+    const pick = ev => {
+      const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const v = ex.L + (ex.U - ex.L) * (loc.x - p.box.x) / p.box.w;
+      const i = Math.max(0, Math.min(ex.peaks.length - 1, Math.round((v - ex.L) / (ex.peaks[1] - ex.peaks[0]))));
+      if (i !== +$("peak").value) { $("peak").value = i; update(); }
+    };
+    svg.onpointermove = ev => { if (ev.pointerType === "mouse" || ev.buttons) pick(ev); };
+    svg.onpointerdown = pick;
   }
 
   function drawCurves(s) {
@@ -57,8 +72,9 @@
       xticks: XT(), xfmt: v => "$" + v + "k", yticks: [0, 0.5, 1], yfmt: v => (v * 100) + "%",
       xlabel: "Price level", ylabel: "Share sold"});
     svgEl("rect", {x: p.X(s.peak), y: p.box.y, width: Math.max(0, p.box.x + p.box.w - p.X(s.peak)), height: p.box.h, class: "band"}, p.data);
-    svgEl("text", {x: Math.min(p.X(s.peak) + 5, p.box.x + p.box.w - 80), y: p.box.y + p.box.h - 8, fill: "var(--muted)"}, p.g).textContent = "never reached";
+    area(p, ex.levels, s.e.curves.dial, "var(--dial)", 0.18);
     for (const r of RULES) line(p, ex.levels, s.e.curves[r.key], r);
+    label(p, Math.min(p.X(s.peak) + 8, p.box.x + p.box.w - 100), p.box.y + p.box.h - 10, "never reached", {fill: "var(--muted)", "font-style": "italic"});
   }
 
   function update() { const s = state(); drawResults(s); drawRatio(s); drawCurves(s); }
@@ -72,10 +88,12 @@
     const items = [
       {k: "follow", name: "Follow the forecast", color: "var(--follow)"},
       {k: "profile", name: "PROFILE, trust dial 0.5", color: "var(--profile)"},
-      {k: "twap", name: "Sell evenly all week (no forecast)", color: "var(--ignore)"},
+      {k: "twap", name: "Sell evenly all week (no forecast)", color: "var(--sky-deep)"},
     ];
-    $("worstWeek").innerHTML = items.map(it => `<div><div class="num-big" style="color:${it.color}">${pct(w[it.k].worst_ratio).toFixed(0)}%</div>` +
-      `<div>${it.name}</div></div>`).join("");
+    $("worstWeek").innerHTML = items.map(it => { const v = pct(w[it.k].worst_ratio);
+      return `<div class="bar-row"><div>${it.name}</div>` +
+        `<div class="track"><div class="fill" style="width:${v.toFixed(1)}%;background:linear-gradient(90deg, color-mix(in srgb, ${it.color} 55%, transparent), ${it.color})"></div></div>` +
+        `<div class="v" style="color:${it.color}">${v.toFixed(0)}%</div></div>`; }).join("");
     $("worstNote").textContent = "The forecast is last week's high, as in Sun et al. A safety net cuts the worst loss. " +
       "Selling evenly did even better on these real weeks, which are much calmer than the worst case. " +
       "PROFILE is the rule of Elenter et al. (2024). Source: results/benchmark_summary.csv.";

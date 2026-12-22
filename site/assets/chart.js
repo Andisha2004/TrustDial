@@ -28,6 +28,7 @@ function axes(svg, box, o) {
   svgEl("line", {x1: box.x, y1: box.y + box.h, x2: box.x + box.w, y2: box.y + box.h, class: "axis"}, g);
   svgEl("line", {x1: box.x, y1: box.y, x2: box.x, y2: box.y + box.h, class: "axis"}, g);
   for (const v of (o.yticks || niceTicks(o.ylo, o.yhi, o.yn || 4))) {
+    if (v !== o.ylo) svgEl("line", {x1: box.x, x2: box.x + box.w, y1: Y(v), y2: Y(v), class: "grid"}, g);
     const t = svgEl("g", {class: "tick"}, g);
     svgEl("line", {x1: box.x - 4, x2: box.x, y1: Y(v), y2: Y(v), class: "axis"}, t);
     svgEl("text", {x: box.x - 7, y: Y(v) + 4, "text-anchor": "end"}, t).textContent = o.yfmt ? o.yfmt(v) : v;
@@ -46,10 +47,34 @@ function axes(svg, box, o) {
   return {X, Y, g, data, box};
 }
 
-function line(p, xs, ys, style) {
-  const d = xs.map((x, i) => (i ? "L" : "M") + p.X(x).toFixed(1) + "," + p.Y(ys[i]).toFixed(1)).join("");
-  return svgEl("path", {d, fill: "none", stroke: style.color, "stroke-width": style.width || 2,
-                        "stroke-dasharray": style.dash || "", "stroke-linejoin": "round"}, p.data);
+function pathD(p, xs, ys) {
+  return xs.map((x, i) => (i ? "L" : "M") + p.X(x).toFixed(1) + "," + p.Y(ys[i]).toFixed(1)).join("");
 }
 
-window.TDChart = {svgEl, niceTicks, axes, line};
+function line(p, xs, ys, style) {
+  return svgEl("path", {d: pathD(p, xs, ys), fill: "none", stroke: style.color, "stroke-width": style.width || 2,
+                        "stroke-dasharray": style.dash || "", "stroke-linejoin": "round", "stroke-linecap": "round"}, p.data);
+}
+
+// A soft gradient under a line, fading to the bottom of the plot (a touch of colour, not data).
+function area(p, xs, ys, color, opacity = 0.28) {
+  const id = "grad" + Math.random().toString(36).slice(2);
+  const gr = svgEl("linearGradient", {id, x1: 0, y1: 0, x2: 0, y2: 1}, svgEl("defs", {}, p.g));
+  svgEl("stop", {offset: 0, "stop-color": color, "stop-opacity": opacity}, gr);
+  svgEl("stop", {offset: 1, "stop-color": color, "stop-opacity": 0}, gr);
+  const base = p.box.y + p.box.h;
+  const d = pathD(p, xs, ys) + `L${p.X(xs[xs.length - 1]).toFixed(1)},${base}L${p.X(xs[0]).toFixed(1)},${base}Z`;
+  return svgEl("path", {d, fill: `url(#${id})`, stroke: "none"}, p.data);
+}
+
+// A label with a soft background so it stays readable over lines.
+function label(p, x, y, text, attrs = {}) {
+  const t = svgEl("text", Object.assign({x, y}, attrs), p.g);
+  t.textContent = text;
+  const b = t.getBBox();
+  const bg = svgEl("rect", {x: b.x - 4, y: b.y - 1, width: b.width + 8, height: b.height + 2, rx: 4, class: "label-bg"});
+  p.g.insertBefore(bg, t);
+  return t;
+}
+
+window.TDChart = {svgEl, niceTicks, axes, line, area, label};

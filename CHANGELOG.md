@@ -12,6 +12,7 @@
 - **Fix (part B fees):** `examples/portfolio_b_benchmark.py` charged the 0.1% fee on one side of each trade only, which halved the fee cost. It now uses the paper's cost model (fee on each sale and each purchase); `results/portfolio_b_table.md` and the README are corrected (fees cost RAM with the ML ranking 7–13% of wealth a year, not 3.5–6.5%).
 
 - **Website, step 1:** new static site in `site/` with a shared layout (menu, light and dark mode) and a Home page: the problem in plain words, an interactive example (follow the forecast, ignore it, or use the trust dial) and headline findings from the benchmark. Its data is written by new `examples/build_site.py` and checked by new `tests/test_site.py`.
+- **Website design:** a new look for every page: sky blue with deep navy and a coral accent, Times New Roman type, a hero picture on the Home page, softer cards and shadows, styled sliders, gridlines and shaded areas in the charts, bars for comparisons, and styled tables ready for the next pages. On the Home page you can also point at the chart to move the peak.
 
 ## 0.1.0 (2026-12-22)
 
