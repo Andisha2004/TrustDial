@@ -208,7 +208,7 @@ It loads Pyodide and numpy (about 25 MB, once) from the jsDelivr CDN. To host it
 
 ## Website (in progress)
 
-`site/` is a small static website that explains the project to non-specialists: a Home page with an interactive example, and soon a Playground, Results and Papers page. It needs no server: every number it shows is in `site/data/`, which `examples/build_site.py` computes with the library or reads from `results/`. `tests/test_site.py` fails if those files are stale or a page links to a missing file.
+`site/` is a small static website that explains the project to non-specialists: a Home page with an interactive example, a Playground that runs every selling rule in the browser (with Pyodide) on worst-case, random, simulated and real Bitcoin and Ethereum weeks, and soon a Results and Papers page. It needs no server: every number it shows is either computed in the browser by the real package (the Playground) or stored in `site/data/`, which `examples/build_site.py`, `examples/calibrate_site_weeks.py` and `examples/extract_site_weeks.py` write. `tests/test_site.py` and `tests/test_site_playground.py` fail if those files are stale, a page links to a missing file, or the Playground breaks a proven bound.
 
 ```bash
 python examples/build_site.py        # after changing the library or results/
@@ -218,13 +218,15 @@ cd site && python -m http.server 8000
 
 ## Data policy
 
-Raw market data is **never committed** to this repository. Binance's terms restrict redistribution, so each user downloads it locally from [Binance public data](https://github.com/binance/binance-public-data) into `data/`, which is git-ignored:
+Raw market data is **never committed** to this repository. Each user downloads it locally from [Binance public data](https://github.com/binance/binance-public-data) into `data/`, which is git-ignored:
 
 ```bash
 pip install -e ".[ml]"
 trustdial-fetch BTCUSDT 5m 2021-01 2025-12          # ~60 monthly zips, checksums verified
 python examples/week4_forecasts.py --start 2021-01 --end 2025-12
 ```
+
+Binance Vision provides this data under the [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) licence ([Binance Vision Dataset Terms](https://data.binance.vision/Binance_Vision-Terms_of_Use.pdf)): non-commercial use and sharing are allowed, with credit to Binance Vision, and shared derived work keeps the same licence. So the files here that are derived from it, the benchmark statistics in `results/` and the website's small extract of 20 real weeks per coin in `site/data/real_weeks/`, credit Binance Vision and are shared under CC BY-NC-SA 4.0, not MIT. [`results/DATA_LICENSE.md`](results/DATA_LICENSE.md) lists them. TrustDial is not affiliated with Binance.
 
 Prices use each 5-minute candle's close. Intrabar highs are not assumed reachable.
 

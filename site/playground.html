@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustDial Playground: every selling rule side by side</title>
+<meta name="description" content="Try every selling rule in TrustDial on worst-case, random and Bitcoin- or Ethereum-like weeks, with your own forecast, trust dial and crashes. Runs the real library in your browser.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a>
+    <nav class="menu" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="playground.html" aria-current="page">Playground</a>
+      <span class="soon" title="Coming soon">Results<small>soon</small></span>
+      <span class="soon" title="Coming soon">Papers<small>soon</small></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Playground</p>
+    <h1>Every selling rule, side by side</h1>
+    <p class="lead">You must sell one coin within a week; every sale is final, and whatever is left at the end is sold at the last price. Pick a price path, set the forecast and the trust dial, add a crash, and see how each rule sells and what share of the best price it gets.</p>
+    <p class="small muted">Everything here runs the real TrustDial Python code in your browser (through Pyodide), so the numbers are exactly the library's. The first load takes a few seconds.</p>
+  </div>
+</section>
+
+<div class="wrap">
+<div class="play">
+  <aside class="card controls" aria-label="Controls">
+    <h3>Price path</h3>
+    <div class="seg" id="kind" role="group" aria-label="Price path">
+      <button type="button" data-kind="rise-crash" aria-pressed="true">Worst case</button>
+      <button type="button" data-kind="random" aria-pressed="false">Random walk</button>
+      <button type="button" data-kind="btc-real" aria-pressed="false">Real Bitcoin week</button>
+      <button type="button" data-kind="eth-real" aria-pressed="false">Real Ethereum week</button>
+      <button type="button" data-kind="btc" aria-pressed="false">Bitcoin-like (simulated)</button>
+      <button type="button" data-kind="eth" aria-pressed="false">Ethereum-like (simulated)</button>
+    </div>
+    <p class="control hint" id="kindHint" style="margin:8px 0 0"></p>
+
+    <div id="madeUp">
+      <div class="row2" style="margin-top:10px">
+        <div class="field"><label for="L">Lowest price L</label><input id="L" type="number" value="1" step="any" min="0.0001"></div>
+        <div class="field"><label for="U">Highest price U</label><input id="U" type="number" value="100" step="any"></div>
+      </div>
+      <p class="hint small muted" style="margin:4px 0 10px">The range is known in advance.
+        <button type="button" class="small-btn" id="presetPaper" title="Prices in [1, 100], as in Elenter et al. (2024)">Paper example</button>
+        <button type="button" class="small-btn" id="presetNarrow" title="A narrow range, like a real week: 100 to 150">Narrow range</button></p>
+      <div class="control">
+        <label for="peak">True peak <span class="val" id="peakv"></span></label>
+        <input id="peak" type="range" min="0" max="1000" value="900">
+        <div class="hint">The path's actual highest price.</div>
+      </div>
+      <div class="control" id="seedRow" hidden><button type="button" class="small-btn" id="reseedWalk">New random path</button></div>
+    </div>
+
+    <div id="cryptoBox" hidden>
+      <div class="field" id="realWrap" style="margin-top:10px"><label for="realWeek">Week starting</label><select id="realWeek"></select></div>
+      <div class="seg three" id="mood" role="group" aria-label="Kind of week" style="margin-top:10px">
+        <button type="button" data-mood="calm" aria-pressed="false">Calm</button>
+        <button type="button" data-mood="typical" aria-pressed="true">Typical</button>
+        <button type="button" data-mood="wild" aria-pressed="false">Wild</button>
+      </div>
+      <div class="info" id="cryptoInfo" style="margin-top:10px">Loading…</div>
+      <p style="margin:8px 0 12px"><button type="button" class="small-btn" id="reseedWeek">New simulated week</button>
+        <button type="button" class="small-btn" id="useLastHigh">Forecast = last week's high</button></p>
+    </div>
+
+    <h3>Forecast and trust</h3>
+    <div class="control">
+      <label for="P">Forecast of the peak, P <span class="val" id="Pv"></span></label>
+      <input id="P" type="range" min="0" max="1000" value="916">
+    </div>
+    <div class="control">
+      <label for="lam">Trust dial λ <span class="val" id="lamv"></span></label>
+      <input id="lam" type="range" min="0" max="1000" value="990">
+      <div class="ticks"><span>0 trust fully</span><span>1 ignore it</span></div>
+      <div class="hint">Sets the worst-case promise of Sun et al., PROFILE and ADA-PO.</div>
+    </div>
+    <div class="control">
+      <label for="tol">PROFILE's tolerance <span class="val" id="tolv"></span></label>
+      <input id="tol" type="range" min="1" max="30" value="10">
+      <div class="hint">PROFILE promises more when the peak lands within this distance of P.</div>
+    </div>
+
+    <h3>Crash</h3>
+    <label class="toggle"><input type="checkbox" id="crash"> Crash to L at the end of the week</label>
+    <div class="field"><label for="crashTail">What crashes</label>
+      <select id="crashTail"><option value="0">Only the last price (Sun et al.'s test)</option><option value="0.1">The last 10% of the week (our harsher test)</option></select></div>
+    <p class="hint small muted" id="crashHint" style="margin:6px 0 0"></p>
+
+    <h3>Rules to show</h3>
+    <div class="chips" id="ruleChips"></div>
+    <div class="status" id="status" role="status">Loading Python…</div>
+  </aside>
+
+  <div class="charts2" id="charts">
+    <div class="card chart">
+      <h3>Price path, and how much each rule has sold</h3>
+      <p class="sub">Top: the price, with the forecast dashed and the known range shaded. Bottom: the share of the coin each rule has sold so far. Anything still held at the end is sold at the last price.</p>
+      <p class="small muted" id="credit" hidden style="margin:0 0 6px">Prices: <a href="https://data.binance.vision/">Binance Vision</a>, 5-minute closes, used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+      <div class="legend" id="legend"></div>
+      <svg class="plot" id="pathChart" viewBox="0 0 760 400" role="img" aria-label="Price path and the share each rule has sold over time"></svg>
+    </div>
+    <div class="card chart">
+      <h3>On this path</h3>
+      <p class="sub">Share of the best price is 1 ÷ ratio. The promise is each rule's proven worst-case ratio on this range; the highest share is marked.</p>
+      <div class="table-wrap"><table class="nice" id="table">
+        <thead><tr><th>Rule</th><th>Uses forecast</th><th class="num">Promise (worst ratio)</th><th class="num">Share of best price</th><th class="num">Ratio</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p class="note" id="promiseNote"></p>
+    </div>
+    <div class="grid2">
+      <div class="card chart">
+        <h3>Selling curve</h3>
+        <p class="sub">Share sold by the time a rising price first reaches each level: each rule's "threshold". Selling evenly is left out, as it sells by the clock.</p>
+        <svg class="plot" id="curveChart" viewBox="0 0 440 320" role="img" aria-label="Selling curves"></svg>
+      </div>
+      <div class="card chart">
+        <h3>Worst case for every possible peak</h3>
+        <p class="sub">Each point: the price rises to that peak, then crashes. Shaded: PROFILE's ±tolerance band around P. Updates when you let go of a control.</p>
+        <svg class="plot" id="ratioChart" viewBox="0 0 440 320" role="img" aria-label="Worst-case ratio against where the peak lands"></svg>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="logo"><img src="assets/logo.svg" alt="" width="26" height="26"> TrustDial</div>
+    <p>Rules: Sun et al.'s Pareto-optimal one-way rule (Sun, Lee, Hajiesmaili, Wierman and Tsang, NeurIPS 2021); PROFILE and ADA-PO (Elenter, Angelopoulos, Dürr and Lefki, NeurIPS 2024); the one-way threshold rule in the form of Sun et al., whose ratio α* El-Yaniv, Fiat, Karp and Turpin (2001) proved is the best possible without a forecast; El-Yaniv et al.'s √(LU) reservation price; selling evenly; and following the forecast.</p>
+    <p>Real weeks: 20 weeks per coin from 2021 to 2025, chosen evenly, with 5-minute closing prices from <a href="https://data.binance.vision/">Binance Vision</a>. That data, and this site's extract of it, are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (non-commercial, with credit); TrustDial is not affiliated with Binance. Simulated weeks use the 5-minute volatility measured from the same data. Every week's range and forecast are set as in our benchmark: the past four weeks' range widened by 10%, and last week's high.</p>
+    <p>Model limits: no fees or market impact, and any fraction can be sold at once. Not financial advice.</p>
+  </div>
+</footer>
+
+<script src="assets/chart.js"></script>
+<script src="assets/playground.js"></script>
+</body>
+</html>

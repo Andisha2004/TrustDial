@@ -222,8 +222,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 # --- TrustDial ---
-# Raw market data never goes in the repo (Binance terms restrict redistribution).
-# Download it locally with the loader script instead.
+# Raw market data never goes in the repo: download it locally with the loader script.
+# Derived files that are kept credit Binance Vision (CC BY-NC-SA 4.0; see results/DATA_LICENSE.md).
 data/
 *.zip
 *.parquet
