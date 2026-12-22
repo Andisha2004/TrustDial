@@ -2,7 +2,7 @@
 
 Open-source Python library and benchmark of learning-augmented online trading rules: selling rules that use an ML price forecast when it is right, and keep a proven worst-case guarantee when it is wrong. Implements El-Yaniv, Sun et al. (NeurIPS 2021) and PROFILE/ADA-PO (NeurIPS 2024), with adversarial tests that check the bounds.
 
-> **Status:** early development (Week 1). The instance engine and the closed-form bounds are in place; algorithms arrive step by step (see the roadmap).
+> **Status:** early development. Week 1 is complete: the instance engine, the classical algorithms, naive forecast baselines and adversarial tests of their bounds. The learning-augmented algorithms arrive next (see the roadmap).
 
 ## The problem in one paragraph
 
@@ -34,12 +34,28 @@ print(max_search_ratio(4.0))       # 2.0   : best possible when you must sell al
 print(one_way_trading_ratio(4.0))  # ~1.60 : best possible when you can sell gradually
 ```
 
+### See the problem in numbers
+
+`python examples/week1_demo.py` runs every rule on a rise-to-$200k-then-crash week. Follow-the-forecast scores 1.000 with an exact forecast but 4.000 (the worst possible, `θ`) when the forecast is 0.1% too high. The `√(LU)` rule stays under its bound of 2, and the one-way threshold rule stays under `α* ≈ 1.604`.
+
+## What the tests verify
+
+Property-based tests ([Hypothesis](https://hypothesis.readthedocs.io)) generate thousands of random and adversarial price paths (rise then crash, shuffles, repeats) and check that:
+- `√(LU)` never exceeds `√θ`, and the bound is reached on the known worst-case paths (so it is tight, not loose);
+- the one-way threshold never exceeds `α*`, and a fine rise-then-crash comes within 0.1% of it;
+- follow-the-forecast is exactly 1 with a perfect forecast, never worse than `θ`, and hits `θ` with a 0.1% over-forecast;
+- the linear blend meets Sun et al.'s robustness `λ√θ + (1−λ)θ` exactly and gains no consistency for any `λ > 0`;
+- no algorithm looks ahead, and each one always sells exactly one unit.
+
+Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
+
 ## Package layout
 
 | Module | What it does |
 |---|---|
 | `trustdial.instances` | `Instance` (prices + `[L, U]`), `rolling_windows` (cut a series into instances; bounds from the window itself or from trailing history), `inject_crash` (end-of-window crash stress test), synthetic `gbm_path` and adversarial `rise_then_crash` paths |
 | `trustdial.core` | `OnlineAlgorithm` interface (`reset`, then `step(price)` one price at a time) and `run`, which enforces the online model: no overselling, forced sale of leftovers at the last price |
+| `trustdial.algorithms` | `ReservationPrice` (El-Yaniv `√(LU)`, ratio ≤ `√θ`), `OneWayThreshold` (sell gradually along `φ(w) = L + (α*−1)L·e^{α* w}`, ratio ≤ `α*`), `FollowForecast` (sell at the predicted max: 1-consistent but `θ`-robust and brittle), `LinearBlendReservation` (`λ√(LU) + (1−λ)P`, Sun et al. Prop. 3.1), `TWAP` |
 | `trustdial.bounds` | Closed-form ratios from the papers: `√θ` (1-max-search), `α* = 1 + W((θ−1)/e)` (one-way trading), the naive linear-blend robustness, and the Pareto lower bound `θ/γ` |
 | `trustdial.predictors` | Forecasts of the window maximum; for now the "previous window's maximum" used by Sun et al. |
 
@@ -47,7 +63,7 @@ print(one_way_trading_ratio(4.0))  # ~1.60 : best possible when you can sell gra
 
 | Week | Work |
 |---|---|
-| 1 | Instance engine ✅, El-Yaniv reservation price `√(LU)` and one-way threshold, follow-the-forecast and TWAP baselines, adversarial property tests |
+| 1 ✅ | Instance engine, El-Yaniv reservation price `√(LU)` and one-way threshold, follow-the-forecast, linear-blend and TWAP baselines, adversarial property tests |
 | 2 | Sun et al. (2021) Pareto-optimal λ-threshold rules |
 | 3 | PROFILE and ADA-PO (Angelopoulos et al. 2024) |
 | 4 | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
