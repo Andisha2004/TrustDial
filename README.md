@@ -2,7 +2,7 @@
 
 Open-source Python library and benchmark of learning-augmented online trading rules: selling rules that use an ML price forecast when it is right, and keep a proven worst-case guarantee when it is wrong. Implements El-Yaniv, Sun et al. (NeurIPS 2021) and PROFILE/ADA-PO (NeurIPS 2024), with adversarial tests that check the bounds.
 
-> **Status:** early development. Weeks 1 and 2 are complete: the instance engine, the classical algorithms, naive forecast baselines, the Pareto-optimal learning-augmented algorithms of Sun et al. (2021), and adversarial tests of every bound. PROFILE and ADA-PO arrive next (see the roadmap).
+> **Status:** early development. Weeks 1–3 are complete: the instance engine, the classical algorithms, naive forecast baselines, the Pareto-optimal algorithms of Sun et al. (2021), PROFILE and ADA-PO of Angelopoulos et al. (2024), and adversarial tests of every bound. Real data and ML forecasters arrive next (see the roadmap).
 
 ## The problem in one paragraph
 
@@ -36,6 +36,8 @@ print(one_way_trading_ratio(4.0))  # ~1.60 : best possible when you can sell gra
 
 ### See the problem in numbers
 
+`python examples/week3_demo.py` reproduces the paper's ±10% profile set-up and compares PROFILE, Sun et al. and ADA-PO.
+
 `python examples/week2_demo.py` shows the trust dial: how consistency and robustness move with `λ`, and the brittleness that motivates Week 3.
 
 
@@ -51,6 +53,8 @@ Property-based tests ([Hypothesis](https://hypothesis.readthedocs.io)) generate 
 - Sun et al.'s rules are `γ(λ)`-robust for every forecast and `η(λ)`-consistent when the forecast is exact, with `η·γ = θ` for 1-max-search (the Pareto lower bound, met with equality), and come within 1% of both bounds on adversarial grids;
 - at `λ = 1` and `λ = 0` they reduce exactly to the Week 1 rules (`√(LU)` / one-way threshold, and follow-the-forecast);
 - brittleness (Angelopoulos et al. 2024): forecast the peak exactly and the one-way rule scores `≤ η`; miss it by 0.01% and it drops to about `γ`;
+- PROFILE respects every feasible random profile on every path; a flat profile is feasible exactly from `α*` (recovering El-Yaniv's threshold); shrinking the smallest feasible profile by 0.1% makes it infeasible;
+- ADA-PO is `r`-robust, meets the Pareto consistency bound, comes within 2% of both, and earns at least as much as Sun et al. at the first price above the forecast (dominance, Theorem 5.1);
 - no algorithm looks ahead, and each one always sells exactly one unit.
 
 Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
@@ -64,6 +68,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.algorithms` | `ReservationPrice` (El-Yaniv `√(LU)`, ratio ≤ `√θ`), `OneWayThreshold` (sell gradually along `φ(w) = L + (α*−1)L·e^{α* w}`, ratio ≤ `α*`), `FollowForecast` (sell at the predicted max: 1-consistent but `θ`-robust and brittle), `LinearBlendReservation` (`λ√(LU) + (1−λ)P`, Sun et al. Prop. 3.1), `TWAP` |
 | `trustdial.sun2021` | `SunMaxSearch(lam)` (reservation price of Eq. 6) and `SunOneWay(lam)` (threshold of Eqs. 8–10). `lam = 0` trusts the forecast fully, `lam = 1` ignores it; both are `η(λ)`-consistent and `γ(λ)`-robust, on the Pareto frontier |
 | `trustdial.thresholds` | Piecewise threshold functions `φ(w)` (exponential and flat pieces, jumps allowed) and the generic threshold algorithm (OTA, Sun et al. Algorithm 1) |
+| `trustdial.angelopoulos2024` | `Profile` (a step function "if the peak lands here, my ratio must be ≤ t"), `profile_threshold` / `is_feasible` (Algorithm 1, PROFILE: decides feasibility in O(l) and builds the selling curve), `tolerance_profile` (the paper's ±10% profile), `ProfileAlgorithm`, and `AdaPO(r)` (Algorithm 2: adaptive Pareto-optimal) |
 | `trustdial.bounds` | Closed-form ratios from the papers: `√θ` (1-max-search), `α* = 1 + W((θ−1)/e)` (one-way trading), the naive linear-blend robustness, and the Pareto lower bound `θ/γ` |
 | `trustdial.predictors` | Forecasts of the window maximum; for now the "previous window's maximum" used by Sun et al. |
 
@@ -73,7 +78,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 |---|---|
 | 1 ✅ | Instance engine, El-Yaniv reservation price `√(LU)` and one-way threshold, follow-the-forecast, linear-blend and TWAP baselines, adversarial property tests |
 | 2 ✅ | Sun et al. (2021) Pareto-optimal λ-threshold rules for 1-max-search and one-way trading |
-| 3 | PROFILE and ADA-PO (Angelopoulos et al. 2024) |
+| 3 ✅ | PROFILE and ADA-PO (Angelopoulos et al. 2024) |
 | 4 | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
 | 5 | Experiments, λ-selection study, write-up, interactive demo |
 | Stretch | Portfolio versions (NeurIPS 2025/2026) |
