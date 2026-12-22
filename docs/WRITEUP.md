@@ -43,7 +43,7 @@ Every guarantee in the table is tested with property-based tests (Hypothesis). T
 
 - every rule stays within its proven worst case, and comes within 0.1–2% of it on the known worst-case paths (so the bounds are tight);
 - at λ = 1 and λ = 0, Sun et al.'s rules reduce exactly to the classical rules and to follow-the-forecast;
-- the "brittleness" that Elenter et al. describe is real: with the peak exactly at the forecast, Sun et al.'s one-way rule scores at most `η`, and missing the peak by 0.01% drops it to about `γ`;
+- the "brittleness" that Elenter et al. describe is real when the forecast is the top of the range (`P = U`): with the peak exactly at the forecast, Sun et al.'s one-way rule scores at most `η`, and missing the peak by 0.01% drops it to about `γ`. At forecasts inside the range it is not brittle (Section 4);
 - PROFILE meets every feasible profile on every path, and shrinking the smallest feasible profile by 0.1% makes it infeasible;
 - Hedge's regret stays within its bound, splitting the coin across λ settings never does worse than the weighted average of its parts, and no rule ever looks ahead.
 
@@ -51,9 +51,9 @@ The full suite has 218 tests, and it passes on Python 3.10, 3.12 and 3.13 in CI.
 
 ## 4. Revisiting the 2024 paper's comparison
 
-Elenter et al. (2024, Section 6) compare PROFILE with a Pareto-optimal rule on rates in [1, 100], with robustness 4, a forecast of 67.8 and a ±10% tolerance. As we read their Figure 2, the Pareto-optimal rule's ratio jumps to the robustness level as soon as the peak falls short of the forecast, and PROFILE is 20–50% better around the forecast.
+Elenter et al. (2024, Section 6) compare PROFILE with a Pareto-optimal rule ("PO", which they cite as Sun et al.'s) on rates in [1, 100], with robustness 4 and a ±10% tolerance. Their worst-case paths rise from 1 to the peak in steps of 0.01 and then crash to 1. They report three things. At a forecast of 67.8 (their Figure 2b), PO's ratio equals the robustness level 4 when the peak is just below the forecast. Over 100 random forecasts and peaks within ±10% (Figure 2c), PROFILE is 20–50% better than PO when the peak is below the forecast, and 10–20% worse when it is above. And on average PROFILE is 22% better.
 
-We reran that set-up with our implementations, giving Sun et al.'s one-way rule the λ (0.996) that makes its robustness exactly 4. The worst-case path for each peak value rises smoothly to the peak and then crashes to 1.
+We reran both set-ups with our implementations, on the same paths, giving Sun et al.'s one-way rule the λ (0.996) that makes its robustness exactly 4. Its Pareto consistency is then c(4) = 2.669.
 
 ![Ratio vs where the peak lands](figures/fig1_profile_vs_pareto.png)
 
@@ -62,12 +62,13 @@ We reran that set-up with our implementations, giving Sun et al.'s one-way rule 
 What we measure:
 
 - **PROFILE keeps its promise:** its worst ratio inside the band is 2.415.
-- **Sun et al.'s rule is not brittle below the forecast in our implementation.** Just below the forecast (peak 0.999·P) it scores 2.668, not 4. Its worst ratio inside the band is 2.932, reached at the band's upper edge.
-- **PROFILE's advantage is real but smaller than we read in the paper:** 9.5% lower ratio just below the forecast (2.415 vs 2.668) and 17.6% lower in the worst case inside the band (2.415 vs 2.932).
+- **Sun et al.'s rule is not brittle below the forecast.** For every peak from 0.9 to 1 times the forecast it scores 2.669, exactly c(4), not 4 (2.668 on Figure 1's coarser 5,000-step paths). Its worst ratio inside the band is 2.936, at the band's upper edge. This is no accident of our code: Sun et al.'s own proof (their Theorem 3.4, Case II) shows the rule's ratio is at most η for *every* path whose peak lies between a level M₁ and the forecast. So no peak just below the forecast can push it to the robustness level.
+- **PROFILE's advantage is real but smaller than the paper reports:** 9.5% lower ratio just below the forecast (2.415 vs 2.669) and 17.7% lower at the band's upper edge (2.416 vs 2.936).
+- **The paper's Figure 2c, rerun:** over 100 random forecasts and peaks (seed 0), PROFILE's relative improvement over Sun et al.'s rule, (PO − PROFILE) / PO, averages 14.0%, against 22% in the paper. With the peak below the forecast it ranges from −5.4% to +43.1% (43 cases), and above it from −3.9% to +30.4% (57 cases). So we do not see PROFILE losing 10–20% above the forecast. The paper does not define "relative improvement", so we used this definition. `examples/elenter2024_section6_check.py` reruns both checks.
 - **ADA-PO is the rule that hits the robustness level (4.00) just below the forecast,** and it does best above it.
-- Sun et al.'s rule is brittle in the sense the paper proves at the edge of the range (forecast `P = U`), which our tests confirm.
+- Sun et al.'s rule *is* brittle at the edge of the range (forecast `P = U`), which our tests confirm. Theorem 3.1 of the 2024 paper says every Pareto-optimal rule is brittle; for Sun et al.'s rule we can confirm this only at that forecast.
 
-We think the difference comes from the Pareto-optimal rule being compared. Sun et al.'s one-way rule is one of many Pareto-optimal rules, and the paper may have used another. We report what we measure and have not been able to confirm this with the authors.
+So the paper's PO behaves differently from Sun et al.'s rule as published and as we implement it: Sun et al.'s rule is one of many Pareto-optimal rules, and the paper may have used another, or a different implementation. We report what we measure and have not been able to confirm this with the authors.
 
 ## 5. Real weeks: Bitcoin and Ethereum, 2021–2025
 
@@ -85,7 +86,7 @@ We think the difference comes from the Pareto-optimal rule being compared. Sun e
 
 The gradient-boosted models use volatility, range and momentum features and are retrained every 4 weeks on finished weeks only. The 0.3-quantile model deliberately leans low, since over-predicting the peak is the costly mistake for a seller.
 
-**Crash test.** Following Sun et al., each week, with probability 0.3, its last 10% of prices drop to `L`. Every rule sees the same crashed weeks.
+**Crash test.** Each week, with probability 0.3, its last 10% of prices drop to `L`. Every rule sees the same crashed weeks. This is a harsher version of Sun et al.'s test, in which only the last price drops to `L` (their Section 5, with crash chances 0, 0.15, 0.3 and 0.45). We reran the benchmark with their exact test as a check: at a 30% chance every mean moves by at most 0.007 and every worst case by at most 0.005 (TWAP on ETH, 1.306 against 1.301), with no bound violations. At 45%, the forecast-trusting rules' worst weeks grow (follow-the-forecast 1.66 on BTC and 2.13 on ETH) while PROFILE stays at 1.40 and 1.56. Results: `results/benchmark_summary_sun_crash.csv`.
 
 ![Mean vs worst ratio](figures/fig2_mean_vs_worst.png)
 
@@ -121,6 +122,8 @@ Sun et al.'s one-way rule, PROFILE and ADA-PO were run at λ = 0, 0.1, …, 1 on
 - **Hedge:** multiplicative weights over the 11 settings, with the standard rate `η = √(8 ln K / T)`. The coin is *split* across the settings by their weights. Revenue is linear in the amount sold, so the split is itself a valid selling rule, and by Jensen's inequality its ratio is never worse than the weighted average of its parts' ratios. It therefore keeps their worst-case guarantees.
 - **best in hindsight:** the single λ that turned out best, as a yardstick.
 
+Sun et al. (2021) also learn λ online in their experiment, but with a different method: the adversarial Lipschitz algorithm of Maillard & Munos (2010). The three methods above are our own choice and are not a rerun of theirs.
+
 Sun et al.'s one-way rule with the gradient-boosted 0.3-quantile forecast, mean / worst ratio over all 243 weeks (from `results/week5b_table.md`):
 
 | How λ is chosen | BTC no crash | BTC 30% crash | ETH no crash | ETH 30% crash |
@@ -146,7 +149,7 @@ Findings:
 - **A stylised model.** No fees, market impact or slippage. Any fraction can be sold instantly at the 5-minute close, and intrabar highs are not assumed reachable.
 - **Estimated ranges.** `[L, U]` is estimated from past weeks and was broken in 10% (BTC) and 17% (ETH) of weeks. The proven guarantees say nothing about those weeks.
 - **Mild weeks.** With `θ` usually below 2, real weeks give the forecast little room to help. The theory's advantages show most in wide ranges and crashes, which we simulate rather than observe.
-- **One crash model and one seed.** The crash test follows Sun et al.: each week, with probability 0.3, the last 10% of prices drop to `L`. Other crash shapes and seeds could change the ordering of close rules.
+- **Two crash models and one seed.** Our main test drops the last 10% of a week's prices to `L`; Sun et al.'s drops only the last price. Both give nearly the same results here. Other crash shapes and seeds could change the ordering of close rules.
 - **Two assets, one period.** BTC and ETH from 2021 to 2025, both spot markets on one exchange.
 - **The Section 4 comparison** depends on which Pareto-optimal rule is compared. We used Sun et al.'s, which may not be the one the 2024 paper used.
 

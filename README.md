@@ -52,7 +52,7 @@ Property-based tests ([Hypothesis](https://hypothesis.readthedocs.io)) generate 
 - the linear blend meets Sun et al.'s robustness `λ√θ + (1−λ)θ` exactly and gains no consistency for any `λ > 0`;
 - Sun et al.'s rules are `γ(λ)`-robust for every forecast and `η(λ)`-consistent when the forecast is exact, with `η·γ = θ` for 1-max-search (the Pareto lower bound, met with equality), and come within 1% of both bounds on adversarial grids;
 - at `λ = 1` and `λ = 0` they reduce exactly to the Week 1 rules (`√(LU)` / one-way threshold, and follow-the-forecast);
-- brittleness (Elenter et al. 2024): forecast the peak exactly and the one-way rule scores `≤ η`; miss it by 0.01% and it drops to about `γ`;
+- brittleness (Elenter et al. 2024): forecast the top of the range (`P = U`) and the one-way rule scores `≤ η` when the peak hits it; miss it by 0.01% and it drops to about `γ`. At forecasts inside the range our rule is not brittle (see `docs/WRITEUP.md`, Section 4);
 - PROFILE respects every feasible random profile on every path; a flat profile is feasible exactly from `α*` (recovering El-Yaniv's threshold); shrinking the smallest feasible profile by 0.1% makes it infeasible;
 - ADA-PO is `r`-robust, meets the Pareto consistency bound, comes within 2% of both, and earns at least as much as Sun et al. at the first price above the forecast (dominance, Theorem 5.1);
 - no algorithm looks ahead, and each one always sells exactly one unit;
@@ -98,7 +98,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 
 ## Results: real weeks, 2021–2025 (Week 5a)
 
-Binance BTCUSDT and ETHUSDT, 5-minute closes, January 2021 to November 2025: 243 weekly windows per asset. `[L, U]` comes from the previous 4 weeks, widened by 10%, so it is known in advance but can be broken. The table uses only weeks that stayed inside their range (221 BTC and 201 ETH weeks with no crash), because the proven bounds only hold there. The forecast is the GBM quantile model (q = 0.3) from Week 4. "30% crash" means each week, with probability 0.3, its last 10% of prices drop to `L` (the stress test of Sun et al.). Each cell is mean / 95th percentile / worst competitive ratio (1.000 = sold at the week's best price; lower is better).
+Binance BTCUSDT and ETHUSDT, 5-minute closes, January 2021 to November 2025: 243 weekly windows per asset. `[L, U]` comes from the previous 4 weeks, widened by 10%, so it is known in advance but can be broken. The table uses only weeks that stayed inside their range (221 BTC and 201 ETH weeks with no crash), because the proven bounds only hold there. The forecast is the GBM quantile model (q = 0.3) from Week 4. "30% crash" means each week, with probability 0.3, its last 10% of prices drop to `L`. This is our harsher version of the stress test of Sun et al. (2021), who drop only the last price; their exact version gives nearly the same table (see below). Each cell is mean / 95th percentile / worst competitive ratio (1.000 = sold at the week's best price; lower is better).
 
 | Rule | BTC no crash | BTC 30% crash | ETH no crash | ETH 30% crash |
 |---|---|---|---|---|
@@ -119,7 +119,7 @@ What it shows:
 - **Crashes separate the rules.** Rules that trust the forecast most (follow-forecast, Sun et al. with λ = 0.25, ADA-PO) have the worst tails: up to 1.61 on BTC and 1.90 on ETH. PROFILE keeps the smallest worst case of the forecast-using rules (1.27 BTC, 1.23 ETH), as Elenter et al. (2024) predict.
 - **TWAP (sell evenly) is a strong simple baseline** on these mild weeks: under crashes it has the lowest worst case on BTC (1.16) and is close to PROFILE on ETH (1.25 vs 1.23). This is reported as measured.
 
-Full numbers for every rule, forecaster (last-week max, GBM, GBM q0.3) and crash level (0, 10%, 30%) are in [`results/benchmark_summary.csv`](results/benchmark_summary.csv). To reproduce them (about 10 minutes):
+Full numbers for every rule, forecaster (last-week max, GBM, GBM q0.3) and crash level (0, 10%, 30%) are in [`results/benchmark_summary.csv`](results/benchmark_summary.csv). With Sun et al.'s exact test (only the last price drops, crash chance 0, 15%, 30% or 45%), the 30% column changes by at most 0.007 in any mean and 0.005 in any worst case (TWAP on ETH, 1.306 against 1.301), and there are still no bound violations. At 45%, follow-the-forecast's worst week reaches 2.13 on ETH, while PROFILE stays at 1.40 on BTC and 1.56 on ETH. Those numbers are in [`results/benchmark_summary_sun_crash.csv`](results/benchmark_summary_sun_crash.csv) (`--crash-tail 0 --crash 0 0.15 0.3 0.45`). To reproduce them (about 10 minutes):
 
 ```bash
 pip install -e ".[ml]"
