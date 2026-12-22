@@ -8,6 +8,9 @@ from .algorithms import (
     ReservationPrice,
 )
 from .bounds import (
+    one_way_consistency_lower_bound,
+    sun_max_search_tradeoff,
+    sun_one_way_tradeoff,
     linear_blend_robustness,
     max_search_ratio,
     one_way_trading_ratio,
@@ -23,6 +26,8 @@ from .instances import (
     rolling_windows,
 )
 from .predictors import previous_window_max
+from .sun2021 import SunMaxSearch, SunOneWay, sun_one_way_threshold
+from .thresholds import PiecewiseThreshold, Segment, ThresholdAlgorithm
 
 __version__ = "0.1.0"
 
@@ -33,4 +38,7 @@ __all__ = [
     "max_search_ratio", "one_way_trading_ratio", "linear_blend_robustness",
     "pareto_max_search_consistency_lower_bound",
     "previous_window_max",
+    "sun_max_search_tradeoff", "sun_one_way_tradeoff", "one_way_consistency_lower_bound",
+    "SunMaxSearch", "SunOneWay", "sun_one_way_threshold",
+    "PiecewiseThreshold", "Segment", "ThresholdAlgorithm",
 ]

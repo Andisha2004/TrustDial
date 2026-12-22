@@ -76,3 +76,52 @@ def pareto_max_search_consistency_lower_bound(theta: float, gamma: float) -> flo
     has consistency >= theta / gamma (for sqrt(theta) <= gamma <= theta)."""
     _check_theta(theta)
     return theta / gamma
+
+
+# --------------------------------------------------- Sun et al. (2021) trade-offs
+
+def sun_max_search_tradeoff(theta: float, lam: float) -> tuple[float, float]:
+    """(consistency eta, robustness gamma) targeted by Sun et al. for 1-max-search, Eq. (4):
+
+        gamma(lam) = [sqrt((1-lam)^2 + 4 lam theta) - (1-lam)] / (2 lam),
+        eta(lam)   = theta / gamma(lam)   (= lam*gamma + 1 - lam).
+
+    lam = 0 trusts the prediction fully (eta=1, gamma=theta); lam = 1 ignores it
+    (eta = gamma = sqrt(theta)). Pareto-optimal by Theorem 4.1.
+    """
+    _check_theta(theta)
+    if not 0.0 <= lam <= 1.0:
+        raise ValueError("lam must be in [0, 1]")
+    if lam == 0.0:
+        return 1.0, theta
+    # numerically stable form of the quadratic root: gamma = 2 theta / (sqrt(.) + (1 - lam))
+    gamma = 2.0 * theta / (math.sqrt((1.0 - lam) ** 2 + 4.0 * lam * theta) + (1.0 - lam))
+    return theta / gamma, gamma
+
+
+def one_way_consistency_lower_bound(theta: float, gamma: float) -> float:
+    """Sun et al. Theorem 4.2: a gamma-robust deterministic one-way trading
+    algorithm has consistency >= theta / [theta/gamma + (theta-1)(1 - ln((theta-1)/(gamma-1))/gamma)],
+    for alpha* <= gamma <= theta."""
+    _check_theta(theta)
+    if theta == 1.0:
+        return 1.0
+    a = one_way_trading_ratio(theta)
+    if not (a * (1 - 1e-12) <= gamma <= theta * (1 + 1e-12)):
+        raise ValueError(f"gamma must lie in [alpha*, theta] = [{a}, {theta}], got {gamma}")
+    gamma = min(max(gamma, a), theta)
+    return theta / (theta / gamma + (theta - 1.0) * (1.0 - math.log((theta - 1.0) / (gamma - 1.0)) / gamma))
+
+
+def sun_one_way_tradeoff(theta: float, lam: float) -> tuple[float, float]:
+    """(consistency eta, robustness gamma) targeted by Sun et al. for one-way trading, Eq. (7):
+
+        gamma(lam) = alpha* + (1 - lam)(theta - alpha*),
+        eta(lam)   = one_way_consistency_lower_bound(theta, gamma(lam)).
+    """
+    _check_theta(theta)
+    if not 0.0 <= lam <= 1.0:
+        raise ValueError("lam must be in [0, 1]")
+    a = one_way_trading_ratio(theta)
+    gamma = a + (1.0 - lam) * (theta - a)
+    return one_way_consistency_lower_bound(theta, gamma), gamma
