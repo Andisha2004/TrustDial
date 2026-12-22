@@ -72,6 +72,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.bounds` | Closed-form ratios from the papers: `√θ` (1-max-search), `α* = 1 + W((θ−1)/e)` (one-way trading), the naive linear-blend robustness, and the Pareto lower bound `θ/γ` |
 | `trustdial.data` | Binance public data: `download_klines` (monthly zips with SHA-256 checksum checks, into a local git-ignored folder), `load_klines` (handles millisecond and post-2025 microsecond timestamps, headers, duplicates), and the `trustdial-fetch` command |
 | `trustdial.benchmark` | `run_benchmark` (every rule × forecaster × crash level on the same weeks, ratio = best price / revenue, checks each proven bound on weeks inside `[L, U]`), `default_rules` (all rules, with PROFILE and ADA-PO matched to Sun et al.'s robustness at the same λ), `summarize` (mean, 95th percentile, worst) |
+| `trustdial.lambda_selection` | Ways to set the trust dial λ week by week from past weeks only: `fixed`, `follow_the_leader`, `hedge` (multiplicative weights; the coin is split across λ settings, which `Split` runs exactly), and `best_in_hindsight` as the yardstick, with `regret` and the Hedge regret bound |
 | `trustdial.predictors` | Forecasts of the window maximum that only use past prices: `LastWindowMax` (Sun et al.'s prediction), `GBMPeakForecaster` (gradient-boosted trees on volatility, range and momentum features; optional quantile loss), `walk_forward_forecasts` (retrains on finished windows only) and `forecast_errors` |
 
 ## Roadmap
@@ -83,7 +84,8 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | 3 ✅ | PROFILE and ADA-PO (Angelopoulos et al. 2024) |
 | 4 ✅ | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
 | 5a ✅ | Benchmark on real BTC and ETH weeks (below) |
-| 5b–d | λ-selection study, write-up, interactive demo |
+| 5b ✅ | λ-selection study (below) |
+| 5c–d | Write-up, interactive demo |
 | Stretch | Portfolio versions (NeurIPS 2025/2026) |
 
 ## Results: real weeks, 2021–2025 (Week 5a)
@@ -114,6 +116,41 @@ Full numbers for every rule, forecaster (last-week max, GBM, GBM q0.3) and crash
 ```bash
 pip install -e ".[ml]"
 python examples/week5_benchmark.py --symbols BTCUSDT ETHUSDT --start 2021-01 --end 2025-11 --out results
+```
+
+## Results: choosing λ (Week 5b)
+
+Every forecast-using rule has a trust dial λ (0 = trust the forecast, 1 = ignore it). The best setting depends on how good the forecasts turn out to be, which is only known afterwards. We ran Sun et al.'s one-way rule, PROFILE and ADA-PO at λ = 0, 0.1, …, 1 on the same 243 weeks per asset as Week 5a (now all weeks, including those that broke their trailing range), in time order, and compared ways of setting λ each week using past weeks only:
+
+- **fixed**: one λ for every week.
+- **follow-the-leader**: use the λ with the best average so far.
+- **hedge**: multiplicative weights over the 11 settings. The coin is *split* across the settings by their weights. Because revenue is linear in the amount sold, this split is itself a valid selling rule, and its ratio is never worse than the weighted average of its parts' ratios (so it keeps their worst-case guarantees). It uses the standard rate η = √(8 ln K / T).
+- **best in hindsight**: the single λ that turned out best. Not usable in practice, it is the yardstick.
+
+Sun et al. one-way rule with the GBM q0.3 forecast; each cell is mean / worst ratio:
+
+| How λ is chosen | BTC no crash | BTC 30% crash | ETH no crash | ETH 30% crash |
+|---|---|---|---|---|
+| fixed lam=0 | 1.056 / 1.421 | 1.078 / 1.614 | 1.076 / 1.561 | 1.102 / 1.898 |
+| fixed lam=0.5 | 1.059 / 1.421 | 1.070 / 1.440 | 1.078 / 1.561 | 1.096 / 1.695 |
+| fixed lam=1 | 1.056 / 1.342 | 1.083 / 1.357 | 1.078 / 1.561 | 1.109 / 1.561 |
+| follow-the-leader | 1.060 / 1.421 | 1.060 / 1.278 | 1.079 / 1.561 | 1.091 / 1.561 |
+| hedge | 1.057 / 1.304 | 1.070 / 1.331 | 1.077 / 1.561 | 1.093 / 1.561 |
+| best-in-hindsight | 1.056 / 1.421 | 1.060 / 1.256 | 1.075 / 1.561 | 1.088 / 1.561 |
+
+What it shows:
+
+- **No single λ is right.** The best λ in hindsight ranges from 0 to 1 across assets, forecasters, crash levels and rules.
+- **Trusting the forecast fully (λ = 0) is the risky choice:** it has the worst tail whenever crashes happen (up to 1.90 on ETH).
+- **Hedge is the safest learned choice.** It stays close to a balanced λ (average weighted λ between 0.47 and 0.56 in every setting), and its worst week was never worse than the worst of the three fixed settings in any of the 36 settings, and is often among the best (1.30 on BTC with no crash vs 1.42 for λ = 0 and 0.5). Its regret stayed far inside its theoretical bound (at most 2.06 vs 17.07). The bound is loose because weekly differences between λ settings are tiny.
+- **Follow-the-leader chases noise.** It can match the yardstick under crashes, but on BTC with no crash it has the worst mean of all methods in 5 of the 6 rule and forecaster pairs.
+- **PROFILE barely depends on λ:** λ = 0, 0.5 and the best λ give the same mean to three decimals in most settings. Its ±10% profile shape matters more than the robustness level.
+- The ETH worst case of 1.561 for every method comes from a week that broke its trailing `[L, U]` range, where no guarantee applies.
+
+All settings (3 rules × 2 forecasters × 3 crash levels × 2 assets) are in [`results/lambda_study.csv`](results/lambda_study.csv). To reproduce them (about 10 minutes):
+
+```bash
+python examples/week5b_lambda.py --symbols BTCUSDT ETHUSDT --start 2021-01 --end 2025-11 --out results
 ```
 
 ## Data policy
