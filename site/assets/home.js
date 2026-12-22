@@ -96,7 +96,7 @@
         `<div class="v" style="color:${it.color}">${v.toFixed(0)}%</div></div>`; }).join("");
     $("worstNote").textContent = "The forecast is last week's high, as in Sun et al. A safety net cuts the worst loss. " +
       "Selling evenly did even better on these real weeks, which are much calmer than the worst case. " +
-      "PROFILE is the rule of Elenter et al. (2024). Source: results/benchmark_summary.csv.";
+      "PROFILE is the rule of Elenter et al. (2024). Source: results/benchmark_summary.csv, computed from Binance Vision data (CC BY-NC-SA 4.0).";
   }
 
   Promise.all(["data/home_example.json", "data/home_findings.json"].map(u => fetch(u).then(r => {

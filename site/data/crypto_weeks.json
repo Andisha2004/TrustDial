@@ -1,0 +1,30 @@
+{
+ "source": "Binance spot 5-minute closes, 2021-01 to 2025-11, weekly windows as in examples/week5_benchmark.py",
+ "window": 2016,
+ "lookback_weeks": 4,
+ "margin": 0.1,
+ "assets": {
+  "BTCUSDT": {
+   "name": "Bitcoin",
+   "weeks": 252,
+   "sigma_5min": {
+    "calm": 0.001195,
+    "typical": 0.001547,
+    "wild": 0.002709
+   },
+   "theta_median": 1.508158,
+   "in_range_share": 0.9048
+  },
+  "ETHUSDT": {
+   "name": "Ethereum",
+   "weeks": 252,
+   "sigma_5min": {
+    "calm": 0.001554,
+    "typical": 0.001993,
+    "wild": 0.003391
+   },
+   "theta_median": 1.634126,
+   "in_range_share": 0.8294
+  }
+ }
+}

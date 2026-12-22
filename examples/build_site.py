@@ -3,15 +3,19 @@
     python examples/build_site.py
 
 The website itself is static (plain HTML, CSS and JavaScript). Every number it shows
-comes from a file in site/data/, and this script writes those files: the Home page's
-example is computed with the trustdial package, and its findings are read from
-results/*.csv. tests/test_site.py fails if a file in site/data/ is out of date.
+comes from a file in site/data/ or is computed in the browser by the Playground, and
+this script writes those files: the Home page's example is computed with the trustdial
+package, and its findings are read from results/*.csv. It also copies the package to
+site/py/trustdial/ for the Playground. tests/test_site.py fails if any of this is out of
+date. (site/data/crypto_weeks.json is written by examples/calibrate_site_weeks.py,
+which needs the downloaded market data.)
 """
 
 from __future__ import annotations
 
 import csv
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +24,7 @@ from trustdial import FollowForecast, Instance, OneWayThreshold, SunOneWay, rise
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "site" / "data"
+PKG_SRC, PKG_DST = ROOT / "src" / "trustdial", ROOT / "site" / "py" / "trustdial"
 
 # Home page example: sell 1 BTC in a week; prices stay between $50k and $200k; the forecast says $150k.
 L, U, P = 50.0, 200.0, 150.0
@@ -93,7 +98,20 @@ def dump(obj: dict) -> str:
     return json.dumps(obj, separators=(",", ":")) + "\n"
 
 
+def copy_package() -> list:
+    """Copy the trustdial package next to the Playground so the browser can run it (Pyodide)."""
+    if PKG_DST.exists():
+        shutil.rmtree(PKG_DST)
+    PKG_DST.mkdir(parents=True)
+    files = sorted(p.name for p in PKG_SRC.glob("*.py"))
+    for name in files:
+        shutil.copy2(PKG_SRC / name, PKG_DST / name)
+    (PKG_DST / "FILES.txt").write_text("\n".join(files) + "\n")
+    return files
+
+
 if __name__ == "__main__":
+    print(f"copied {len(copy_package())} package files to site/py/trustdial")
     DATA.mkdir(parents=True, exist_ok=True)
     for name, obj in build().items():
         (DATA / name).write_text(dump(obj))
