@@ -56,7 +56,8 @@ Property-based tests ([Hypothesis](https://hypothesis.readthedocs.io)) generate 
 - PROFILE respects every feasible random profile on every path; a flat profile is feasible exactly from `α*` (recovering El-Yaniv's threshold); shrinking the smallest feasible profile by 0.1% makes it infeasible;
 - ADA-PO is `r`-robust, meets the Pareto consistency bound, comes within 2% of both, and earns at least as much as Sun et al. at the first price above the forecast (dominance, Theorem 5.1);
 - no algorithm looks ahead, and each one always sells exactly one unit;
-- portfolio rule RAM (Zhang, Zhao & Zomaya 2025): with **any** ranking forecast, random, backwards or perfect, its wealth never falls below the geometric mean of the assets' own growth; with the perfect ranking it earns at least `1/m` of the best possible wealth (`m` assets), with the paper's exact formula for that wealth; both floors are reached on hand-built worst cases, and a brute force over every ranking of a small market agrees; our trust dial is exactly the mix of its two parts and keeps both floors, scaled; the forecasters never look ahead, and the ML ranking finds a planted signal.
+- portfolio rule RAM (Zhang, Zhao & Zomaya 2025): with **any** ranking forecast, random, backwards or perfect, its wealth never falls below the geometric mean of the assets' own growth; with the perfect ranking it earns at least `1/m` of the best possible wealth (`m` assets), with the paper's exact formula for that wealth; both floors are reached on hand-built worst cases, and a brute force over every ranking of a small market agrees; our trust dial is exactly the mix of its two parts and keeps both floors, scaled; the forecasters never look ahead, and the ML ranking finds a planted signal;
+- the 2026 rules (Zhang, Zhao & Zomaya 2026), one test per result: the safe set is exactly the one-period floor (Lemma 3.1) and forces equal weights at σ = 1 (Corollary 3.2); `safe_argmax` is optimal, matches the paper's closed form and ignores scale and shift of the forecast (Lemmas A.5, A.6); MOP never ends a day below the geometric mean for any forecast, meets the consistency bound, and with a perfect forecast beats RAM, buy-and-hold, rebalancing, our dial and random safe policies (Theorem 3.4, Remark 3.5); the smoothness bound (Lemma 3.6); POP stays above the geometric mean after fees on every day (Lemma A.13), equals MOP with no fees, and each day takes the best safe trade (checked against a brute-force grid and, when installed, an independent conic solver); the paper's own worked example, the split-trade lemma (A.15) and the impossibility construction (Theorem 4.2). We also found that with two assets MOP and RAM always coincide, which the paper's tables show but do not state.
 
 Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 
@@ -76,6 +77,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.lambda_selection` | Ways to set the trust dial λ week by week from past weeks only: `fixed`, `follow_the_leader`, `hedge` (multiplicative weights; the coin is split across λ settings, which `Split` runs exactly), and `best_in_hindsight` as the yardstick, with `regret` and the Hedge regret bound |
 | `docs/demo/` | The interactive demo: `index.html` (page), `demo.py` (Python side, tested in `tests/test_demo.py`) and a copy of the package made by `examples/build_demo.py` |
 | `trustdial.portfolio` | Online portfolio selection with ranking forecasts: `ram` (Zhang, Zhao & Zomaya 2025, Algorithm 1), comparison rules `buy_and_hold`, `constant_rebalanced`, best asset and best switching in hindsight, the two proven floors, and forecasters `perfect_rankings`, `adversarial_rankings`, `noisy_rankings` (the paper's `D_p`); for real data `relatives_from_closes`, `momentum_rankings`, `gbm_rankings` (walk-forward ML ranking), `ranking_accuracy`; and `trust_split`, our own dial that keeps a share in buy-and-hold (not from the paper) |
+| `trustdial.portfolio_frontier` | The 2026 paper's optimal safe rules: `mop_gm` (Algorithm 1: each period the portfolio the forecast likes best among those that keep wealth above the geometric mean for any forecast), `pop_gm` (Algorithm 2: the same, planning for trading fees), the safe set and its closed-form optimiser (`in_safe_set`, `safe_argmax`, Lemma A.5), `consistency_lower_bound` (Theorem 3.4), and `with_costs` (the paper's fee model, charged after the fact on any run) |
 | `trustdial.predictors` | Forecasts of the window maximum that only use past prices: `LastWindowMax` (Sun et al.'s prediction), `GBMPeakForecaster` (gradient-boosted trees on volatility, range and momentum features; optional quantile loss), `walk_forward_forecasts` (retrains on finished windows only) and `forecast_errors` |
 
 ## Roadmap
@@ -92,7 +94,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | 5d ✅ | Interactive demo in the browser (below) |
 | P-A ✅ | Portfolio stretch, part A: RAM and its two guarantees (`examples/portfolio_a_demo.py`) |
 | P-B ✅ | RAM on a daily basket of 8 Binance coins with an ML ranking forecaster, and our trust dial (above) |
-| P-C | The 2026 robustness–consistency trade-off paper |
+| P-C ✅ | The 2026 paper's optimal rules MOP and POP, with and without fees (below) |
 
 ## Results: real weeks, 2021–2025 (Week 5a)
 
@@ -165,10 +167,26 @@ RAM (Zhang, Zhao & Zomaya 2025) on a daily basket of 8 Binance coins, 2021–202
 
 - The proven safety floor held in every year (0 violations).
 - Neither forecast ranked the coins better than chance (rank correlation between −0.04 and +0.05), so RAM stayed close to its floor and beat simply rebalancing to equal weights in only 2 of 5 years (1 after fees). The one strong year (2024: 2.76 against 2.22) came with almost no measured skill.
-- With the ML ranking RAM trades 11–18% of wealth a day; a 0.1% fee cost 3.5–6.5% of wealth per year.
+- With the ML ranking RAM trades 11–18% of wealth a day; a 0.1% fee on each sale and each purchase cost 7–13% of wealth per year (corrected in part C: the first version charged one side of each trade only and said 3.5–6.5%).
 - Our trust dial (part of the money in buy-and-hold) moves smoothly between the two, as its tests prove; it can't add skill the forecast doesn't have.
 
 The authors' code gives the same RAM wealth as ours on this coin data too (checked outside the repo).
+
+## Results: the 2026 paper's optimal rules (portfolio part C)
+
+MOP (the best safe use of a forecast) and POP (the same, planning for fees) from Zhang, Zhao & Zomaya 2026, on the same 8 coins and days as part B. Full table: [results/portfolio_c_table.md](results/portfolio_c_table.md).
+
+- Every guarantee held on real data (0 violations): no rule ended a day below the geometric mean (POP after fees), and MOP with a perfect forecast was above the paper's consistency bound every year.
+- We reproduce the paper's NYSE numbers for RAM and MOP exactly, with and without fees. Our POP earns more than the paper's in all four checks (3.6 to 40 times); it takes the best safe trade exactly each day, checked against an independent solver. The paper doesn't say how it solved this step.
+- With a perfect forecast MOP beats RAM every year, as proven. With fees, planning for them was not always better: perfect-forecast POP ended below MOP with fees charged afterwards, which Theorem 4.2 allows.
+- With the ML forecast, POP traded less than MOP (5–13% of wealth a day against 10–19%) and beat it after fees every year, but still lost to equal-weight rebalancing every year: the forecasts have no skill (part B).
+
+To reproduce (each script takes about 30 minutes; the NYSE check needs `NYSE(O).txt` from the authors' repository):
+
+```bash
+python examples/portfolio_c_benchmark.py --out results
+python examples/portfolio_c_nyse_check.py --nyse "path/to/NYSE(O).txt"
+```
 
 ## Interactive demo (Week 5d)
 
@@ -208,8 +226,8 @@ The model is stylised: no market impact or fees, any fraction can be sold instan
 - B. Sun, R. Lee, M. Hajiesmaili, A. Wierman, D. H. K. Tsang. *Pareto-Optimal Learning-Augmented Algorithms for Online Conversion Problems.* NeurIPS 2021. [arXiv:2109.01556](https://arxiv.org/abs/2109.01556)
 - A. Elenter, S. Angelopoulos, C. Dürr, Y. Lefki. *Overcoming Brittleness in Pareto-Optimal Learning Augmented Algorithms.* NeurIPS 2024. [arXiv:2408.04122](https://arxiv.org/abs/2408.04122)
 - M. Mitzenmacher, S. Vassilvitskii. *Algorithms with Predictions.* 2020. [arXiv:2006.09123](https://arxiv.org/abs/2006.09123)
-- Z. Zhang, T. Zhao, A. Zomaya. *Online Portfolio Selection with ML Predictions.* NeurIPS 2025. [Proceedings](https://papers.neurips.cc/paper_files/paper/2025/hash/76981cb7a06b5ad53639f5bbe9924388-Abstract-Conference.html)
-- Z. Zhang, T. Zhao, A. Zomaya. *Learning-Augmented Online Portfolio Selection: Optimal Robustness-Consistency Tradeoffs.* NeurIPS 2026. [Poster page](https://neurips.cc/virtual/2026/poster/150779) (not implemented yet)
+- Z. Zhang, T. Zhao, A. Y. Zomaya. *Online Portfolio Selection with ML Predictions.* NeurIPS 2025. [Proceedings](https://papers.neurips.cc/paper_files/paper/2025/hash/76981cb7a06b5ad53639f5bbe9924388-Abstract-Conference.html)
+- Z. Zhang, T. Zhao, A. Y. Zomaya. *Learning-Augmented Online Portfolio Selection: Optimal Robustness-Consistency Tradeoffs.* NeurIPS 2026. [OpenReview](https://openreview.net/forum?id=fRxSvIiNAR)
 
 This project **implements and benchmarks** these published algorithms; it does not claim to have invented them. As of December 2026 we found no code linked from either conversion paper's arXiv or NeurIPS page. The 2025 portfolio paper links its authors' code ([mroymd/OPML](https://github.com/mroymd/OPML), no licence, so nothing was copied); our `ram` was written from the paper and gives the same final wealth as theirs, to every printed digit, on the paper's six NYSE asset groups.
 

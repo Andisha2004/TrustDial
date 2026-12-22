@@ -234,3 +234,5 @@ data/
 !results/benchmark_summary.csv
 !results/lambda_study.csv
 !results/portfolio_b.csv
+!results/portfolio_c.csv
+!results/nyse_table6_check.csv

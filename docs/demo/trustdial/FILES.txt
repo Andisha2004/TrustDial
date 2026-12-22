@@ -8,6 +8,7 @@ data.py
 instances.py
 lambda_selection.py
 portfolio.py
+portfolio_frontier.py
 predictors.py
 sun2021.py
 thresholds.py
