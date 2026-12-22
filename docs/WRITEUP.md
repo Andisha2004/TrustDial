@@ -138,7 +138,7 @@ Sun et al.'s one-way rule with the gradient-boosted 0.3-quantile forecast, mean 
 Findings:
 
 1. **No single λ is right.** Across 36 settings (3 rules × 2 forecasters × 3 crash levels × 2 assets), the best λ in hindsight ranges from 0 to 1.
-2. **Full trust (λ = 0) is the risky choice:** it has the worst tail whenever crashes happen.
+2. **Full trust (λ = 0) is the risky choice** for Sun et al.'s rule and ADA-PO: whenever crashes happen, it has their worst tail. PROFILE is the exception: on BTC its worst week is slightly worse at λ = 1 (1.342 to 1.357) than at λ = 0 (1.246 to 1.314).
 3. **Hedge is the safest learned choice.** Its weighted λ stays between 0.47 and 0.56 on average in every setting, and its worst week was never worse than the worst of the three fixed settings in any of the 36. Its regret stayed far inside its bound (at most 2.06 against 17.07): the bound is loose because the weekly differences between λ settings are tiny.
 4. **Follow-the-leader chases noise.** Under crashes it can match the yardstick, but on BTC with no crash it has the worst mean of all methods in 5 of the 6 rule and forecaster pairs.
 5. **PROFILE barely depends on λ.** Its ±10% profile shape matters more than its robustness level.

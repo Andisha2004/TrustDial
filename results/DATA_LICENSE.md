@@ -17,7 +17,7 @@ Files derived from Binance data (statistics only; no prices):
 - `results/portfolio_b.csv`, `results/portfolio_b_table.md`
 - `results/portfolio_c.csv`, `results/portfolio_c_table.md` (the coin sections)
 - `docs/figures/fig2_mean_vs_worst.png`
-- the website's `site/data/home_findings.json` and `site/data/crypto_weeks.json`
+- the website's `site/data/home_findings.json`, `site/data/crypto_weeks.json` and `site/data/results_conversion.json`
 
 Files with Binance prices: only the website's small extract in `site/data/real_weeks/`
 (see its own `LICENSE.md`). The raw monthly downloads are never committed.

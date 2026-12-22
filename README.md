@@ -151,7 +151,7 @@ Sun et al. one-way rule with the GBM q0.3 forecast; each cell is mean / worst ra
 What it shows:
 
 - **No single λ is right.** The best λ in hindsight ranges from 0 to 1 across assets, forecasters, crash levels and rules.
-- **Trusting the forecast fully (λ = 0) is the risky choice:** it has the worst tail whenever crashes happen (up to 1.90 on ETH).
+- **Trusting the forecast fully (λ = 0) is the risky choice** for Sun et al.'s rule and ADA-PO: it has their worst tail whenever crashes happen (up to 1.90 on ETH). PROFILE barely depends on λ.
 - **Hedge is the safest learned choice.** It stays close to a balanced λ (average weighted λ between 0.47 and 0.56 in every setting), and its worst week was never worse than the worst of the three fixed settings in any of the 36 settings, and is often among the best (1.30 on BTC with no crash vs 1.42 for λ = 0 and 0.5). Its regret stayed far inside its theoretical bound (at most 2.06 vs 17.07). The bound is loose because weekly differences between λ settings are tiny.
 - **Follow-the-leader chases noise.** It can match the yardstick under crashes, but on BTC with no crash it has the worst mean of all methods in 5 of the 6 rule and forecaster pairs.
 - **PROFILE barely depends on λ:** λ = 0, 0.5 and the best λ give the same mean to three decimals in most settings. Its ±10% profile shape matters more than the robustness level.
@@ -208,7 +208,7 @@ It loads Pyodide and numpy (about 25 MB, once) from the jsDelivr CDN. To host it
 
 ## Website (in progress)
 
-`site/` is a small static website that explains the project to non-specialists: a Home page with an interactive example, a Playground that runs every selling rule in the browser (with Pyodide) on worst-case, random, simulated and real Bitcoin and Ethereum weeks, and soon a Results and Papers page. It needs no server: every number it shows is either computed in the browser by the real package (the Playground) or stored in `site/data/`, which `examples/build_site.py`, `examples/calibrate_site_weeks.py` and `examples/extract_site_weeks.py` write. `tests/test_site.py` and `tests/test_site_playground.py` fail if those files are stale, a page links to a missing file, or the Playground breaks a proven bound.
+`site/` is a small static website that explains the project to non-specialists: a Home page with an interactive example, a Playground that runs every selling rule in the browser (with Pyodide) on worst-case, random, simulated and real Bitcoin and Ethereum weeks, a Results page with interactive charts of the BTC/ETH benchmark and the λ study (portfolio results to follow), and soon a Papers page. It needs no server: every number it shows is either computed in the browser by the real package (the Playground) or stored in `site/data/`, which `examples/build_site.py`, `examples/calibrate_site_weeks.py`, `examples/extract_site_weeks.py` and `examples/build_results_data.py` write. `tests/test_site.py`, `tests/test_site_playground.py` and `tests/test_site_results.py` fail if those files are stale, a page links to a missing file, or the Playground breaks a proven bound.
 
 ```bash
 python examples/build_site.py        # after changing the library or results/
