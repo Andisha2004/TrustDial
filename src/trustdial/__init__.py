@@ -36,6 +36,10 @@ from .angelopoulos2024 import (
 from .sun2021 import SunMaxSearch, SunOneWay, sun_one_way_threshold
 from .thresholds import PiecewiseThreshold, Segment, ThresholdAlgorithm
 from .benchmark import RuleSpec, default_rules, run_benchmark, summarize
+from .portfolio import (
+    PortfolioRun, adversarial_rankings, buy_and_hold, constant_rebalanced, geometric_mean_benchmark,
+    noisy_rankings, perfect_rankings, ram,
+)
 
 __version__ = "0.1.0"
 
@@ -53,4 +57,6 @@ __all__ = [
     "Profile", "ProfileResult", "ProfileAlgorithm", "AdaPO", "profile_threshold", "is_feasible",
     "smallest_feasible", "tolerance_profile",
     "RuleSpec", "default_rules", "run_benchmark", "summarize",
+    "PortfolioRun", "ram", "buy_and_hold", "constant_rebalanced", "geometric_mean_benchmark",
+    "perfect_rankings", "adversarial_rankings", "noisy_rankings",
 ]
