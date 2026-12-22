@@ -35,6 +35,7 @@ from .angelopoulos2024 import (
 )
 from .sun2021 import SunMaxSearch, SunOneWay, sun_one_way_threshold
 from .thresholds import PiecewiseThreshold, Segment, ThresholdAlgorithm
+from .benchmark import RuleSpec, default_rules, run_benchmark, summarize
 
 __version__ = "0.1.0"
 
@@ -51,4 +52,5 @@ __all__ = [
     "PiecewiseThreshold", "Segment", "ThresholdAlgorithm",
     "Profile", "ProfileResult", "ProfileAlgorithm", "AdaPO", "profile_threshold", "is_feasible",
     "smallest_feasible", "tolerance_profile",
+    "RuleSpec", "default_rules", "run_benchmark", "summarize",
 ]
