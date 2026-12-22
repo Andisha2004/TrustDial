@@ -22,16 +22,44 @@
 </header>
 
 <main>
-<section>
+<section class="hero">
   <div class="wrap">
-    <h1>How much should you trust a price forecast?</h1>
-    <p class="lead">TrustDial is an open-source Python library that implements and benchmarks selling and investing rules from recent research. These rules use a machine-learning price forecast when it is right, and still keep a proven safety net when it is wrong.</p>
-    <p style="margin-top:18px"><a class="btn" href="#example">Try the example</a></p>
+    <div>
+      <p class="kicker">Learning-augmented trading, implemented and benchmarked</p>
+      <h1>How much should you <em>trust</em> a price forecast?</h1>
+      <p class="lead">TrustDial is an open-source Python library that implements and benchmarks selling and investing rules from recent research. These rules use a machine-learning price forecast when it is right, and still keep a proven safety net when it is wrong.</p>
+      <div class="btns"><a class="btn" href="#example">Try the example</a><a class="btn ghost" href="#findings-title">See what we found</a></div>
+    </div>
+    <svg class="hero-art" viewBox="0 0 560 390" role="img" aria-label="A price climbs towards a forecast, the seller sells a little at each new high, then the price crashes; a dial sets how much to trust the forecast">
+      <defs>
+        <linearGradient id="heroArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient>
+        <linearGradient id="heroDial" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8573a"/><stop offset=".5" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient>
+      </defs>
+      <rect x="6" y="6" width="548" height="378" rx="22" fill="#ffffff" stroke="#d6e7f5"/>
+      <g stroke="#e3eef8" stroke-dasharray="2 5"><line x1="40" x2="520" y1="150" y2="150"/><line x1="40" x2="520" y1="225" y2="225"/><line x1="40" x2="520" y1="300" y2="300"/></g>
+      <line x1="40" x2="520" y1="78" y2="78" stroke="#0b2545" stroke-width="1.5" stroke-dasharray="7 6" opacity=".55"/>
+      <text x="516" y="68" text-anchor="end" font-size="17" font-style="italic" fill="#4a5f78">forecast of the peak</text>
+      <path d="M40,318 C110,312 170,296 220,262 S300,186 340,150 L356,160 L372,128 L392,140 L410,96 L432,320 L520,326 L520,350 L40,350 Z" fill="url(#heroArea)"/>
+      <path d="M40,318 C110,312 170,296 220,262 S300,186 340,150 L356,160 L372,128 L392,140 L410,96 L432,320 L520,326" fill="none" stroke="#0369a1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <g fill="#ffffff" stroke="#0ea5e9" stroke-width="3.5"><circle cx="220" cy="262" r="6"/><circle cx="290" cy="198" r="7.5"/><circle cx="340" cy="150" r="9"/><circle cx="372" cy="128" r="10.5"/><circle cx="410" cy="96" r="12"/></g>
+      <text x="180" y="304" font-size="17" font-style="italic" fill="#0369a1">sell a little at each new high</text>
+      <circle cx="432" cy="320" r="8" fill="#e8573a"/>
+      <text x="446" y="306" font-size="17" font-style="italic" fill="#c2382b">crash</text>
+      <g transform="translate(118 150)">
+        <path d="M-62,0 A62,62 0 0 1 62,0" fill="none" stroke="url(#heroDial)" stroke-width="14" stroke-linecap="round"/>
+        <line x1="0" y1="0" x2="30" y2="-46" stroke="#0b2545" stroke-width="5" stroke-linecap="round"/>
+        <circle r="9" fill="#0b2545"/>
+        <text x="-62" y="26" text-anchor="middle" font-size="15" fill="#4a5f78">trust</text>
+        <text x="62" y="26" text-anchor="middle" font-size="15" fill="#4a5f78">ignore</text>
+        <text y="-80" text-anchor="middle" font-size="19" font-weight="700" fill="#0b2545">trust dial λ</text>
+      </g>
+    </svg>
   </div>
 </section>
 
 <section>
   <div class="wrap">
+    <p class="kicker">The setting</p>
     <h2>The problem</h2>
     <div class="grid3">
       <div class="card"><div class="step-no">1</div><h3>Sell one coin within a week</h3>
@@ -44,8 +72,9 @@
   </div>
 </section>
 
-<section id="example">
+<section id="example" class="tint">
   <div class="wrap">
+    <p class="kicker">Try it</p>
     <h2>Two easy answers, and a dial between them</h2>
     <p class="lead">Prices stay between $50k and $200k, and the forecast says the peak will be <b>$150k</b>. Move the real peak and the trust dial to see how much of the best price each rule gets.</p>
     <div class="example" style="margin-top:18px">
@@ -68,8 +97,8 @@
       <div class="charts2">
         <div class="card chart">
           <h3>Share of the best price, wherever the peak lands</h3>
-          <p class="sub">Each line is one rule. The grey vertical line is the forecast, the dots mark your choice, and the pale blue band is the trust-dial rule's safety net: it never falls below it.</p>
-          <svg class="plot" id="ratioChart" viewBox="0 0 640 300" role="img" aria-label="Share of the best price each rule gets, for every place the real peak could land"></svg>
+          <p class="sub">Each line is one rule. The dashed vertical line is the forecast, and the shaded floor is the trust-dial rule's safety net: it never falls below it. Point at the chart to move the peak.</p>
+          <svg class="plot interactive" id="ratioChart" viewBox="0 0 640 300" role="img" aria-label="Share of the best price each rule gets, for every place the real peak could land"></svg>
         </div>
         <div class="card chart">
           <h3>How each rule sells as the price climbs</h3>
@@ -89,7 +118,8 @@
 
 <section>
   <div class="wrap">
-    <h2>What we built and what we found</h2>
+    <p class="kicker">The project</p>
+    <h2 id="findings-title">What we built and what we found</h2>
     <p class="lead">TrustDial is not a new method. It implements the rules from five research papers, tests them against their published promises, and benchmarks them on real Bitcoin and Ethereum prices.</p>
     <div class="grid3" style="margin-top:18px" id="findings">
       <div class="card"><div class="num-big">5</div><h3>papers implemented</h3>
@@ -102,14 +132,15 @@
     <div class="card" style="margin-top:16px">
       <h3>The worst week, with a 30% chance of a crash</h3>
       <p class="muted small" style="margin-top:0">Share of the best price kept in the single worst of the real Bitcoin weeks.</p>
-      <div class="grid3" id="worstWeek" style="margin-top:10px"></div>
+      <div class="bars" id="worstWeek"></div>
       <p class="note" id="worstNote"></p>
     </div>
   </div>
 </section>
 
-<section>
+<section class="tint">
   <div class="wrap">
+    <p class="kicker">On the way</p>
     <h2>Coming next</h2>
     <div class="grid3">
       <div class="card"><h3>Playground</h3><p>Every selling rule side by side, with your own forecast, crashes and real Bitcoin and Ethereum weeks.</p></div>
@@ -122,6 +153,7 @@
 
 <footer class="site">
   <div class="wrap">
+    <div class="logo"><img src="assets/logo.svg" alt="" width="26" height="26"> TrustDial</div>
     <p>TrustDial implements and benchmarks published rules; it did not invent them. Papers: El-Yaniv, Fiat, Karp and Turpin (2001); Sun, Lee, Hajiesmaili, Wierman and Tsang (NeurIPS 2021); Elenter, Angelopoulos, Dürr and Lefki (NeurIPS 2024); Zhang, Zhao and Zomaya (NeurIPS 2025 and 2026).</p>
     <p>Model limits: no fees or market impact in the selling examples, and any fraction can be sold at once. Not financial advice. MIT licence.</p>
   </div>
