@@ -43,7 +43,7 @@ Every guarantee in the table is tested with property-based tests (Hypothesis). T
 
 - every rule stays within its proven worst case, and comes within 0.1–2% of it on the known worst-case paths (so the bounds are tight);
 - at λ = 1 and λ = 0, Sun et al.'s rules reduce exactly to the classical rules and to follow-the-forecast;
-- the "brittleness" that Elenter et al. describe is real: with the peak exactly at the forecast, Sun et al.'s one-way rule scores at most `η`, and missing the peak by 0.01% drops it to about `γ`;
+- the "brittleness" that Elenter et al. describe is real when the forecast is the top of the range (`P = U`): with the peak exactly at the forecast, Sun et al.'s one-way rule scores at most `η`, and missing the peak by 0.01% drops it to about `γ`. At forecasts inside the range it is not brittle (Section 4);
 - PROFILE meets every feasible profile on every path, and shrinking the smallest feasible profile by 0.1% makes it infeasible;
 - Hedge's regret stays within its bound, splitting the coin across λ settings never does worse than the weighted average of its parts, and no rule ever looks ahead.
 
@@ -51,9 +51,9 @@ The full suite has 218 tests, and it passes on Python 3.10, 3.12 and 3.13 in CI.
 
 ## 4. Revisiting the 2024 paper's comparison
 
-Elenter et al. (2024, Section 6) compare PROFILE with a Pareto-optimal rule on rates in [1, 100], with robustness 4, a forecast of 67.8 and a ±10% tolerance. As we read their Figure 2, the Pareto-optimal rule's ratio jumps to the robustness level as soon as the peak falls short of the forecast, and PROFILE is 20–50% better around the forecast.
+Elenter et al. (2024, Section 6) compare PROFILE with a Pareto-optimal rule ("PO", which they cite as Sun et al.'s) on rates in [1, 100], with robustness 4 and a ±10% tolerance. Their worst-case paths rise from 1 to the peak in steps of 0.01 and then crash to 1. They report three things. At a forecast of 67.8 (their Figure 2b), PO's ratio equals the robustness level 4 when the peak is just below the forecast. Over 100 random forecasts and peaks within ±10% (Figure 2c), PROFILE is 20–50% better than PO when the peak is below the forecast, and 10–20% worse when it is above. And on average PROFILE is 22% better.
 
-We reran that set-up with our implementations, giving Sun et al.'s one-way rule the λ (0.996) that makes its robustness exactly 4. The worst-case path for each peak value rises smoothly to the peak and then crashes to 1.
+We reran both set-ups with our implementations, on the same paths, giving Sun et al.'s one-way rule the λ (0.996) that makes its robustness exactly 4. Its Pareto consistency is then c(4) = 2.669.
 
 ![Ratio vs where the peak lands](figures/fig1_profile_vs_pareto.png)
 
@@ -62,12 +62,13 @@ We reran that set-up with our implementations, giving Sun et al.'s one-way rule 
 What we measure:
 
 - **PROFILE keeps its promise:** its worst ratio inside the band is 2.415.
-- **Sun et al.'s rule is not brittle below the forecast in our implementation.** Just below the forecast (peak 0.999·P) it scores 2.668, not 4. Its worst ratio inside the band is 2.932, reached at the band's upper edge.
-- **PROFILE's advantage is real but smaller than we read in the paper:** 9.5% lower ratio just below the forecast (2.415 vs 2.668) and 17.6% lower in the worst case inside the band (2.415 vs 2.932).
+- **Sun et al.'s rule is not brittle below the forecast.** For every peak from 0.9 to 1 times the forecast it scores 2.669, exactly c(4), not 4 (2.668 on Figure 1's coarser 5,000-step paths). Its worst ratio inside the band is 2.936, at the band's upper edge. This is no accident of our code: Sun et al.'s own proof (their Theorem 3.4, Case II) shows the rule's ratio is at most η for *every* path whose peak lies between a level M₁ and the forecast. So no peak just below the forecast can push it to the robustness level.
+- **PROFILE's advantage is real but smaller than the paper reports:** 9.5% lower ratio just below the forecast (2.415 vs 2.669) and 17.7% lower at the band's upper edge (2.416 vs 2.936).
+- **The paper's Figure 2c, rerun:** over 100 random forecasts and peaks (seed 0), PROFILE's relative improvement over Sun et al.'s rule, (PO − PROFILE) / PO, averages 14.0%, against 22% in the paper. With the peak below the forecast it ranges from −5.4% to +43.1% (43 cases), and above it from −3.9% to +30.4% (57 cases). So we do not see PROFILE losing 10–20% above the forecast. The paper does not define "relative improvement", so we used this definition. `examples/elenter2024_section6_check.py` reruns both checks.
 - **ADA-PO is the rule that hits the robustness level (4.00) just below the forecast,** and it does best above it.
-- Sun et al.'s rule is brittle in the sense the paper proves at the edge of the range (forecast `P = U`), which our tests confirm.
+- Sun et al.'s rule *is* brittle at the edge of the range (forecast `P = U`), which our tests confirm. Theorem 3.1 of the 2024 paper says every Pareto-optimal rule is brittle; for Sun et al.'s rule we can confirm this only at that forecast.
 
-We think the difference comes from the Pareto-optimal rule being compared. Sun et al.'s one-way rule is one of many Pareto-optimal rules, and the paper may have used another. We report what we measure and have not been able to confirm this with the authors.
+So the paper's PO behaves differently from Sun et al.'s rule as published and as we implement it: Sun et al.'s rule is one of many Pareto-optimal rules, and the paper may have used another, or a different implementation. We report what we measure and have not been able to confirm this with the authors.
 
 ## 5. Real weeks: Bitcoin and Ethereum, 2021–2025
 
