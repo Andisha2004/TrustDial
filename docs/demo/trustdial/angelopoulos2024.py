@@ -1,5 +1,5 @@
-"""PROFILE and ADA-PO from Angelopoulos, Dürr, Elenter and Lefki,
-"Overcoming Brittleness in Pareto-Optimal Learning-Augmented Algorithms",
+"""PROFILE and ADA-PO from Elenter, Angelopoulos, Dürr and Lefki,
+"Overcoming Brittleness in Pareto-Optimal Learning Augmented Algorithms",
 NeurIPS 2024 (arXiv:2408.04122).
 
 The paper normalises rates to [1, M]; here prices in [L, U] are divided by L

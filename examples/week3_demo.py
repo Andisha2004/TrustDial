@@ -1,6 +1,6 @@
 """Week 3 demo: PROFILE (smooth guarantees around a forecast) and ADA-PO.
 
-Reproduces the set-up of Angelopoulos et al. (2024), Section 6: rates in
+Reproduces the set-up of Elenter et al. (2024), Section 6: rates in
 [1, 100], robustness r = 4, forecast 67.8, tolerance +-10%.
 
 Run:  python examples/week3_demo.py

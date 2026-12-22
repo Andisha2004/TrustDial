@@ -60,6 +60,8 @@ class Segment:
         if self.coef == 0.0 or self.rate == 0.0 or self.value(self.w1) <= vt:
             return self.w1
         # coef > 0, rate > 0: invert base + coef * exp(rate (w - shift)) = v
+        if v - self.base <= 0.0:  # value(w0) <= v only within the round-off allowance
+            return self.w0
         w = self.shift + math.log((v - self.base) / self.coef) / self.rate
         return min(max(w, self.w0), self.w1)
 

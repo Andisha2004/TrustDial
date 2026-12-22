@@ -28,14 +28,14 @@ We asked three questions:
 | Follow the forecast | baseline | Sell everything when the price reaches `P` | 1 if `P` is exact, up to `θ` otherwise |
 | TWAP | baseline | Sell the same amount every step | none |
 | Sun et al. 1-max-search and one-way rules | Sun et al. 2021 | Thresholds that lean on `P` by an amount set by λ | `η(λ)`-consistent, `γ(λ)`-robust, on the Pareto frontier |
-| PROFILE | Angelopoulos et al. 2024, Alg. 1 | Builds a selling curve that keeps a chosen ratio for every possible peak (e.g. "≤ 2.42 if the peak is within ±10% of `P`, ≤ 4 otherwise"), or proves no such curve exists | the chosen profile |
-| ADA-PO | Angelopoulos et al. 2024, Alg. 2 | Pareto-optimal, and adapts once prices pass `P` | `r`-robust, Pareto-consistent |
+| PROFILE | Elenter et al. 2024, Alg. 1 | Builds a selling curve that keeps a chosen ratio for every possible peak (e.g. "≤ 2.42 if the peak is within ±10% of `P`, ≤ 4 otherwise"), or proves no such curve exists | the chosen profile |
+| ADA-PO | Elenter et al. 2024, Alg. 2 | Pareto-optimal, and adapts once prices pass `P` | `r`-robust, Pareto-consistent |
 | λ selection: fixed, follow-the-leader, Hedge | this project, using Freund & Schapire 1997 | Sets λ each week from past weeks only | Hedge: regret ≤ `√(T ln K / 2)` |
 
 Neither core paper links public code (checked December 2026), so everything was implemented from the papers' equations. Two details that are not obvious from the papers:
 
 - Sun et al.'s one-way threshold (their Eqs. 8–10) needs two equations solved numerically. We use bisection, with care where the paper's pieces meet: a rounding error there first made the rule fail to sell at `P = U`, which our heavy random tests caught.
-- ADA-PO's second phase (Angelopoulos et al., Alg. 2) solves a constraint `F(x) ≥ 0` that rises and then falls, not one that only rises. Solving it as if it only rose broke the robustness bound (ratio 7.25 against a promised 6.05); our tests caught this, and we search on the falling side.
+- ADA-PO's second phase (Elenter et al., Alg. 2) solves a constraint `F(x) ≥ 0` that rises and then falls, not one that only rises. Solving it as if it only rose broke the robustness bound (ratio 7.25 against a promised 6.05); our tests caught this, and we search on the falling side.
 
 ## 3. Checking the proofs
 
@@ -43,7 +43,7 @@ Every guarantee in the table is tested with property-based tests (Hypothesis). T
 
 - every rule stays within its proven worst case, and comes within 0.1–2% of it on the known worst-case paths (so the bounds are tight);
 - at λ = 1 and λ = 0, Sun et al.'s rules reduce exactly to the classical rules and to follow-the-forecast;
-- the "brittleness" that Angelopoulos et al. describe is real: with the peak exactly at the forecast, Sun et al.'s one-way rule scores at most `η`, and missing the peak by 0.01% drops it to about `γ`;
+- the "brittleness" that Elenter et al. describe is real: with the peak exactly at the forecast, Sun et al.'s one-way rule scores at most `η`, and missing the peak by 0.01% drops it to about `γ`;
 - PROFILE meets every feasible profile on every path, and shrinking the smallest feasible profile by 0.1% makes it infeasible;
 - Hedge's regret stays within its bound, splitting the coin across λ settings never does worse than the weighted average of its parts, and no rule ever looks ahead.
 
@@ -51,13 +51,13 @@ The full suite has 218 tests, and it passes on Python 3.10, 3.12 and 3.13 in CI.
 
 ## 4. Revisiting the 2024 paper's comparison
 
-Angelopoulos et al. (2024, Section 6) compare PROFILE with a Pareto-optimal rule on rates in [1, 100], with robustness 4, a forecast of 67.8 and a ±10% tolerance. As we read their Figure 2, the Pareto-optimal rule's ratio jumps to the robustness level as soon as the peak falls short of the forecast, and PROFILE is 20–50% better around the forecast.
+Elenter et al. (2024, Section 6) compare PROFILE with a Pareto-optimal rule on rates in [1, 100], with robustness 4, a forecast of 67.8 and a ±10% tolerance. As we read their Figure 2, the Pareto-optimal rule's ratio jumps to the robustness level as soon as the peak falls short of the forecast, and PROFILE is 20–50% better around the forecast.
 
 We reran that set-up with our implementations, giving Sun et al.'s one-way rule the λ (0.996) that makes its robustness exactly 4. The worst-case path for each peak value rises smoothly to the peak and then crashes to 1.
 
 ![Ratio vs where the peak lands](figures/fig1_profile_vs_pareto.png)
 
-**Figure 1.** Competitive ratio (lower is better) against where the week's highest price lands, for PROFILE, Sun et al.'s Pareto-optimal one-way rule and ADA-PO. The set-up is Angelopoulos et al. (2024), Section 6: rates in [1, 100], robustness 4, forecast 67.8 (vertical line). The grey band is ±10% around the forecast; the dotted step is PROFILE's promised profile (2.416 inside the band, 4 elsewhere). Each point is one worst-case path of 5,000 steps that rises to the peak and crashes to 1. Made by `examples/week5c_figures.py`.
+**Figure 1.** Competitive ratio (lower is better) against where the week's highest price lands, for PROFILE, Sun et al.'s Pareto-optimal one-way rule and ADA-PO. The set-up is Elenter et al. (2024), Section 6: rates in [1, 100], robustness 4, forecast 67.8 (vertical line). The grey band is ±10% around the forecast; the dotted step is PROFILE's promised profile (2.416 inside the band, 4 elsewhere). Each point is one worst-case path of 5,000 steps that rises to the peak and crashes to 1. Made by `examples/week5c_figures.py`.
 
 What we measure:
 
@@ -109,7 +109,7 @@ Findings:
 
 1. **No proven bound was broken** on any in-range week.
 2. **Without crashes, the forecasts barely matter.** Every rule averages 5–6% below the week's best price, and the rules are within 2% of each other. Real trailing ranges are narrow (median `θ` of 1.51 for BTC and 1.62 for ETH), while the theory's worst cases need wide ranges.
-3. **Crashes separate the rules.** The rules that trust the forecast most have the worst bad weeks: up to 1.61 on BTC and 1.90 on ETH. Among forecast-using rules, PROFILE has the smallest worst case (1.27 on BTC, 1.23 on ETH), as Angelopoulos et al. predict.
+3. **Crashes separate the rules.** The rules that trust the forecast most have the worst bad weeks: up to 1.61 on BTC and 1.90 on ETH. Among forecast-using rules, PROFILE has the smallest worst case (1.27 on BTC, 1.23 on ETH), as Elenter et al. predict.
 4. **Selling evenly (TWAP) is a strong baseline on mild weeks.** Under crashes it has the lowest worst case on BTC (1.16) and is close to PROFILE on ETH (1.25 vs 1.23). It has no guarantee, however, and its strength depends on weeks being mild.
 
 ## 6. Choosing λ
@@ -167,7 +167,7 @@ Data downloads go to `data/`, which git ignores. The benchmark and λ study take
 
 - R. El-Yaniv, A. Fiat, R. Karp, G. Turpin. *Optimal search and one-way trading online algorithms.* Algorithmica, 2001.
 - B. Sun, R. Lee, M. Hajiesmaili, A. Wierman, D. H. K. Tsang. *Pareto-Optimal Learning-Augmented Algorithms for Online Conversion Problems.* NeurIPS 2021. [arXiv:2109.01556](https://arxiv.org/abs/2109.01556)
-- S. Angelopoulos, C. Dürr, A. Elenter, Y. Lefki. *Overcoming Brittleness in Pareto-Optimal Learning-Augmented Algorithms.* NeurIPS 2024. [arXiv:2408.04122](https://arxiv.org/abs/2408.04122)
+- A. Elenter, S. Angelopoulos, C. Dürr, Y. Lefki. *Overcoming Brittleness in Pareto-Optimal Learning Augmented Algorithms.* NeurIPS 2024. [arXiv:2408.04122](https://arxiv.org/abs/2408.04122)
 - Y. Freund, R. E. Schapire. *A decision-theoretic generalization of on-line learning and an application to boosting.* Journal of Computer and System Sciences, 1997.
 - N. Cesa-Bianchi, G. Lugosi. *Prediction, Learning, and Games.* Cambridge University Press, 2006.
 - M. Mitzenmacher, S. Vassilvitskii. *Algorithms with Predictions.* 2020. [arXiv:2006.09123](https://arxiv.org/abs/2006.09123)

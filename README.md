@@ -52,7 +52,7 @@ Property-based tests ([Hypothesis](https://hypothesis.readthedocs.io)) generate 
 - the linear blend meets Sun et al.'s robustness `λ√θ + (1−λ)θ` exactly and gains no consistency for any `λ > 0`;
 - Sun et al.'s rules are `γ(λ)`-robust for every forecast and `η(λ)`-consistent when the forecast is exact, with `η·γ = θ` for 1-max-search (the Pareto lower bound, met with equality), and come within 1% of both bounds on adversarial grids;
 - at `λ = 1` and `λ = 0` they reduce exactly to the Week 1 rules (`√(LU)` / one-way threshold, and follow-the-forecast);
-- brittleness (Angelopoulos et al. 2024): forecast the peak exactly and the one-way rule scores `≤ η`; miss it by 0.01% and it drops to about `γ`;
+- brittleness (Elenter et al. 2024): forecast the peak exactly and the one-way rule scores `≤ η`; miss it by 0.01% and it drops to about `γ`;
 - PROFILE respects every feasible random profile on every path; a flat profile is feasible exactly from `α*` (recovering El-Yaniv's threshold); shrinking the smallest feasible profile by 0.1% makes it infeasible;
 - ADA-PO is `r`-robust, meets the Pareto consistency bound, comes within 2% of both, and earns at least as much as Sun et al. at the first price above the forecast (dominance, Theorem 5.1);
 - no algorithm looks ahead, and each one always sells exactly one unit.
@@ -82,7 +82,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 |---|---|
 | 1 ✅ | Instance engine, El-Yaniv reservation price `√(LU)` and one-way threshold, follow-the-forecast, linear-blend and TWAP baselines, adversarial property tests |
 | 2 ✅ | Sun et al. (2021) Pareto-optimal λ-threshold rules for 1-max-search and one-way trading |
-| 3 ✅ | PROFILE and ADA-PO (Angelopoulos et al. 2024) |
+| 3 ✅ | PROFILE and ADA-PO (Elenter et al. 2024) |
 | 4 ✅ | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
 | 5a ✅ | Benchmark on real BTC and ETH weeks (below) |
 | 5b ✅ | λ-selection study (below) |
@@ -110,7 +110,7 @@ What it shows:
 
 - **No proven bound was broken** on any in-range week (0 violations across all 252 summary rows).
 - **Without crashes, every rule averages 5–6% below the week's best price, and the rules differ from each other by under 2%.** The trailing range is narrow (median θ = U/L of 1.51 for BTC and 1.62 for ETH), so a forecast has little room to help.
-- **Crashes separate the rules.** Rules that trust the forecast most (follow-forecast, Sun et al. with λ = 0.25, ADA-PO) have the worst tails: up to 1.61 on BTC and 1.90 on ETH. PROFILE keeps the smallest worst case of the forecast-using rules (1.27 BTC, 1.23 ETH), as Angelopoulos et al. (2024) predict.
+- **Crashes separate the rules.** Rules that trust the forecast most (follow-forecast, Sun et al. with λ = 0.25, ADA-PO) have the worst tails: up to 1.61 on BTC and 1.90 on ETH. PROFILE keeps the smallest worst case of the forecast-using rules (1.27 BTC, 1.23 ETH), as Elenter et al. (2024) predict.
 - **TWAP (sell evenly) is a strong simple baseline** on these mild weeks: under crashes it has the lowest worst case on BTC (1.16) and is close to PROFILE on ETH (1.25 vs 1.23). This is reported as measured.
 
 Full numbers for every rule, forecaster (last-week max, GBM, GBM q0.3) and crash level (0, 10%, 30%) are in [`results/benchmark_summary.csv`](results/benchmark_summary.csv). To reproduce them (about 10 minutes):
@@ -191,11 +191,15 @@ The model is stylised: no market impact or fees, any fraction can be sold instan
 
 - R. El-Yaniv, A. Fiat, R. Karp, G. Turpin. *Optimal search and one-way trading online algorithms.* Algorithmica, 2001.
 - B. Sun, R. Lee, M. Hajiesmaili, A. Wierman, D. H. K. Tsang. *Pareto-Optimal Learning-Augmented Algorithms for Online Conversion Problems.* NeurIPS 2021. [arXiv:2109.01556](https://arxiv.org/abs/2109.01556)
-- S. Angelopoulos, C. Dürr, A. Elenter, Y. Lefki. *Overcoming Brittleness in Pareto-Optimal Learning-Augmented Algorithms.* NeurIPS 2024. [arXiv:2408.04122](https://arxiv.org/abs/2408.04122)
+- A. Elenter, S. Angelopoulos, C. Dürr, Y. Lefki. *Overcoming Brittleness in Pareto-Optimal Learning Augmented Algorithms.* NeurIPS 2024. [arXiv:2408.04122](https://arxiv.org/abs/2408.04122)
 - M. Mitzenmacher, S. Vassilvitskii. *Algorithms with Predictions.* 2020. [arXiv:2006.09123](https://arxiv.org/abs/2006.09123)
 - Portfolio extensions (stretch goal): [NeurIPS 2025 poster](https://neurips.cc/virtual/2025/poster/115052), [NeurIPS 2026 poster](https://neurips.cc/virtual/2026/poster/150779). Authors not yet verified.
 
 This project **implements and benchmarks** these published algorithms; it does not claim to have invented them. As of December 2026 we found no code linked from either core paper's arXiv or NeurIPS page.
+
+## Citing
+
+If you use TrustDial, please cite it with the details in [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button reads it), and cite the papers whose algorithms you use. Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

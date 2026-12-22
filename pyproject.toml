@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,8 +8,27 @@ version = "0.1.0"
 description = "Learning-augmented online conversion (1-max-search, one-way trading) with tested worst-case guarantees"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Andisha Safdariyan" }]
+keywords = ["online algorithms", "algorithms with predictions", "learning-augmented algorithms",
+            "one-way trading", "competitive ratio", "online conversion"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
 dependencies = ["numpy>=1.24"]
+
+[project.urls]
+Homepage = "https://github.com/Andisha2004/TrustDial"
+Documentation = "https://github.com/Andisha2004/TrustDial/blob/main/docs/WRITEUP.md"
+Changelog = "https://github.com/Andisha2004/TrustDial/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest>=7", "hypothesis>=6"]

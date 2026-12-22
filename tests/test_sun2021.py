@@ -178,7 +178,7 @@ def test_sun_one_way_endpoints_match_week1_rules(ip):
 
 @pytest.mark.parametrize("lam", [0.3, 0.6])
 def test_pareto_optimal_rule_is_brittle(lam):
-    """Angelopoulos et al. (2024): a tiny error can cost the full robustness bound.
+    """Elenter et al. (2024): a tiny error can cost the full robustness bound.
 
     Predict P = U; the true peak is 0.01% lower and then the price crashes.
     The exact-prediction ratio is <= eta, but this near-miss lands at ~gamma.

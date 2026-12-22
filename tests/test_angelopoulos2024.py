@@ -1,9 +1,11 @@
-"""Adversarial verification of PROFILE and ADA-PO (Angelopoulos et al., NeurIPS 2024)."""
+"""Adversarial verification of PROFILE and ADA-PO (Elenter et al., NeurIPS 2024)."""
 
 import math
 
 import numpy as np
 import pytest
+
+from trustdial.bounds import sun_one_way_tradeoff
 from hypothesis import assume, given, strategies as st
 
 from trustdial import Instance, OneWayThreshold, SunOneWay, one_way_trading_ratio, rise_then_crash, run
@@ -196,6 +198,9 @@ def test_ada_po_dominates_sun_et_al_at_the_first_price_above_forecast(case):
     """Theorem 5.1 (dominance): at the first price >= P, ADA-PO has earned at least as much
     as the Pareto-optimal rule of Sun et al. with the same robustness."""
     inst, r, P = case
+    # Below theta - 1 ~ 1e-5 both rules' sold fractions are fixed only to ~1e-7 (their equations
+    # cancel down to theta - 1), although revenues still agree to ~1e-12: see the test below.
+    assume(inst.theta >= 1.001)
     assume(inst.opt >= P * (1 + 1e-9))
     k = int(np.argmax(inst.prices >= P))
     ada = run(AdaPO(r), inst, prediction=P)
@@ -203,6 +208,18 @@ def test_ada_po_dominates_sun_et_al_at_the_first_price_above_forecast(case):
     earned = lambda ex: float(np.dot(ex.sold[: k + 1], inst.prices[: k + 1]))
     assume(k < len(inst.prices) - 1)  # exclude the forced final sale
     assert earned(ada) >= earned(sun) * (1 - 1e-9) - 1e-12 * inst.U
+
+
+@pytest.mark.parametrize("lam", [0.0, 0.001, 0.3, 1.0])
+def test_nearly_flat_range_keeps_revenues_together(lam):
+    """theta = 1 + 1e-6 (found by Hypothesis): no crash, both r-robust, and dominance at the
+    first price >= P holds to the ~1e-6 precision that such a narrow range allows."""
+    inst = Instance(np.array([1.0, 1.000001]), 1.0, 1.000001)
+    r = sun_one_way_tradeoff(inst.theta, lam)[1]
+    ada = run(AdaPO(r), inst, prediction=1.0)
+    sun = run(SunOneWay(lam), inst, prediction=1.0)
+    assert max(ada.ratio, sun.ratio) <= r * (1 + 1e-12)
+    assert ada.sold[0] * inst.prices[0] >= sun.sold[0] * inst.prices[0] - 1e-6
 
 
 def test_ada_po_beats_sun_et_al_when_the_market_beats_the_forecast():

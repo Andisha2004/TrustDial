@@ -1,0 +1,60 @@
+cff-version: 1.2.0
+message: "If you use TrustDial, please cite it as below, and cite the papers whose algorithms you use (see references)."
+title: "TrustDial: learning-augmented selling rules with tested worst-case guarantees"
+type: software
+authors:
+  - given-names: Andisha
+    family-names: Safdariyan
+version: 0.1.0
+date-released: 2026-12-22
+license: MIT
+repository-code: "https://github.com/Andisha2004/TrustDial"
+keywords:
+  - algorithms with predictions
+  - online conversion
+  - one-way trading
+  - competitive ratio
+references:
+  - type: article
+    title: "Optimal search and one-way trading online algorithms"
+    authors:
+      - family-names: El-Yaniv
+        given-names: Ran
+      - family-names: Fiat
+        given-names: Amos
+      - family-names: Karp
+        given-names: Richard M.
+      - family-names: Turpin
+        given-names: G.
+    journal: Algorithmica
+    year: 2001
+  - type: conference-paper
+    title: "Pareto-Optimal Learning-Augmented Algorithms for Online Conversion Problems"
+    authors:
+      - family-names: Sun
+        given-names: Bo
+      - family-names: Lee
+        given-names: Russell
+      - family-names: Hajiesmaili
+        given-names: Mohammad
+      - family-names: Wierman
+        given-names: Adam
+      - family-names: Tsang
+        given-names: Danny H. K.
+    collection-title: "Advances in Neural Information Processing Systems (NeurIPS)"
+    year: 2021
+    url: "https://arxiv.org/abs/2109.01556"
+  - type: conference-paper
+    title: "Overcoming Brittleness in Pareto-Optimal Learning Augmented Algorithms"
+    authors:
+      - family-names: Elenter
+        given-names: Alex
+      - family-names: Angelopoulos
+        given-names: Spyros
+      - family-names: Dürr
+        given-names: Christoph
+      - family-names: Lefki
+        given-names: Yanni
+    collection-title: "Advances in Neural Information Processing Systems (NeurIPS)"
+    year: 2024
+    url: "https://proceedings.neurips.cc/paper_files/paper/2024/hash/11c6625b0481a7d5625831369f6b7c82-Abstract.html"
