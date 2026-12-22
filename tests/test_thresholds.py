@@ -42,3 +42,10 @@ def test_bisect():
     assert bisect(lambda x: x * x - 2, 0, 2) == pytest.approx(math.sqrt(2), rel=1e-12)
     with pytest.raises(ValueError):
         bisect(lambda x: x * x + 1, -1, 1)
+
+
+def test_sup_le_does_not_crash_when_value_meets_v_only_within_round_off():
+    """Found by Hypothesis on a nearly flat range: value(w0) <= v(1 + rtol) but v < base."""
+    from trustdial.thresholds import Segment
+    seg = Segment(0.2, 1.0, 1.0, 1e-13, 3.0, 0.2)
+    assert seg.sup_le(1.0) == 0.2

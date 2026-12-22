@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0 (2026-12-22)
+
+First release.
+
+- **Citation fix:** the 2024 brittleness paper is by Elenter, Angelopoulos, Dürr and Lefki (first author Elenter, per the NeurIPS proceedings); earlier docs listed Angelopoulos first. The module keeps its name, `trustdial.angelopoulos2024`, so existing code still works.
+- **Edge-case fix:** on a nearly flat price range (U/L = 1.000001), a rounding error could crash the threshold rules (`Segment.sup_le` took the log of a negative number). Found by a random test; fixed, with regression tests.
+
+- **Instance engine:** rolling weekly windows with `[L, U]` taken from the window itself or from trailing weeks, crash injection, synthetic and adversarial paths (PR #1, #2).
+- **Classical rules:** El-Yaniv et al.'s reservation price `√(LU)` and one-way threshold, plus follow-the-forecast, linear-blend and TWAP baselines (PR #2).
+- **Sun et al. (2021):** Pareto-optimal λ rules for 1-max-search and one-way trading, and a generic piecewise threshold algorithm (PR #3).
+- **Elenter et al. (2024):** PROFILE (feasibility check and selling curve for a performance profile) and ADA-PO (PR #4).
+- **Data and forecasts:** Binance public-data loader with checksum checks and the `trustdial-fetch` command; last-week-max and gradient-boosted peak forecasters trained walk-forward (PR #5).
+- **Benchmark:** every rule × forecaster × crash level on real BTC and ETH weeks, 2021–2025 (PR #6).
+- **λ selection:** fixed, follow-the-leader and Hedge (split) methods, with a study on real weeks (PR #7).
+- **Write-up:** `docs/WRITEUP.md` with two figures (PR #8).
+- **Interactive demo:** `docs/demo/`, which runs the library in the browser with Pyodide (PR #9).
+- **Tests:** property-based tests of every proven bound; 234 tests in total, run in CI on Python 3.10, 3.12 and 3.13.

@@ -32,6 +32,6 @@ for peak in [P, P * 0.999, 150_000.0, 100_000.0, U]:
 e2, g2 = sun_one_way_tradeoff(theta, lam)
 exact = run(SunOneWay(lam), rise_then_crash(L, U, U, n_rise=2000), prediction=U).ratio
 near = run(SunOneWay(lam), rise_then_crash(L, U, U * 0.9999, n_rise=2000), prediction=U).ratio
-print(f"\nBrittleness (Angelopoulos et al. 2024): forecast P = ${U:,.0f}, lambda = {lam}")
+print(f"\nBrittleness (Elenter et al. 2024): forecast P = ${U:,.0f}, lambda = {lam}")
 print(f"  peak exactly at P       -> ratio {exact:.3f}  (guarantee {e2:.3f})")
 print(f"  peak 0.01% below P      -> ratio {near:.3f}  (robustness bound {g2:.3f})")
