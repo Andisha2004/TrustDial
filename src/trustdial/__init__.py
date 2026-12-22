@@ -26,6 +26,10 @@ from .instances import (
     rolling_windows,
 )
 from .predictors import previous_window_max
+from .angelopoulos2024 import (
+    AdaPO, Profile, ProfileAlgorithm, ProfileResult, is_feasible, profile_threshold,
+    smallest_feasible, tolerance_profile,
+)
 from .sun2021 import SunMaxSearch, SunOneWay, sun_one_way_threshold
 from .thresholds import PiecewiseThreshold, Segment, ThresholdAlgorithm
 
@@ -41,4 +45,6 @@ __all__ = [
     "sun_max_search_tradeoff", "sun_one_way_tradeoff", "one_way_consistency_lower_bound",
     "SunMaxSearch", "SunOneWay", "sun_one_way_threshold",
     "PiecewiseThreshold", "Segment", "ThresholdAlgorithm",
+    "Profile", "ProfileResult", "ProfileAlgorithm", "AdaPO", "profile_threshold", "is_feasible",
+    "smallest_feasible", "tolerance_profile",
 ]
