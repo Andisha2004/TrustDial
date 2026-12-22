@@ -2,7 +2,7 @@
 
 Open-source Python library and benchmark of learning-augmented online trading rules: selling rules that use an ML price forecast when it is right, and keep a proven worst-case guarantee when it is wrong. Implements El-Yaniv, Sun et al. (NeurIPS 2021) and PROFILE/ADA-PO (NeurIPS 2024), with adversarial tests that check the bounds.
 
-> **Status:** early development. Weeks 1–4 are complete: the instance engine, the classical algorithms, naive forecast baselines, the Pareto-optimal algorithms of Sun et al. (2021), PROFILE and ADA-PO of Angelopoulos et al. (2024), adversarial tests of every bound, a Binance data loader and ML forecasters. The benchmark experiments come next (see the roadmap).
+> **Status:** Weeks 1–5c are complete: every algorithm, adversarial tests of every bound, a Binance data loader, ML forecasters, a benchmark on real BTC and ETH weeks, and a λ-selection study. **Read the write-up: [docs/WRITEUP.md](docs/WRITEUP.md).** An interactive demo comes next.
 
 ## The problem in one paragraph
 
@@ -85,7 +85,8 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | 4 ✅ | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
 | 5a ✅ | Benchmark on real BTC and ETH weeks (below) |
 | 5b ✅ | λ-selection study (below) |
-| 5c–d | Write-up, interactive demo |
+| 5c ✅ | Write-up with figures: [docs/WRITEUP.md](docs/WRITEUP.md) |
+| 5d | Interactive demo |
 | Stretch | Portfolio versions (NeurIPS 2025/2026) |
 
 ## Results: real weeks, 2021–2025 (Week 5a)
