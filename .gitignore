@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- TrustDial ---
+# Raw market data never goes in the repo (Binance terms restrict redistribution).
+# Download it locally with the loader script instead.
+data/
+*.zip
+*.parquet
+*.csv

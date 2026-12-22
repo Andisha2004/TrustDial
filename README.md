@@ -1,2 +1,77 @@
 # TrustDial
+
 Open-source Python library and benchmark of learning-augmented online trading rules: selling rules that use an ML price forecast when it is right, and keep a proven worst-case guarantee when it is wrong. Implements El-Yaniv, Sun et al. (NeurIPS 2021) and PROFILE/ADA-PO (NeurIPS 2024), with adversarial tests that check the bounds.
+
+> **Status:** early development (Week 1). The instance engine and the closed-form bounds are in place; algorithms arrive step by step (see the roadmap).
+
+## The problem in one paragraph
+
+You must sell 1 unit of an asset (say 1 BTC) within a window, and prices are known to stay in a range `[L, U]`, with `θ = U / L`. Prices arrive one at a time, every sale is final, and anything left at the end is sold at the last price. An algorithm is scored by its **competitive ratio**: the best price in hindsight divided by its own revenue (≥ 1, lower is better). An ML model may give a **prediction** `P` of the window's maximum price. A good rule should be near 1 when `P` is right (**consistency**) and still bounded when `P` is wrong (**robustness**).
+
+## Install (development)
+
+```bash
+git clone https://github.com/Andisha2004/TrustDial.git
+cd TrustDial
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[test]"
+pytest -q
+```
+
+## Quick example
+
+```python
+import numpy as np
+from trustdial import gbm_path, rolling_windows, inject_crash, max_search_ratio, one_way_trading_ratio
+
+rng = np.random.default_rng(0)
+prices = gbm_path(n=2016 * 10, s0=100_000, sigma=0.002, rng=rng)  # ten weeks of synthetic 5-minute prices
+weeks = [inject_crash(w, prob=0.2, rng=rng) for w in rolling_windows(prices, window=2016)]
+
+print(len(weeks), weeks[0].theta)
+print(max_search_ratio(4.0))       # 2.0   : best possible when you must sell all at once
+print(one_way_trading_ratio(4.0))  # ~1.60 : best possible when you can sell gradually
+```
+
+## Package layout
+
+| Module | What it does |
+|---|---|
+| `trustdial.instances` | `Instance` (prices + `[L, U]`), `rolling_windows` (cut a series into instances; bounds from the window itself or from trailing history), `inject_crash` (end-of-window crash stress test), synthetic `gbm_path` and adversarial `rise_then_crash` paths |
+| `trustdial.core` | `OnlineAlgorithm` interface (`reset`, then `step(price)` one price at a time) and `run`, which enforces the online model: no overselling, forced sale of leftovers at the last price |
+| `trustdial.bounds` | Closed-form ratios from the papers: `√θ` (1-max-search), `α* = 1 + W((θ−1)/e)` (one-way trading), the naive linear-blend robustness, and the Pareto lower bound `θ/γ` |
+| `trustdial.predictors` | Forecasts of the window maximum; for now the "previous window's maximum" used by Sun et al. |
+
+## Roadmap
+
+| Week | Work |
+|---|---|
+| 1 | Instance engine ✅, El-Yaniv reservation price `√(LU)` and one-way threshold, follow-the-forecast and TWAP baselines, adversarial property tests |
+| 2 | Sun et al. (2021) Pareto-optimal λ-threshold rules |
+| 3 | PROFILE and ADA-PO (Angelopoulos et al. 2024) |
+| 4 | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
+| 5 | Experiments, λ-selection study, write-up, interactive demo |
+| Stretch | Portfolio versions (NeurIPS 2025/2026) |
+
+## Data policy
+
+Raw market data is **never committed** to this repository. Binance's terms restrict redistribution, so data is downloaded locally from [Binance public data](https://github.com/binance/binance-public-data) by a loader script (Week 4) into `data/`, which is git-ignored.
+
+## Model limits (honest scope)
+
+The model is stylised: no market impact or fees, any fraction can be sold instantly at the observed price, and `L`, `U` are assumed known. The guarantees are about a prediction of the **maximum price**, not general forecasts. When `[L, U]` is estimated from past data it can be violated; `Instance.range_violations()` reports this, and results are reported both ways.
+
+## References
+
+- R. El-Yaniv, A. Fiat, R. Karp, G. Turpin. *Optimal search and one-way trading online algorithms.* Algorithmica, 2001.
+- B. Sun, R. Lee, M. Hajiesmaili, A. Wierman, D. H. K. Tsang. *Pareto-Optimal Learning-Augmented Algorithms for Online Conversion Problems.* NeurIPS 2021. [arXiv:2109.01556](https://arxiv.org/abs/2109.01556)
+- S. Angelopoulos, C. Dürr, A. Elenter, Y. Lefki. *Overcoming Brittleness in Pareto-Optimal Learning-Augmented Algorithms.* NeurIPS 2024. [arXiv:2408.04122](https://arxiv.org/abs/2408.04122)
+- M. Mitzenmacher, S. Vassilvitskii. *Algorithms with Predictions.* 2020. [arXiv:2006.09123](https://arxiv.org/abs/2006.09123)
+- Portfolio extensions (stretch goal): [NeurIPS 2025 poster](https://neurips.cc/virtual/2025/poster/115052), [NeurIPS 2026 poster](https://neurips.cc/virtual/2026/poster/150779). Authors not yet verified.
+
+This project **implements and benchmarks** these published algorithms; it does not claim to have invented them. As of December 2026 we found no code linked from either core paper's arXiv or NeurIPS page.
+
+## License
+
+MIT
