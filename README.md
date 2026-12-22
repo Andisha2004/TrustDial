@@ -2,8 +2,6 @@
 
 Open-source Python library and benchmark of learning-augmented online trading rules: selling rules that use an ML price forecast when it is right, and keep a proven worst-case guarantee when it is wrong. Implements El-Yaniv, Sun et al. (NeurIPS 2021) and PROFILE/ADA-PO (NeurIPS 2024), with adversarial tests that check the bounds.
 
-> **Status:** Weeks 1–5 are complete: every algorithm, adversarial tests of every bound, a Binance data loader, ML forecasters, a benchmark on real BTC and ETH weeks, a λ-selection study, a write-up ([docs/WRITEUP.md](docs/WRITEUP.md)) and an interactive demo (below).
-
 ## The problem in one paragraph
 
 You must sell 1 unit of an asset (say 1 BTC) within a window, and prices are known to stay in a range `[L, U]`, with `θ = U / L`. Prices arrive one at a time, every sale is final, and anything left at the end is sold at the last price. An algorithm is scored by its **competitive ratio**: the best price in hindsight divided by its own revenue (≥ 1, lower is better). An ML model may give a **prediction** `P` of the window's maximum price. A good rule should be near 1 when `P` is right (**consistency**) and still bounded when `P` is wrong (**robustness**).
