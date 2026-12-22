@@ -232,3 +232,4 @@ data/
 
 # Benchmark summaries (statistics only, no prices) are kept
 !results/benchmark_summary.csv
+!results/lambda_study.csv
