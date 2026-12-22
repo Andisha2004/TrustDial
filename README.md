@@ -2,7 +2,7 @@
 
 Open-source Python library and benchmark of learning-augmented online trading rules: selling rules that use an ML price forecast when it is right, and keep a proven worst-case guarantee when it is wrong. Implements El-Yaniv, Sun et al. (NeurIPS 2021) and PROFILE/ADA-PO (NeurIPS 2024), with adversarial tests that check the bounds.
 
-> **Status:** early development. Week 1 is complete: the instance engine, the classical algorithms, naive forecast baselines and adversarial tests of their bounds. The learning-augmented algorithms arrive next (see the roadmap).
+> **Status:** early development. Weeks 1 and 2 are complete: the instance engine, the classical algorithms, naive forecast baselines, the Pareto-optimal learning-augmented algorithms of Sun et al. (2021), and adversarial tests of every bound. PROFILE and ADA-PO arrive next (see the roadmap).
 
 ## The problem in one paragraph
 
@@ -36,6 +36,9 @@ print(one_way_trading_ratio(4.0))  # ~1.60 : best possible when you can sell gra
 
 ### See the problem in numbers
 
+`python examples/week2_demo.py` shows the trust dial: how consistency and robustness move with `λ`, and the brittleness that motivates Week 3.
+
+
 `python examples/week1_demo.py` runs every rule on a rise-to-$200k-then-crash week. Follow-the-forecast scores 1.000 with an exact forecast but 4.000 (the worst possible, `θ`) when the forecast is 0.1% too high. The `√(LU)` rule stays under its bound of 2, and the one-way threshold rule stays under `α* ≈ 1.604`.
 
 ## What the tests verify
@@ -45,6 +48,9 @@ Property-based tests ([Hypothesis](https://hypothesis.readthedocs.io)) generate 
 - the one-way threshold never exceeds `α*`, and a fine rise-then-crash comes within 0.1% of it;
 - follow-the-forecast is exactly 1 with a perfect forecast, never worse than `θ`, and hits `θ` with a 0.1% over-forecast;
 - the linear blend meets Sun et al.'s robustness `λ√θ + (1−λ)θ` exactly and gains no consistency for any `λ > 0`;
+- Sun et al.'s rules are `γ(λ)`-robust for every forecast and `η(λ)`-consistent when the forecast is exact, with `η·γ = θ` for 1-max-search (the Pareto lower bound, met with equality), and come within 1% of both bounds on adversarial grids;
+- at `λ = 1` and `λ = 0` they reduce exactly to the Week 1 rules (`√(LU)` / one-way threshold, and follow-the-forecast);
+- brittleness (Angelopoulos et al. 2024): forecast the peak exactly and the one-way rule scores `≤ η`; miss it by 0.01% and it drops to about `γ`;
 - no algorithm looks ahead, and each one always sells exactly one unit.
 
 Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
@@ -56,6 +62,8 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.instances` | `Instance` (prices + `[L, U]`), `rolling_windows` (cut a series into instances; bounds from the window itself or from trailing history), `inject_crash` (end-of-window crash stress test), synthetic `gbm_path` and adversarial `rise_then_crash` paths |
 | `trustdial.core` | `OnlineAlgorithm` interface (`reset`, then `step(price)` one price at a time) and `run`, which enforces the online model: no overselling, forced sale of leftovers at the last price |
 | `trustdial.algorithms` | `ReservationPrice` (El-Yaniv `√(LU)`, ratio ≤ `√θ`), `OneWayThreshold` (sell gradually along `φ(w) = L + (α*−1)L·e^{α* w}`, ratio ≤ `α*`), `FollowForecast` (sell at the predicted max: 1-consistent but `θ`-robust and brittle), `LinearBlendReservation` (`λ√(LU) + (1−λ)P`, Sun et al. Prop. 3.1), `TWAP` |
+| `trustdial.sun2021` | `SunMaxSearch(lam)` (reservation price of Eq. 6) and `SunOneWay(lam)` (threshold of Eqs. 8–10). `lam = 0` trusts the forecast fully, `lam = 1` ignores it; both are `η(λ)`-consistent and `γ(λ)`-robust, on the Pareto frontier |
+| `trustdial.thresholds` | Piecewise threshold functions `φ(w)` (exponential and flat pieces, jumps allowed) and the generic threshold algorithm (OTA, Sun et al. Algorithm 1) |
 | `trustdial.bounds` | Closed-form ratios from the papers: `√θ` (1-max-search), `α* = 1 + W((θ−1)/e)` (one-way trading), the naive linear-blend robustness, and the Pareto lower bound `θ/γ` |
 | `trustdial.predictors` | Forecasts of the window maximum; for now the "previous window's maximum" used by Sun et al. |
 
@@ -64,7 +72,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | Week | Work |
 |---|---|
 | 1 ✅ | Instance engine, El-Yaniv reservation price `√(LU)` and one-way threshold, follow-the-forecast, linear-blend and TWAP baselines, adversarial property tests |
-| 2 | Sun et al. (2021) Pareto-optimal λ-threshold rules |
+| 2 ✅ | Sun et al. (2021) Pareto-optimal λ-threshold rules for 1-max-search and one-way trading |
 | 3 | PROFILE and ADA-PO (Angelopoulos et al. 2024) |
 | 4 | Binance data loader and ML predictors (last-period max, then gradient-boosted models) |
 | 5 | Experiments, λ-selection study, write-up, interactive demo |
