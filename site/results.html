@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustDial Results: the selling rules on real Bitcoin and Ethereum weeks</title>
+<meta name="description" content="How every selling rule in TrustDial did on 243 real weeks each of Bitcoin and Ethereum, with three forecasts and two crash tests, and how best to set the trust dial.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a>
+    <nav class="menu" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="playground.html">Playground</a>
+      <a href="results.html" aria-current="page">Results</a>
+      <span class="soon" title="Coming soon">Papers<small>soon</small></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Results</p>
+    <h1>How the rules did on real Bitcoin and Ethereum weeks</h1>
+    <p class="lead">Each rule sold one coin in every week from 2021 to 2025, guided by a forecast of the week's highest price. To test the safety nets, some weeks were made to end in a crash. Here is what happened, week by week, in plain numbers.</p>
+    <div class="grid4" id="headline" style="margin-top:22px">
+      <div class="card stat"><div class="num-big" id="hWeeks">–</div><h3>weeks per coin</h3><p class="small muted" id="hWeeksText"></p></div>
+      <div class="card stat"><div class="num-big" id="hViol">–</div><h3>broken promises</h3><p class="small muted" id="hViolText"></p></div>
+      <div class="card stat"><div class="num-big" id="hCalm">–</div><h3>kept on an average week</h3><p class="small muted" id="hCalmText"></p></div>
+      <div class="card stat"><div class="num-big" id="hGap">–</div><h3>the crash gap</h3><p class="small muted" id="hGapText"></p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">The benchmark</p>
+    <h2 id="benchmark">Every rule, every week</h2>
+    <p class="lead">Pick a coin, a forecast and a crash test. Every number below is read from the saved benchmark results; hover over or tap any point or bar for its exact values.</p>
+
+    <div class="card filters" role="group" aria-label="What to show">
+      <div class="filter"><span class="flabel">Coin</span>
+        <div class="seg" id="fAsset"><button type="button" data-v="BTCUSDT" aria-pressed="true">Bitcoin</button><button type="button" data-v="ETHUSDT" aria-pressed="false">Ethereum</button></div></div>
+      <div class="filter wide"><span class="flabel">Forecast of the week's high</span>
+        <div class="seg three" id="fFc"><button type="button" data-v="last-week-max" aria-pressed="false">Last week's high</button><button type="button" data-v="gbm" aria-pressed="false">Boosted trees</button><button type="button" data-v="gbm-q0.3" aria-pressed="true">Boosted trees, leaning low</button></div></div>
+      <div class="filter"><span class="flabel">Crash test</span>
+        <div class="seg" id="fTest"><button type="button" data-v="ours" aria-pressed="true">Last 10% of week</button><button type="button" data-v="sun" aria-pressed="false">Last price only</button></div></div>
+      <div class="filter"><span class="flabel">Chance of a crash</span>
+        <div class="seg four" id="fCrash"></div></div>
+      <div class="filter"><span class="flabel">Trust dial λ</span>
+        <div class="seg three" id="fLam"><button type="button" data-v="0.25" aria-pressed="false">0.25</button><button type="button" data-v="0.5" aria-pressed="true">0.5</button><button type="button" data-v="0.75" aria-pressed="false">0.75</button></div></div>
+      <div class="filter"><span class="flabel">Weeks</span>
+        <div class="seg" id="fWeeks"><button type="button" data-v="in_range" aria-pressed="true">Inside their range</button><button type="button" data-v="all" aria-pressed="false">All weeks</button></div></div>
+      <p class="small muted fnote" id="fNote"></p>
+    </div>
+
+    <div class="grid2 rchart">
+      <div class="card chart">
+        <h3>Typical week against worst week</h3>
+        <p class="sub">Each dot is a rule. Right is better on an average week; up is better in the single worst week. For the three rules with a trust dial, the faint line runs through λ = 0.25, 0.5 and 0.75 and the big dot is the λ you picked. Diamonds sell the whole coin at one price; circles sell it bit by bit.</p>
+        <div class="plotbox"><svg class="plot" id="scatter" viewBox="0 0 560 420" role="img" aria-label="Average share of the best price against worst-week share, one dot per rule"></svg><div class="tip" id="tipScatter" hidden></div></div>
+      </div>
+      <div class="card chart">
+        <h3>What crashes do to the worst week</h3>
+        <p class="sub">Worst-week share of the best price as the chance of a crash grows. Rules that trust the forecast fall furthest; rules with a strong safety net stay flat.</p>
+        <div class="plotbox"><svg class="plot" id="crashChart" viewBox="0 0 560 420" role="img" aria-label="Worst-week share against the chance of a crash, one line per rule"></svg><div class="tip" id="tipCrash" hidden></div></div>
+        <div class="legend" id="crashLegend"></div>
+      </div>
+    </div>
+
+    <div class="card chart" style="margin-top:22px">
+      <h3>The spread of weekly results</h3>
+      <p class="sub">Share of the best price, week by week. The bar covers the middle half of the weeks, the thin line runs from the bad 1-in-20 week to the good 1-in-20 week, the tick across the bar is the median week and the red dot is the worst week. Sorted by the worst week.</p>
+      <div class="plotbox"><svg class="plot" id="boxes" viewBox="0 0 1100 420" role="img" aria-label="Spread of each rule's weekly share of the best price"></svg><div class="tip" id="tipBoxes" hidden></div></div>
+    </div>
+
+    <div class="card chart" style="margin-top:22px">
+      <h3>All the numbers</h3>
+      <p class="sub">Click a column to sort. The ratio is the week's best price divided by the average price the rule got, so 1 is perfect; the share of the best price is 1 ÷ ratio. A broken promise is a week inside its range where a rule did worse than its proven bound.</p>
+      <div class="table-wrap"><table class="nice sortable" id="table">
+        <thead><tr>
+          <th data-k="name">Rule</th><th data-k="uses">Uses forecast</th>
+          <th class="num" data-k="mean">Average week</th><th class="num" data-k="p95">Bad 1-in-20 week</th><th class="num" data-k="worst">Worst week</th>
+          <th class="num" data-k="rmean">Ratio: average</th><th class="num" data-k="rworst">Ratio: worst</th><th class="num" data-k="viol">Broken promises</th>
+        </tr></thead><tbody></tbody></table></div>
+      <p class="note" id="tableNote"></p>
+    </div>
+
+    <details class="formula">
+      <summary>How this was measured</summary>
+      <ul>
+        <li><b>Data.</b> Binance spot 5-minute closing prices for BTC and ETH in USDT, January 2021 to November 2025, cut into weeks of 2,016 prices. The 243 weeks per coin that have all three forecasts are used.</li>
+        <li><b>The range [L, U].</b> Each week's lowest and highest possible price is taken from the past four weeks, widened by 10%. It is known in advance, like a real seller's guess, but real prices can break it. The proven promises only hold for weeks inside the range, so those are shown by default.</li>
+        <li><b>The forecasts</b> of each week's highest price, all made from past data only: last week's high (Sun et al.'s choice); gradient-boosted trees on volatility, range and momentum, retrained every four weeks; and the same trees aimed at the 30% quantile, so that they lean low, since forecasting too high is the costly mistake for a seller.</li>
+        <li><b>The crash tests.</b> Each week, with the chance shown, its prices drop to L. In our test the last 10% of the week drops; in Sun et al.'s test (their Section 5) only the last price drops. Every rule sees the same crashed weeks.</li>
+        <li><b>The score.</b> The ratio is the week's highest price divided by the rule's average selling price, so lower is better and 1 is perfect. The share of the best price is 1 ÷ ratio. The rules that sell in one go (following the forecast, the reservation price and Sun et al.'s sell-all-at-once rule) solve a slightly different problem from the rules that sell gradually, so their proven bounds differ.</li>
+        <li><b>Limits.</b> No fees, slippage or market impact; any fraction can be sold at the 5-minute close. Two coins on one exchange, and one random seed for the crashes.</li>
+      </ul>
+      <p class="small muted">Made by <code>examples/week5_benchmark.py</code>; saved in <code>results/benchmark_summary.csv</code> and <code>results/benchmark_summary_sun_crash.csv</code>.</p>
+    </details>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <p class="kicker">Setting the trust dial</p>
+    <h2 id="lambda">Which λ should a seller pick?</h2>
+    <p class="lead">λ sets how much a rule trusts the forecast: 0 trusts it fully, 1 ignores it. We ran each rule at eleven settings and compared ways of choosing λ week by week, using only what was known so far.</p>
+
+    <div class="card filters" role="group" aria-label="What to show for the trust dial">
+      <div class="filter"><span class="flabel">Coin</span>
+        <div class="seg" id="lAsset"><button type="button" data-v="BTCUSDT" aria-pressed="true">Bitcoin</button><button type="button" data-v="ETHUSDT" aria-pressed="false">Ethereum</button></div></div>
+      <div class="filter"><span class="flabel">Rule</span>
+        <div class="seg three" id="lFam"><button type="button" data-v="sun-one-way" aria-pressed="true">Sun et al.</button><button type="button" data-v="profile" aria-pressed="false">PROFILE</button><button type="button" data-v="ada-po" aria-pressed="false">ADA-PO</button></div></div>
+      <div class="filter"><span class="flabel">Forecast</span>
+        <div class="seg" id="lFc"><button type="button" data-v="last-week-max" aria-pressed="false">Last week's high</button><button type="button" data-v="gbm-q0.3" aria-pressed="true">Boosted, leaning low</button></div></div>
+      <div class="filter"><span class="flabel">Chance of a crash</span>
+        <div class="seg three" id="lCrash"><button type="button" data-v="0" aria-pressed="false">0%</button><button type="button" data-v="0.1" aria-pressed="false">10%</button><button type="button" data-v="0.3" aria-pressed="true">30%</button></div></div>
+    </div>
+
+    <div class="grid2 rchart">
+      <div class="card chart">
+        <h3>Average week and worst week, by way of choosing λ</h3>
+        <p class="sub">Share of the best price over all 243 weeks, including weeks that broke their range. Left dot: the worst week; right dot: the average week. The worst of the six worst weeks is in red.</p>
+        <div class="plotbox"><svg class="plot" id="lamBars" viewBox="0 0 560 440" role="img" aria-label="Average and worst-week share for each way of choosing lambda"></svg><div class="tip" id="tipLam" hidden></div></div>
+      </div>
+      <div class="card chart">
+        <h3>The ways of choosing λ</h3>
+        <div class="table-wrap"><table class="nice" id="lamTable">
+          <thead><tr><th>How λ is chosen</th><th class="num">Average λ</th><th class="num">Regret</th></tr></thead><tbody></tbody></table></div>
+        <ul class="small methods">
+          <li><b>Fixed:</b> one λ for every week.</li>
+          <li><b>Follow the leader:</b> each week, the λ with the best average so far.</li>
+          <li><b>Hedge:</b> spreads the coin over all eleven settings, giving more to those that did well so far. Selling a mix is itself a valid rule, so it keeps their guarantees.</li>
+          <li><b>Best in hindsight:</b> the single λ that turned out best. No seller could know it in advance; it is the yardstick.</li>
+        </ul>
+        <p class="note" id="lamNote"></p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:22px">
+      <h3>What this shows</h3>
+      <ul class="findings">
+        <li><b>No single λ is right.</b> Across the 36 settings tested, the best λ in hindsight ranges from 0 to 1.</li>
+        <li><b>Full trust (λ = 0) is the risky choice</b> for Sun et al.'s rule and ADA-PO: with crashes, it always has their worst worst-week.</li>
+        <li><b>Hedge is the safest learned choice:</b> its worst week was never worse than the worst of the three fixed settings, and its regret stayed far inside its proven bound.</li>
+        <li><b>Follow the leader chases noise.</b> PROFILE barely depends on λ: its tolerance band matters more, and on Bitcoin its worst week is in fact a little worse at λ = 1 than at λ = 0.</li>
+      </ul>
+      <p class="small muted">Sun et al. (2021) also learn λ as they go, with a different method (Maillard and Munos, 2010). The methods here are our own choice, not a rerun of theirs. Made by <code>examples/week5b_lambda.py</code>; saved in <code>results/lambda_study.csv</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Coming next</p>
+    <h2>Portfolio rules on eight coins</h2>
+    <p class="lead">The results of the portfolio rules (RAM, MOP and POP) on a basket of eight coins, with a small playground, are the next step of this page.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="logo"><img src="assets/logo.svg" alt="" width="26" height="26"> TrustDial</div>
+    <p>Rules: Sun et al.'s Pareto-optimal one-way and sell-all-at-once rules (Sun, Lee, Hajiesmaili, Wierman and Tsang, NeurIPS 2021); PROFILE and ADA-PO (Elenter, Angelopoulos, Dürr and Lefki, NeurIPS 2024); the one-way threshold rule in the form of Sun et al., whose ratio El-Yaniv, Fiat, Karp and Turpin (2001) proved is the best possible without a forecast; El-Yaniv et al.'s √(LU) reservation price; selling evenly; and following the forecast. TrustDial implements and benchmarks these rules; it did not invent them.</p>
+    <p>All results on this page are statistics computed from <a href="https://data.binance.vision/">Binance Vision</a> data, and are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (non-commercial, with credit). TrustDial is not affiliated with or endorsed by Binance.</p>
+    <p>Model limits: no fees or market impact, and any fraction can be sold at once. Not financial advice.</p>
+  </div>
+</footer>
+
+<script src="assets/chart.js"></script>
+<script src="assets/results.js"></script>
+</body>
+</html>
