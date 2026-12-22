@@ -11,6 +11,8 @@
 - **Re-check against the RAM paper (Zhang, Zhao & Zomaya 2025), read in full:** `ram`, the floors and `noisy_rankings` match Algorithm 1, Theorem 2.1 and Eq. 10. New `examples/portfolio_a_nyse_table2_check.py` reruns the paper's Table 2 on all 12 stock groups (exact values match the printed ones to their last digit; Monte Carlo values agree within noise); results in `results/ram2025_table2_check.csv`. A new test records a slip in the paper's Lemma A.1, part 3 (the zero-growth error rate is in [1/2, 1), not (0, 1/2)). The `portfolio` docstring now explains that Eq. 5 and Algorithm 1 give the same wealth.
 - **Fix (part B fees):** `examples/portfolio_b_benchmark.py` charged the 0.1% fee on one side of each trade only, which halved the fee cost. It now uses the paper's cost model (fee on each sale and each purchase); `results/portfolio_b_table.md` and the README are corrected (fees cost RAM with the ML ranking 7–13% of wealth a year, not 3.5–6.5%).
 
+- **Website, step 1:** new static site in `site/` with a shared layout (menu, light and dark mode) and a Home page: the problem in plain words, an interactive example (follow the forecast, ignore it, or use the trust dial) and headline findings from the benchmark. Its data is written by new `examples/build_site.py` and checked by new `tests/test_site.py`.
+
 ## 0.1.0 (2026-12-22)
 
 First release.
