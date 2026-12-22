@@ -130,6 +130,7 @@ def test_build_preview_packs_pyodide_for_hosts_that_refuse_archives(tmp_path):
     assert base64.b64decode((out / f"{wheel}.b64.txt").read_text()) == b"PK\x03\x04numpy"
     assert not list(dest.rglob("*.zip")) and not list(dest.rglob("*.whl")) and not list(dest.rglob("*.py"))
     assert (dest / "py" / "playground.py.txt").exists() and (dest / "py" / "trustdial" / "core.py.txt").exists()
-    assert 'name="trustdial-pyodide" content="pyodide/" data-packed="1"' in (dest / "playground.html").read_text()
+    for page in ("playground.html", "results.html"):
+        assert 'name="trustdial-pyodide" content="pyodide/" data-packed="1"' in (dest / page).read_text()
     assert 'name="claude:search" content="note"' in (dest / "index.html").read_text()
     assert "trustdial-pyodide" not in (SITE / "playground.html").read_text()  # the real site keeps using the CDN

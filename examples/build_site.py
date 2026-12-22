@@ -90,8 +90,31 @@ def home_findings() -> dict:
             "bound_violations": violations, "result_rows_checked": rows}
 
 
+def _num(v: str):
+    """A CSV cell as a number, True/False, or None when empty."""
+    if v == "":
+        return None
+    if v in ("True", "False"):
+        return v == "True"
+    return float(v)
+
+
+def results_portfolio() -> dict:
+    """The Results page's portfolio section, read from results/portfolio_b.csv (RAM, part B) and
+    results/portfolio_c.csv (MOP and POP, part C): one row per rule and calendar year, as saved."""
+    out = {"source": "results/portfolio_b.csv and results/portfolio_c.csv (examples/portfolio_b_benchmark.py, "
+                     "examples/portfolio_c_benchmark.py)",
+           "credit": "Statistics derived from Binance Vision data (data.binance.vision), CC BY-NC-SA 4.0"}
+    for part in ("b", "c"):
+        with (ROOT / "results" / f"portfolio_{part}.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        out[part] = [{k: (v if k in ("year", "start", "end", "rule") else _num(v)) for k, v in r.items()} for r in rows]
+    return out
+
+
 def build() -> dict:
-    return {"home_example.json": home_example(), "home_findings.json": home_findings()}
+    return {"home_example.json": home_example(), "home_findings.json": home_findings(),
+            "results_portfolio.json": results_portfolio()}
 
 
 def dump(obj: dict) -> str:
