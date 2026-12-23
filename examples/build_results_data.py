@@ -4,7 +4,7 @@
 
 The page shows the BTC and ETH benchmark (results/benchmark_summary.csv, and the rerun with Sun et al.'s crash
 test, results/benchmark_summary_sun_crash.csv) and the λ study (results/lambda_study.csv). The summaries give each
-rule's mean, 95th percentile and worst ratio over all 243 weeks. The page also shows them over the weeks that
+rule's mean, average share of the best price, 95th percentile and worst ratio over all 243 weeks. The page also shows them over the weeks that
 stayed inside their trailing range, where the proofs apply, and the spread of the weekly ratios. Those come from
 the per-week files that examples/week5_benchmark.py writes next to the summary (git-ignored, as they are large):
 
@@ -39,7 +39,7 @@ def _r(x) -> float:
 
 def _stats(x: np.ndarray) -> dict:
     """The same statistics as trustdial.benchmark.summarize, plus the quantiles drawn as a box."""
-    return {"n": int(len(x)), "mean": _r(x.mean()), "p95": _r(np.percentile(x, 95)), "worst": _r(x.max()),
+    return {"n": int(len(x)), "mean": _r(x.mean()), "mean_share": _r((1 / x).mean()), "p95": _r(np.percentile(x, 95)), "worst": _r(x.max()),
             "q": [_r(np.percentile(x, p)) for p in QUANTILES]}
 
 
@@ -68,7 +68,7 @@ def lambda_study() -> list:
     for s in csv.DictReader((RESULTS / "lambda_study.csv").open()):
         out.append({"asset": s["asset"], "forecaster": s["forecaster"], "crash": float(s["crash_prob"]),
                     "family": s["family"], "method": s["method"], "weeks": int(s["weeks"]),
-                    "mean": _r(s["mean"]), "p95": _r(s["p95"]), "worst": _r(s["worst"]),
+                    "mean": _r(s["mean"]), "mean_share": _r(s["mean_share"]), "p95": _r(s["p95"]), "worst": _r(s["worst"]),
                     "mean_lambda": _r(s["mean_lambda"]), "regret": _r(s["regret"]),
                     "regret_bound": _r(s["regret_bound"])})
     return out

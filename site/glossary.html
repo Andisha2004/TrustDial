@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Andisha Safdariyan">
 <title>TrustDial Glossary: every hard word in plain English</title>
 <meta name="description" content="Every hard word on the TrustDial website explained in plain English: forecasts, the trust dial, guarantees, ratios, crashes, portfolios and the rules themselves.">
 <link rel="stylesheet" href="assets/style.css">
@@ -11,7 +12,7 @@
 <body>
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a>
+    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a><a class="by" href="index.html#author">by Andisha Safdariyan</a>
     <nav class="menu" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="playground.html">Playground</a>
@@ -27,7 +28,7 @@
   <div class="wrap">
     <p class="kicker">Glossary</p>
     <h1>Every hard word, in plain English</h1>
-    <p class="lead">You don't need to know finance or maths to use this site. Each word below is explained in a sentence or two. On every page, words with a dotted underline open their meaning here when you point at or tap them.</p>
+    <p class="lead">You don't need to know finance or maths to use this site. Open a group below, or tap any underlined word on the other pages to see its meaning.</p>
     <nav class="jump" aria-label="Groups of words">
       <a href="#g-basics">Basics</a>
       <a href="#g-selling">Selling</a>
@@ -42,7 +43,7 @@
 
 <section>
   <div class="wrap">
-    <h2 id="g-basics">The basics</h2>
+    <details class="group" id="g-basics" open><summary><h2>The basics</h2><span class="muted small">8 words</span></summary>
     <dl class="glossary">
       <div class="gl" id="coin"><dt>Coin, Bitcoin (BTC), Ethereum (ETH)</dt><dd>Bitcoin and Ethereum are the two largest cryptocurrencies, digital money whose price in dollars changes every few seconds. We use them because years of their prices are free to download. The same ideas work for anything you have to sell, such as a stock, a currency or a harvest.</dd></div>
       <div class="gl" id="usdt"><dt>USDT</dt><dd>A digital coin designed to stay worth one US dollar. Coin prices on this site are in USDT, so you can read them as dollars.</dd></div>
@@ -54,8 +55,9 @@
       <div class="gl" id="volatility"><dt>Volatility, calm and wild weeks</dt><dd>How much a price jumps around. A calm week moves a little; a wild week moves a lot.</dd></div>
       <div class="gl" id="binance-vision"><dt>Binance Vision</dt><dd>A free public archive of past prices from Binance, a large coin exchange. All real prices on this site come from it, and are shared under its licence (CC BY-NC-SA 4.0: free for non-commercial use, with credit). TrustDial is not linked to Binance.</dd></div>
     </dl>
+    </details>
 
-    <h2 id="g-selling">Selling one coin in a week</h2>
+    <details class="group" id="g-selling"><summary><h2>Selling one coin in a week</h2><span class="muted small">9 words</span></summary>
     <dl class="glossary">
       <div class="gl" id="one-way"><dt>One-way selling (one-way trading)</dt><dd>You have one coin to sell within a week and can't buy it back: every sale is final. You can sell it all at once or a little at a time. Whatever is left at the end of the week is sold at the last price.</dd></div>
       <div class="gl" id="rule"><dt>Selling rule (algorithm)</dt><dd>A fixed recipe that decides, as each new price arrives, how much to sell. It only sees prices up to now, never the future. Researchers call this an online algorithm.</dd></div>
@@ -67,11 +69,12 @@
       <div class="gl" id="threshold"><dt>Threshold, selling curve</dt><dd>Many rules decide by price level: "once the price first reaches this level, have this much sold". The selling curve shows that, level by level. A steeper curve sells earlier.</dd></div>
       <div class="gl" id="all-at-once"><dt>Selling all at once, or bit by bit</dt><dd>Some rules sell the whole coin in one go, at one price. Others sell a little at each new high. Selling bit by bit spreads the risk and has better guarantees, so the two kinds are scored against slightly different promises.</dd></div>
     </dl>
+    </details>
 
-    <h2 id="g-scores">Scores and guarantees</h2>
+    <details class="group" id="g-scores"><summary><h2>Scores and guarantees</h2><span class="muted small">13 words</span></summary>
     <dl class="glossary">
       <div class="gl" id="share"><dt>Share of the best price</dt><dd>The average price a rule sold at, as a percentage of the week's highest price. 100% means it sold everything at the very top; 80% means it got 80 cents for every dollar it could have got. Higher is better.</dd></div>
-      <div class="gl" id="ratio"><dt>Ratio (competitive ratio)</dt><dd>The score researchers use: the week's highest price divided by the rule's average selling price. 1 is perfect and higher is worse. It is the share of the best price turned upside down: a ratio of 1.25 means a share of 80%.</dd></div>
+      <div class="gl" id="ratio"><dt>Ratio (competitive ratio)</dt><dd>The score researchers use: the week's highest price divided by the rule's average selling price. 1 is perfect and higher is worse. For one week, it is the share of the best price turned upside down: a ratio of 1.25 means a share of 80%.</dd></div>
       <div class="gl" id="guarantee"><dt>Guarantee, promise, proven bound, safety net</dt><dd>A result proved mathematically in a paper: as long as prices stay inside the range, the rule never does worse than this, whatever happens and however wrong the forecast is. For example, "at least 62% of the best price".</dd></div>
       <div class="gl" id="broken-promise"><dt>Broken promise</dt><dd>A week inside its range where a rule did worse than its proven guarantee. Finding one would mean a mistake in our code or in the paper. We found none.</dd></div>
       <div class="gl" id="trust-dial"><dt>Trust dial, λ (lambda)</dt><dd>A setting from 0 to 1 that says how much a rule relies on the forecast. At 0 it trusts the forecast fully: great when the forecast is right, risky when it is wrong. At 1 it ignores the forecast and keeps the strongest safety net. Values in between trade a little of one for the other.</dd></div>
@@ -84,8 +87,9 @@
       <div class="gl" id="log-scale"><dt>Log scale</dt><dd>A chart axis where each step multiplies instead of adding: 1, 10, 100, 1,000. It lets small and huge numbers fit on one chart.</dd></div>
       <div class="gl" id="adversarial"><dt>Adversarial tests</dt><dd>Automatic tests that search for the price paths most likely to break a guarantee, thousands of them per rule, and fail if any does.</dd></div>
     </dl>
+    </details>
 
-    <h2 id="g-forecasts">How the forecasts are made</h2>
+    <details class="group" id="g-forecasts"><summary><h2>How the forecasts are made</h2><span class="muted small">7 words</span></summary>
     <dl class="glossary">
       <div class="gl" id="last-week-high"><dt>Last week's high</dt><dd>The simplest forecast: "this week's high will be the same as last week's". It is the forecast Sun et al. used.</dd></div>
       <div class="gl" id="boosted-trees"><dt>Boosted trees (gradient-boosted trees)</dt><dd>A common machine-learning method: many small yes-or-no decision trees, each one fixing the mistakes of the ones before. Ours read recent swings, ranges and trends from past prices only, and are retrained regularly.</dd></div>
@@ -95,8 +99,9 @@
       <div class="gl" id="rank-correlation"><dt>Rank correlation</dt><dd>A score from −1 to 1 for how well a forecast's order matches what really happened: 1 is a perfect order, 0 is no better than chance, and −1 is exactly backwards.</dd></div>
       <div class="gl" id="perfect-forecast"><dt>Perfect forecast</dt><dd>Pretending the forecast already knows tomorrow's prices. Nobody has one; we use it to show the most a forecast could ever be worth.</dd></div>
     </dl>
+    </details>
 
-    <h2 id="g-rules">The rules: who's who</h2>
+    <details class="group" id="g-rules"><summary><h2>The rules: who's who</h2><span class="muted small">11 words</span></summary>
     <dl class="glossary">
       <div class="gl" id="rule-follow"><dt>Follow the forecast</dt><dd>Waits until the price reaches the forecast, then sells everything. Perfect if the forecast is right; if the price never gets there, it is left holding the coin until the end of the week.</dd></div>
       <div class="gl" id="rule-evenly"><dt>Sell evenly</dt><dd>Sells the same small amount at every price, whatever the price does, ending with nothing left. Traders call it TWAP. It ignores forecasts and is hard to beat on calm weeks.</dd></div>
@@ -110,8 +115,9 @@
       <div class="gl" id="rule-pop"><dt>POP</dt><dd>Like MOP, from the same 2026 paper, but it also plans ahead for trading fees, so it trades less.</dd></div>
       <div class="gl" id="rule-split"><dt>Trust-dial split (portfolios)</dt><dd>TrustDial's own addition, not from a paper: a share λ of the money simply stays put (buy and hold), and the rest follows RAM.</dd></div>
     </dl>
+    </details>
 
-    <h2 id="g-portfolio">Portfolios: many coins at once</h2>
+    <details class="group" id="g-portfolio"><summary><h2>Portfolios: many coins at once</h2><span class="muted small">7 words</span></summary>
     <dl class="glossary">
       <div class="gl" id="portfolio"><dt>Portfolio</dt><dd>Your money spread over several things to invest in, here eight coins. Each day a portfolio rule decides how much of your money goes into each coin.</dd></div>
       <div class="gl" id="wealth"><dt>Wealth, starting from 1</dt><dd>What your money is worth, if you start with 1. Ending a year at 1.5 means you made 50%; at 0.7, you lost 30%.</dd></div>
@@ -121,17 +127,19 @@
       <div class="gl" id="fees"><dt>Trading fees</dt><dd>What an exchange charges each time you buy or sell, for example 0.1% of the amount. A rule that trades every day pays a lot of small fees, and they add up.</dd></div>
       <div class="gl" id="hindsight"><dt>Hindsight</dt><dd>Looking back after the fact. "The best coin in hindsight" or "the best λ in hindsight" can only be known once the period is over; no real investor could pick it in advance. It is a yardstick, not a strategy.</dd></div>
     </dl>
+    </details>
 
-    <h2 id="g-research">Research and this project</h2>
+    <details class="group" id="g-research"><summary><h2>Research and this project</h2><span class="muted small">7 words</span></summary>
     <dl class="glossary">
       <div class="gl" id="learning-augmented"><dt>Learning-augmented algorithms (algorithms with predictions)</dt><dd>A recent area of computer-science research: rules that use a machine-learning forecast to do better, while keeping a proven guarantee for when the forecast is wrong. All five papers on this site belong to it.</dd></div>
       <div class="gl" id="benchmark"><dt>Benchmark</dt><dd>A large, fair test: every rule faces the same weeks, the same forecasts and the same crashes, so their results can be compared.</dd></div>
       <div class="gl" id="lambda-choice"><dt>Fixed λ, follow the leader, hedge</dt><dd>Ways of picking the trust dial week by week, using only what was known so far. Fixed: the same λ every week. Follow the leader: the λ with the best record so far. Hedge: spread the coin over all settings, giving more to those that did well so far.</dd></div>
-      <div class="gl" id="regret"><dt>Regret</dt><dd>How much worse a way of choosing λ did in total than the single best λ in hindsight. Smaller is better.</dd></div>
+      <div class="gl" id="regret"><dt>Regret</dt><dd>How much you lost by not knowing the best λ in advance. We find the single λ that turned out best, then compare averages. If it sold for 95% of the best price in an average week and your method sold for 94%, your regret is 1 cent for every $1 of the best price. Smaller is better, and 0 means you did as well as the best single λ.</dd></div>
       <div class="gl" id="neurips"><dt>NeurIPS, et al.</dt><dd>NeurIPS is one of the main yearly research conferences on machine learning; papers there are reviewed by other researchers. "Sun et al." means "Sun and the other authors".</dd></div>
       <div class="gl" id="open-source"><dt>Open source, Python library</dt><dd>TrustDial's code is public and free to use (MIT licence). It is written in Python, a popular programming language, as a library: a package other programmers can reuse.</dd></div>
       <div class="gl" id="pyodide"><dt>Python in your browser (Pyodide)</dt><dd>The playgrounds run TrustDial's real Python code inside your web browser, using a free tool called Pyodide. Nothing is sent to a server, but the first start downloads about 30 MB.</dd></div>
     </dl>
+    </details>
   </div>
 </section>
 </main>
@@ -139,10 +147,16 @@
 <footer class="site">
   <div class="wrap">
     <div class="logo"><img src="assets/logo.svg" alt="" width="26" height="26"> TrustDial</div>
+    <p>Built by <b>Andisha Safdariyan</b> · <a href="https://github.com/Andisha2004/TrustDial">Code on GitHub</a> · <a href="https://www.linkedin.com/in/andisha-safdariyan-873286215">LinkedIn</a></p>
+    <p>The rules come from published research papers. TrustDial implements and tests them; it did not invent them. This is research, not financial advice.</p>
+    <p>Prices: <a href="https://data.binance.vision/">Binance Vision</a>, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. TrustDial is not affiliated with Binance.</p>
+    <details><summary>Full credits and limits</summary>
     <p>TrustDial implements and benchmarks published rules; it did not invent them. Papers: El-Yaniv, Fiat, Karp and Turpin (2001); Sun, Lee, Hajiesmaili, Wierman and Tsang (NeurIPS 2021); Elenter, Angelopoulos, Dürr and Lefki (NeurIPS 2024); Zhang, Zhao and Zomaya (NeurIPS 2025 and 2026).</p>
     <p>Code: MIT licence. Results from real markets are computed from <a href="https://data.binance.vision/">Binance Vision</a> data and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; TrustDial is not affiliated with Binance. Not financial advice.</p>
+    </details>
   </div>
 </footer>
+<script src="assets/site.js"></script>
 <script src="assets/terms.js"></script>
 </body>
 </html>

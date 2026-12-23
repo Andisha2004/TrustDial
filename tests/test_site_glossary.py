@@ -37,11 +37,12 @@ def test_the_home_pitch_numbers_match_the_saved_results():
         assert f"<b>{v}%</b>" in home
     assert "worst week out of 243 real Bitcoin weeks" in home and "last week's high as the forecast" in home
     rows = json.loads((SITE / "data" / "results_conversion.json").read_text())["benchmark"]["ours"]
-    calm = [100 / e["in_range"]["mean"] for e in rows if e["crash"] == 0]
+    calm = [100 * e["in_range"]["mean_share"] for e in rows if e["crash"] == 0]
     assert round(min(calm)) == 94 and round(max(calm)) == 96 and "94–96%" in home
 
 
 def test_every_chart_says_what_it_shows_and_what_it_tells_us():
+    """On screen: one short line on reading the chart and one on what it means. The full explanation is one click away."""
     for name in ("index.html", "playground.html", "results.html"):
         text = (SITE / name).read_text()
         charts = re.findall(r'<svg class="plot[^"]*" id="([^"]+)"', text)
@@ -51,5 +52,8 @@ def test_every_chart_says_what_it_shows_and_what_it_tells_us():
             card = text.rfind('<div class="card', 0, i)
             nxt = text.find('<div class="card', i)
             body = text[card: nxt if nxt > 0 else len(text)]
-            assert "<b>What it shows:</b>" in body, (name, cid)
-            assert '<p class="takeaway"><b>What it tells us:</b>' in body, (name, cid)
+            fold = re.search(r'<details class="more"><summary>[^<]+</summary>(.*?)</details>', body, re.S)
+            assert fold and "<b>What it shows:</b>" in fold.group(1) and "<b>How to read it:</b>" in fold.group(1), (name, cid)
+            for pattern in (r'<p class="sub">(.*?)</p>', r'<p class="takeaway"><b>What it tells us:</b>(.*?)</p>'):
+                short = re.search(pattern, body, re.S)
+                assert short and 4 <= len(re.sub(r"<[^>]+>", "", short.group(1)).split()) <= 35, (name, cid, pattern)

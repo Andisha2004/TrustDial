@@ -6,8 +6,8 @@
   const {svgEl, axes, line, area, label} = window.TDChart;
   const RULES = [
     {key: "follow", name: "Follow the forecast", desc: "Waits for $150k, then sells everything.", color: "var(--follow)", width: 2.4, dash: "", css: ""},
-    {key: "ignore", name: "Ignore the forecast", desc: "Sells a bit more at every new high, and never looks at the forecast.", color: "var(--ignore)", width: 2.2, dash: "2 4", css: "dotted"},
-    {key: "dial", name: "Trust dial", desc: "Sun et al.'s rule: uses the forecast, keeps a safety net.", color: "var(--dial)", width: 3.4, dash: "9 5", css: "dashed"},
+    {key: "ignore", name: "Ignore the forecast", desc: "Sells a bit more at every new high.", color: "var(--ignore)", width: 2.2, dash: "2 4", css: "dotted"},
+    {key: "dial", name: "Trust dial", desc: "Uses the forecast, keeps a safety net.", color: "var(--dial)", width: 3.4, dash: "9 5", css: "dashed"},
   ];
   const pct = r => 100 / r;
   const fmtPct = r => Math.round(pct(r)) + "%";
@@ -81,21 +81,8 @@
 
   function findings(f) {
     $("violations").textContent = f.bound_violations;
-    $("violationsText").textContent = `Automatic tests search thousands of the hardest price paths for a broken guarantee. In the benchmark, ` +
-      `${f.result_rows_checked} rule-and-setting results, each over every real week, broke ${f.bound_violations === 0 ? "none" : f.bound_violations}.`;
-    const w = f.worst_week;
-    $("weeks").textContent = w.follow.weeks;
-    const items = [
-      {k: "follow", name: "Follow the forecast", color: "var(--follow)"},
-      {k: "profile", name: "PROFILE, trust dial 0.5", color: "var(--profile)"},
-      {k: "twap", name: "Sell evenly all week (no forecast)", color: "var(--sky-deep)"},
-    ];
-    $("worstWeek").innerHTML = items.map(it => { const v = pct(w[it.k].worst_ratio);
-      return `<div class="bar-row"><div>${it.name}</div>` +
-        `<div class="track"><div class="fill" style="width:${v.toFixed(1)}%;background:linear-gradient(90deg, color-mix(in srgb, ${it.color} 55%, transparent), ${it.color})"></div></div>` +
-        `<div class="v" style="color:${it.color}">${v.toFixed(0)}%</div></div>`; }).join("");
-    $("worstNote").textContent = `Where the numbers come from: ${w.follow.weeks} real Bitcoin weeks, 2021 to 2025, with last week's high as the forecast (as in Sun et al.) and the trust dial at 0.5. ` +
-      "PROFILE is the rule of Elenter et al. (2024). Saved in results/benchmark_summary.csv, computed from Binance Vision data (CC BY-NC-SA 4.0).";
+    $("violationsText").textContent = `Every rule kept its proven minimum in all ${f.result_rows_checked} tests on real prices.`;
+    $("weeks").textContent = f.worst_week.follow.weeks;
   }
 
   Promise.all(["data/home_example.json", "data/home_findings.json"].map(u => fetch(u).then(r => {
@@ -107,6 +94,7 @@
       for (const id of ["peak", "lam"]) $(id).addEventListener("input", update);
       let wasNarrow = narrow();
       window.addEventListener("resize", () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); update(); } });
+      window.addEventListener("td:shown", update);
       update(); findings(f);
     })
     .catch(err => { $("results").innerHTML = `<p class="loading">Could not load the example (${err.message}). Open this page through a web server, not as a file.</p>`; });

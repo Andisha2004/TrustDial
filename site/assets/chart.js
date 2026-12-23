@@ -72,6 +72,7 @@ function label(p, x, y, text, attrs = {}) {
   const t = svgEl("text", Object.assign({x, y}, attrs), p.g);
   t.textContent = text;
   const b = t.getBBox();
+  if (!b.width) return t;  // drawn while hidden: site.js asks for a redraw when it appears
   const bg = svgEl("rect", {x: b.x - 4, y: b.y - 1, width: b.width + 8, height: b.height + 2, rx: 4, class: "label-bg"});
   p.g.insertBefore(bg, t);
   return t;

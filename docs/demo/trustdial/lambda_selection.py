@@ -57,6 +57,7 @@ class Selection:
     def summary(self) -> Dict[str, float]:
         r = self.ratio
         return {"method": self.name, "weeks": len(r), "mean": float(r.mean()),
+                "mean_share": float(self.eff.mean()),
                 "p95": float(np.quantile(r, 0.95)), "worst": float(r.max()),
                 "mean_lambda_index": float((self.weights * np.arange(self.weights.shape[1])).sum(1).mean())}
 
@@ -129,7 +130,13 @@ def hedge(eff, eta: Optional[float] = None, prior: Optional[Sequence[float]] = N
 
 
 def regret(sel: Selection, eff) -> float:
-    """Total loss of ``sel`` minus total loss of the best fixed grid point."""
+    """Total loss of ``sel`` minus total loss of the best fixed grid point.
+
+    A week's loss is the share of the best price that was missed (``1 - eff``), so
+    ``regret / weeks`` is exactly how far the method's average share is below that of
+    the best fixed lambda. It can be negative: a method that changes lambda from week
+    to week can beat every fixed one.
+    """
     e = _check(eff)
     return float((1 - sel.eff).sum() - (1 - e).sum(0).min())
 

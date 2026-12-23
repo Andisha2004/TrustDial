@@ -148,7 +148,13 @@ def run_benchmark(
 
 def summarize(rows: Iterable[Row]) -> List[Dict]:
     """Mean / 95th percentile / worst ratio per (asset, forecaster, crash, rule),
-    plus how often a proven bound was exceeded on weeks that respected [L, U]."""
+    plus how often a proven bound was exceeded on weeks that respected [L, U].
+
+    ``mean`` averages the weekly ratios (best price / revenue). ``mean_share``
+    averages the weekly shares of the best price (revenue / best price). Report
+    ``mean_share`` as "the average share": ``1 / mean`` is a different number and
+    is never higher (Jensen's inequality), since it gives bad weeks more weight.
+    """
     groups: Dict[Tuple, List[Row]] = {}
     for r in rows:
         groups.setdefault((r.asset, r.forecaster, r.crash_prob, r.rule, r.family), []).append(r)
@@ -158,7 +164,7 @@ def summarize(rows: Iterable[Row]) -> List[Dict]:
         ok = [r for r in rs if r.in_range and not math.isnan(r.bound)]
         out.append({
             "asset": asset, "forecaster": fc, "crash_prob": q, "rule": rule, "family": fam, "n": len(rs),
-            "mean": float(x.mean()), "p95": float(np.percentile(x, 95)), "worst": float(x.max()),
+            "mean": float(x.mean()), "mean_share": float((1.0 / x).mean()), "p95": float(np.percentile(x, 95)), "worst": float(x.max()),
             "bound_violations": sum(r.ratio > r.bound * (1 + 1e-9) for r in ok),
             "in_range_weeks": sum(r.in_range for r in rs),
         })

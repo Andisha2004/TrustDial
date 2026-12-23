@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Andisha Safdariyan">
 <title>TrustDial Playground: every selling rule side by side</title>
 <meta name="description" content="Try every selling rule in TrustDial on worst-case, random and Bitcoin- or Ethereum-like weeks, with your own forecast, trust dial and crashes. Runs the real library in your browser.">
 <link rel="stylesheet" href="assets/style.css">
@@ -11,7 +12,7 @@
 <body>
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a>
+    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a><a class="by" href="index.html#author">by Andisha Safdariyan</a>
     <nav class="menu" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="playground.html" aria-current="page">Playground</a>
@@ -27,17 +28,16 @@
   <div class="wrap">
     <p class="kicker">Playground</p>
     <h1>Try every selling rule yourself</h1>
-    <p class="lead">The game: sell one coin within a week. Every sale is final, and whatever you still hold at the end is sold at the last price. Choose how the price moves, set the <a class="term" href="glossary.html#forecast">forecast</a> and the <a class="term" href="glossary.html#trust-dial">trust dial</a>, add a <a class="term" href="glossary.html#crash">crash</a> if you like, and watch how each <a class="term" href="glossary.html#rule">rule</a> sells and what <a class="term" href="glossary.html#share">share of the best price</a> it ends up with.</p>
-    <p class="helpline"><b>Quick start:</b> pick "Real Bitcoin week", drag the trust dial from 1 towards 0, then switch the crash on and see which rules lose the most. <a href="#who">Who are the rules?</a></p>
-    <p class="small muted">This runs TrustDial's real Python code <a class="term" href="glossary.html#pyodide">in your browser</a>, so the numbers are exactly the library's. The first start takes 10 to 30 seconds.</p>
+    <p class="lead">Sell one coin within a week. Every sale is final. Pick a week, set the <a class="term" href="glossary.html#forecast">forecast</a> and the <a class="term" href="glossary.html#trust-dial">trust dial</a>, and see which <a class="term" href="glossary.html#rule">rule</a> keeps the largest <a class="term" href="glossary.html#share">share of the best price</a>.</p>
+    <p class="helpline"><b>Start here:</b> choose "Real Bitcoin week", turn on the crash, then drag the trust dial towards 0 and see which rules lose the most. Tap a <span class="q demo">?</span> to learn what a control does.</p>
   </div>
 </section>
 
 <div class="wrap">
 <div class="play">
   <aside class="card controls" aria-label="Controls">
-    <h3>Price path</h3>
-    <p class="hint small muted" style="margin:0 0 8px">How the price moves during the week. Each choice is explained below the buttons.</p>
+    <h3>Price path <button type="button" class="q" aria-expanded="false" aria-controls="h-path" aria-label="What is the price path?">?</button></h3>
+    <p class="hint small muted qhint" id="h-path" hidden>How the price moves during the week. The choice you pick is explained below the buttons.</p>
     <div class="seg" id="kind" role="group" aria-label="Price path">
       <button type="button" data-kind="rise-crash" aria-pressed="true">Worst case</button>
       <button type="button" data-kind="random" aria-pressed="false">Random walk</button>
@@ -57,55 +57,57 @@
         <button type="button" class="small-btn" id="presetPaper" title="Prices in [1, 100], as in Elenter et al. (2024)">Paper example</button>
         <button type="button" class="small-btn" id="presetNarrow" title="A narrow range, like a real week: 100 to 150">Narrow range</button></p>
       <div class="control">
-        <label for="peak">True peak <span class="val" id="peakv"></span></label>
+        <div class="lab"><label for="peak">True peak <span class="val" id="peakv"></span></label><button type="button" class="q" aria-expanded="false" aria-controls="h-peak" aria-label="What is the true peak?">?</button></div>
         <input id="peak" type="range" min="0" max="1000" value="900">
-        <div class="hint">The highest price this week really reaches. The rules don't know it.</div>
+        <div class="hint qhint" id="h-peak" hidden>The highest price this week really reaches. The rules don't know it.</div>
       </div>
       <div class="control" id="seedRow" hidden><button type="button" class="small-btn" id="reseedWalk">New random path</button></div>
     </div>
 
     <div id="cryptoBox" hidden>
-      <div class="field" id="realWrap" style="margin-top:10px"><label for="realWeek">Week starting</label><select id="realWeek"></select><p class="hint small muted" style="margin:4px 0 0">Pick any of 20 real weeks, spread evenly over 2021 to 2025.</p></div>
+      <div class="field" id="realWrap" style="margin-top:10px"><label for="realWeek">Week starting</label><select id="realWeek"></select></div>
       <div class="seg three" id="mood" role="group" aria-label="Kind of week" style="margin-top:10px">
         <button type="button" data-mood="calm" aria-pressed="false">Calm</button>
         <button type="button" data-mood="typical" aria-pressed="true">Typical</button>
         <button type="button" data-mood="wild" aria-pressed="false">Wild</button>
       </div>
-      <p class="hint small muted" id="moodHint" style="margin:6px 0 0">How much the made-up week swings: calm, typical or wild, as measured on real weeks.</p>
+      
       <div class="info" id="cryptoInfo" style="margin-top:10px">Loading…</div>
       <p style="margin:8px 0 12px"><button type="button" class="small-btn" id="reseedWeek">New simulated week</button>
         <button type="button" class="small-btn" id="useLastHigh">Forecast = last week's high</button></p>
-      <p class="hint small muted" style="margin:-4px 0 10px">The second button sets the forecast the way our benchmark does: "this week's top will equal last week's".</p>
+      
     </div>
 
-    <h3>Forecast and trust</h3>
-    <p class="hint small muted" style="margin:0 0 8px">The forecast is a guess of the week's highest price. Try setting it too high or too low.</p>
+    <h3>Forecast and trust <button type="button" class="q" aria-expanded="false" aria-controls="h-fc" aria-label="What is the forecast?">?</button></h3>
+    <p class="hint small muted qhint" id="h-fc" hidden>The forecast is a guess of the week's highest price. Try setting it too high or too low.</p>
     <div class="control">
       <label for="P">Forecast of the top price, P <span class="val" id="Pv"></span></label>
       <input id="P" type="range" min="0" max="1000" value="916">
     </div>
     <div class="control">
-      <label for="lam">Trust dial (λ) <span class="val" id="lamv"></span></label>
+      <div class="lab"><label for="lam">Trust dial (λ) <span class="val" id="lamv"></span></label><button type="button" class="q" aria-expanded="false" aria-controls="h-lam" aria-label="What is the trust dial?">?</button></div>
       <input id="lam" type="range" min="0" max="1000" value="990">
       <div class="ticks"><span>0 trust fully</span><span>1 ignore it</span></div>
-      <div class="hint">At 0 a rule trusts the forecast fully; at 1 it ignores it and keeps the strongest safety net. Used by Sun et al., PROFILE and ADA-PO.</div>
+      <div class="hint qhint" id="h-lam" hidden>At 0 a rule trusts the forecast fully; at 1 it ignores it and keeps the strongest safety net. Used by Sun et al., PROFILE and ADA-PO.</div>
     </div>
+    <details class="more"><summary>More settings</summary>
     <div class="control">
-      <label for="tol">PROFILE's tolerance <span class="val" id="tolv"></span></label>
+      <div class="lab"><label for="tol">PROFILE's tolerance <span class="val" id="tolv"></span></label><button type="button" class="q" aria-expanded="false" aria-controls="h-tol" aria-label="What is PROFILE's tolerance?">?</button></div>
       <input id="tol" type="range" min="1" max="30" value="10">
-      <div class="hint">PROFILE promises more when the real top lands within this distance of the forecast (<a class="term" href="glossary.html#tolerance">what is this?</a>).</div>
+      <div class="hint qhint" id="h-tol" hidden>PROFILE promises more when the real top lands within this distance of the forecast (<a class="term" href="glossary.html#tolerance">what is this?</a>).</div>
     </div>
+    </details>
 
-    <h3>Crash</h3>
-    <p class="hint small muted" style="margin:0 0 8px">Tests the safety nets: the price falls to the lowest price at the end of the week, catching any rule that is still waiting to sell.</p>
+    <h3>Crash <button type="button" class="q" aria-expanded="false" aria-controls="h-crash" aria-label="What is the crash?">?</button></h3>
+    <p class="hint small muted qhint" id="h-crash" hidden>Tests the safety nets: the price falls to the lowest price at the end of the week, catching any rule that is still waiting to sell.</p>
     <label class="toggle"><input type="checkbox" id="crash"> Crash to the lowest price at the end of the week</label>
     <div class="field" id="crashTailRow"><label for="crashTail">What crashes</label>
       <select id="crashTail"><option value="0">Only the last price (Sun et al.'s test)</option><option value="0.1">The last 10% of the week (our harsher test)</option></select>
-      <p class="hint small muted" style="margin:4px 0 0">Sun et al. drop only the very last price. We also drop the last 10% of the week, which gives rules less time to react.</p></div>
+      </div>
     <p class="hint small muted" id="crashHint" style="margin:6px 0 0"></p>
 
-    <h3>Rules to show</h3>
-    <p class="hint small muted" style="margin:0 0 8px">Tick a rule to show its line. Each rule keeps the same colour and line style (solid, dashed or dotted) on every chart and in the table. <a href="#who">What each rule does</a></p>
+    <h3>Rules to show <button type="button" class="q" aria-expanded="false" aria-controls="h-rules" aria-label="What is this list?">?</button></h3>
+    <p class="hint small muted qhint" id="h-rules" hidden>Tick a rule to show its line. Each rule keeps the same colour and line style (solid, dashed or dotted) on every chart and in the table. <a href="#who">What each rule does</a></p>
     <div class="chips" id="ruleChips"></div>
     <div class="status" id="status" role="status">Loading Python…</div>
   </aside>
@@ -114,43 +116,70 @@
     <div class="boot" id="boot" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="bootText">Starting Python in your browser. The charts and table fill in once it is ready, usually within 10 to 30 seconds.</span></div>
     <div class="card chart">
       <h3>Price path, and how much each rule has sold</h3>
-      <p class="sub"><b>What it shows:</b> the week you picked, and when each rule sold during it. <b>How to read it:</b> top, the price over the week, with the forecast as a dashed line and the known range shaded; bottom, how much of the coin each rule has sold so far, from 0% to 100%. A line that climbs early sold early. Anything still held at the end is sold at the last price.</p>
+      <p class="sub">Top: the price and the forecast. Bottom: how much of the coin each rule has sold so far.</p>
       <p class="small muted" id="credit" hidden style="margin:0 0 6px">Prices: <a href="https://data.binance.vision/">Binance Vision</a>, 5-minute closes, used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
-      <p class="small muted" style="margin:0 0 4px"><b>The lines:</b> in the top half, the blue line is the price, the coral dashed line is the forecast and the pale band is the known range. In the bottom half, each coloured line is one rule, as in the key below.</p>
       <div class="legend" id="legend"></div>
       <svg class="plot" id="pathChart" viewBox="0 0 760 400" role="img" aria-label="Price path and the share each rule has sold over time"></svg>
-      <p class="takeaway"><b>What it tells us:</b> compare when each rule sold with where the price went. Rules that sold before a fall did well; rules still waiting for the forecast when the price dropped did badly. Switch the crash on to see who gets caught. <span class="where">Where the numbers come from: the TrustDial Python code, running live in your browser on the week you chose.</span></p>
+      <p class="takeaway"><b>What it tells us:</b> rules that sold before a fall did well. Rules still waiting for the forecast did badly.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> the week you picked, and when each rule sold during it.</p>
+          <p><b>How to read it:</b> top, the price over the week, with the forecast as a coral dashed line and the known range as a pale band; bottom, one coloured line per rule, showing how much of the coin it has sold so far, from 0% to 100%. A line that climbs early sold early. Anything still held at the end is sold at the last price.</p>
+          <p><b>In more detail:</b> compare when each rule sold with where the price went. Rules that sold before a fall did well; rules still waiting for the forecast when the price dropped did badly. Switch the crash on to see who gets caught.</p>
+          <p class="where">Where the numbers come from: the TrustDial Python code, running live in your browser on the week you chose.</p>
+        </details>
     </div>
     <div class="card chart">
       <h3>The score on this week</h3>
-      <p class="sub"><b>What it shows:</b> the final score of each rule on this exact week. <b>How to read it:</b> "Share of best price" is what each rule got, as a percentage of selling everything at the very top: higher is better, and the best is marked. The <a class="term" href="glossary.html#guarantee">promise</a> is what each rule is proven to get at worst, written as a <a class="term" href="glossary.html#ratio">ratio</a> (1 is perfect, higher is worse).</p>
+      <p class="sub">"Share of best price" is the score: higher is better, and ★ marks the best. The <a class="term" href="glossary.html#guarantee">promise</a> is the worst each rule can do.</p>
       <div class="table-wrap"><table class="nice" id="table">
         <thead><tr><th>Rule</th><th>Uses forecast</th><th class="num">Promise (worst ratio)</th><th class="num">Share of best price</th><th class="num">Ratio</th></tr></thead>
         <tbody></tbody></table></div>
-      <ul class="small muted cols">
+      
+      
+      <p class="takeaway"><b>What it tells us:</b> who won this week. One week proves little: a rule can win a calm week and lose badly in a crash.</p>
+        <details class="more"><summary>What the columns mean</summary>
+          <p><b>What it shows:</b> the final score of each rule on this exact week.</p>
+          <p><b>How to read it:</b> "Share of best price" is what each rule got, as a percentage of selling everything at the very top: higher is better, and the best is marked. The <a class="term" href="glossary.html#guarantee">promise</a> is what each rule is proven to get at worst, written as a <a class="term" href="glossary.html#ratio">ratio</a> (1 is perfect, higher is worse).</p>
+          <ul class="small muted cols">
         <li><b>Rule:</b> the rule's name, with a one-line reminder of what it does.</li>
         <li><b>Uses forecast:</b> whether the rule looks at the forecast at all.</li>
         <li><b>Promise (worst ratio):</b> the worst the rule can ever do on this range, proven in its paper. A promise of 1.60 means it always gets at least 1 ÷ 1.60 = 62% of the best price. Smaller is a stronger promise.</li>
         <li><b>Share of best price:</b> what the rule actually got on this week. ★ marks the best.</li>
         <li><b>Ratio:</b> the same result written the researchers' way: the best price divided by the rule's average selling price (1 is perfect). It can never be above the promise while prices stay in range.</li>
       </ul>
-      <p class="note" id="promiseNote"></p>
-      <p class="takeaway"><b>What it tells us:</b> the highest share is the winner for this one week, but one week proves little: a rule can win a calm week and lose badly in a crash. The promise column is what each rule can never do worse than, inside the range, so you can check every result against it. <span class="where">Where the numbers come from: the same live calculation; the promises are the formulas from the papers.</span></p>
+          <p class="note" id="promiseNote"></p>
+          <p><b>In more detail:</b> the highest share is the winner for this one week, but one week proves little: a rule can win a calm week and lose badly in a crash. The promise column is what each rule can never do worse than, inside the range, so you can check every result against it.</p>
+          <p class="where">Where the numbers come from: the same live calculation; the promises are the formulas from the papers.</p>
+        </details>
     </div>
+    <details class="extra"><summary>Two more charts: each rule's plan, and its worst case</summary>
     <div class="grid2">
       <div class="card chart">
         <h3>Selling curve</h3>
-        <p class="sub"><b>What it shows:</b> each rule's plan, decided before the week starts. <b>How to read it:</b> how much each rule has sold by the time a rising price first reaches each level: its <a class="term" href="glossary.html#threshold">selling curve</a>. A line that rises early sells early. Selling evenly is left out, as it sells by the clock, not by the price.</p>
+        <p class="sub">How much each rule has sold by the time the price first reaches each level.</p>
         <svg class="plot" id="curveChart" viewBox="0 0 440 320" role="img" aria-label="Selling curves"></svg>
-        <p class="takeaway"><b>What it tells us:</b> move the forecast or the trust dial and watch the curves bend: more trust means waiting for higher prices before selling. <span class="where">Where the numbers come from: the rules' own formulas, computed live.</span></p>
+        <p class="takeaway"><b>What it tells us:</b> more trust in the forecast means waiting for higher prices before selling.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> each rule's plan, decided before the week starts.</p>
+          <p><b>How to read it:</b> how much each rule has sold by the time a rising price first reaches each level: its <a class="term" href="glossary.html#threshold">selling curve</a>. A line that rises early sells early. Selling evenly is left out, as it sells by the clock, not by the price.</p>
+          <p><b>In more detail:</b> move the forecast or the trust dial and watch the curves bend: more trust means waiting for higher prices before selling.</p>
+          <p class="where">Where the numbers come from: the rules' own formulas, computed live.</p>
+        </details>
       </div>
       <div class="card chart">
         <h3>Worst case for every possible peak</h3>
-        <p class="sub"><b>What it shows:</b> the guarantee in action. <b>How to read it:</b> the <a class="term" href="glossary.html#worst-case">hardest case</a> for each rule, for every place the real top could land: the price climbs to that top, then crashes. Higher is worse here (it is the ratio). Shaded: PROFILE's tolerance band around the forecast. Updates when you let go of a control.</p>
+        <p class="sub">The hardest week for each rule, for every top the price could reach. Lower is safer.</p>
         <svg class="plot" id="ratioChart" viewBox="0 0 440 320" role="img" aria-label="Worst-case ratio against where the peak lands"></svg>
-        <p class="takeaway"><b>What it tells us:</b> rules that use the forecast dip low near the forecast and pay for it when the top lands just below it; rules that ignore it stay flat. The lower and flatter a line, the safer the rule whatever happens. <span class="where">Where the numbers come from: TrustDial simulates a climb-then-crash week for every possible top.</span></p>
+        <p class="takeaway"><b>What it tells us:</b> rules that trust the forecast do well near it and pay when the top lands just below it.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> the guarantee in action.</p>
+          <p><b>How to read it:</b> the <a class="term" href="glossary.html#worst-case">hardest case</a> for each rule, for every place the real top could land: the price climbs to that top, then crashes. Higher is worse here (it is the ratio). Shaded: PROFILE's tolerance band around the forecast. Updates when you let go of a control.</p>
+          <p><b>In more detail:</b> rules that use the forecast dip low near the forecast and pay for it when the top lands just below it; rules that ignore it stay flat. The lower and flatter a line, the safer the rule whatever happens.</p>
+          <p class="where">Where the numbers come from: TrustDial simulates a climb-then-crash week for every possible top.</p>
+        </details>
       </div>
     </div>
+    </details>
   </div>
 </div>
 </div>
@@ -179,11 +208,17 @@
 <footer class="site">
   <div class="wrap">
     <div class="logo"><img src="assets/logo.svg" alt="" width="26" height="26"> TrustDial</div>
+    <p>Built by <b>Andisha Safdariyan</b> · <a href="https://github.com/Andisha2004/TrustDial">Code on GitHub</a> · <a href="https://www.linkedin.com/in/andisha-safdariyan-873286215">LinkedIn</a></p>
+    <p>The rules come from published research papers. TrustDial implements and tests them; it did not invent them. This is research, not financial advice.</p>
+    <p>Prices: <a href="https://data.binance.vision/">Binance Vision</a>, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. TrustDial is not affiliated with Binance.</p>
+    <details><summary>Full credits and limits</summary>
     <p>Rules: Sun et al.'s Pareto-optimal one-way rule (Sun, Lee, Hajiesmaili, Wierman and Tsang, NeurIPS 2021); PROFILE and ADA-PO (Elenter, Angelopoulos, Dürr and Lefki, NeurIPS 2024); the one-way threshold rule in the form of Sun et al., whose ratio α* El-Yaniv, Fiat, Karp and Turpin (2001) proved is the best possible without a forecast; El-Yaniv et al.'s √(LU) reservation price; selling evenly; and following the forecast.</p>
     <p>Real weeks: 20 weeks per coin from 2021 to 2025, chosen evenly, with 5-minute closing prices from <a href="https://data.binance.vision/">Binance Vision</a>. That data, and this site's extract of it, are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (non-commercial, with credit); TrustDial is not affiliated with Binance. Simulated weeks use the 5-minute volatility measured from the same data. Every week's range and forecast are set as in our benchmark: the past four weeks' range widened by 10%, and last week's high.</p>
     <p>Model limits: no fees or market impact, and any fraction can be sold at once. Not financial advice.</p>
+    </details>
   </div>
 </footer>
+<script src="assets/site.js"></script>
 
 <script src="assets/chart.js"></script>
 <script src="assets/playground.js"></script>
