@@ -28,10 +28,11 @@
   <div class="wrap">
     <p class="kicker">Results</p>
     <h1>What happened on real prices</h1>
-    <p class="lead">Every <a class="term" href="glossary.html#rule">rule</a> was tested on real coin prices from 2021 to 2025, with <a class="term" href="glossary.html#forecast">forecasts</a> made from past prices and added <a class="term" href="glossary.html#crash">crashes</a>. Pick a topic.</p>
+    <p class="lead">Every <a class="term" href="glossary.html#rule">rule</a> was tested on real prices, with <a class="term" href="glossary.html#forecast">forecasts</a> made from past prices and added <a class="term" href="glossary.html#crash">crashes</a>. Pick a topic.</p>
     <nav class="tabs" aria-label="Topics">
       <a href="#benchmark"><b>Selling one coin</b><span>Which rule kept the most?</span></a>
       <a href="#lambda"><b>Setting the dial</b><span>How much trust is right?</span></a>
+      <a href="#markets"><b>Luck and other markets</b><span>Is it only crypto?</span></a>
       <a href="#portfolio"><b>Investing in eight coins</b><span>Does a forecast help?</span></a>
       <a href="#pplay"><b>Try it yourself</b><span>A simulated year</span></a>
     </nav>
@@ -148,7 +149,7 @@
         <li><b>The forecasts</b> of each week's highest price, all made from past data only: last week's high (Sun et al.'s choice); gradient-boosted trees on volatility, range and momentum, retrained every four weeks; and the same trees aimed at the 30% quantile, so that they lean low, since forecasting too high is the costly mistake for a seller.</li>
         <li><b>The crash tests.</b> Each week, with the chance shown, its prices drop to L. In our test the last 10% of the week drops; in Sun et al.'s test (their Section 5) only the last price drops. Every rule sees the same crashed weeks.</li>
         <li><b>The score.</b> The ratio is the week's highest price divided by the rule's average selling price, so lower is better and 1 is perfect. For one week, the share of the best price is 1 ÷ ratio. For the average week, we work out each week's share first and then average the shares. The rules that sell in one go (following the forecast, the reservation price and Sun et al.'s sell-all-at-once rule) solve a slightly different problem from the rules that sell gradually, so their proven bounds differ.</li>
-        <li><b>Limits.</b> No fees, slippage or market impact; any fraction can be sold at the 5-minute close. Two coins on one exchange, and one random seed for the crashes.</li>
+        <li><b>Limits.</b> No fees, slippage or market impact; any fraction can be sold at the 5-minute close. This topic covers two coins on one exchange, with one random seed for the crashes; see also <a href="#markets">more seeds and other markets</a>.</li>
       </ul>
       <p class="small muted">Made by <code>examples/week5_benchmark.py</code>; saved in <code>results/benchmark_summary.csv</code> and <code>results/benchmark_summary_sun_crash.csv</code>.</p>
     </details>
@@ -211,6 +212,41 @@
         <li><b>Follow the leader chases noise.</b> PROFILE barely depends on λ: its tolerance band matters more, and on Bitcoin its worst week is in fact a little worse at λ = 1 than at λ = 0.</li>
       </ul>
       <p class="small muted">Sun et al. (2021) also learn λ as they go, with a different method (Maillard and Munos, 2010). The methods here are our own choice, not a rerun of theirs. Made by <code>examples/week5b_lambda.py</code>; saved in <code>results/lambda_study.csv</code>.</p>
+    </details>
+  </div>
+</section>
+
+<section class="panel" id="markets-section">
+  <div class="wrap">
+    <h2 id="markets">Different luck, other markets</h2>
+    <p class="lead">Do the results depend on luck, or only hold for crypto? We picked the crash weeks at random 1,000 times (1,000 <a class="term" href="glossary.html#random-seed">random seeds</a>), and ran the same test on gold, currencies, company shares, oil and gas.</p>
+    <p class="helpline"><b>In short:</b> when 30% of weeks crash, PROFILE, a rule with a safety net, beat blindly following the forecast in a bad week or month. This held in all nine markets, in every one of the 1,000 tries.</p>
+    <div class="card chart" style="margin-top:22px">
+      <h3>The same test in nine markets</h3>
+      <p class="sub">Each mark is a rule's <a class="term" href="glossary.html#share">share of the best price</a>. Further right is better. The pale bar shows how far luck moved it.</p>
+      <div class="filters inner">
+        <div class="filter"><span class="flabel">Show</span>
+          <div class="seg" id="marketsShow" role="group" aria-label="Which score to show"><button type="button" data-v="bad" aria-pressed="true">Bad 1-in-20 sale</button><button type="button" data-v="average" aria-pressed="false">Average sale</button></div></div>
+      </div>
+      <div class="legend" id="marketsLegend"></div>
+      <div class="plotbox"><svg class="plot" id="marketsChart" viewBox="0 0 1100 490" role="img" aria-label="Share of the best price for three rules in nine markets, with the spread over 1,000 random seeds"></svg><div class="tip" id="tipMarkets" hidden></div></div>
+      <p class="takeaway"><b>What it tells us:</b> the safety net also works outside crypto when crashes are common. With 10% crashes, PROFILE usually lost for gold, euros and pounds. In bad weeks, selling evenly beat PROFILE everywhere.</p>
+      <details class="more"><summary>How to read this chart</summary>
+        <p><b>What it shows:</b> how three rules did in nine markets, and how much that depends on which weeks happened to crash.</p>
+        <p><b>How to read it:</b> one row per market. The mark is the middle result of the 1,000 tries, and the pale bar covers 95% of them. A short bar means luck hardly matters. "Bad 1-in-20 sale" is a week or month worse than 19 out of 20. "Average sale" is the average over all of them.</p>
+        <p><b>In more detail:</b> the safety net has a cost. On an average sale of gold, euros, pounds or yen, following the forecast did slightly better than PROFILE. With a 10% chance of a crash, PROFILE beat following the forecast in a bad week in at least 99% of tries for Bitcoin, Ethereum, US companies, oil and natural gas, in about half for the yen, and in about a third for gold, the euro and the pound. On average, selling evenly beat PROFILE everywhere except natural gas.</p>
+        <p class="where">Where the numbers come from: <code>results/markets_seeds_summary.csv</code>, from real prices by Binance Vision, the U.S. Energy Information Administration and the Federal Reserve.</p>
+      </details>
+    </div>
+    <details class="formula">
+      <summary>How this was measured</summary>
+      <ul>
+        <li><b>The random seed</b> is the number that decides which weeks end in a crash. Each week had a 30% chance. The other charts for selling one coin use one seed; here we used 1,000. The forecast also has a seed, but five different ones gave exactly the same Bitcoin forecasts.</li>
+        <li><b>Nothing was re-tuned.</b> Every market uses the same rules, forecast (boosted trees, leaning low), trust dial (λ = 0.5) and price range (the last four weeks or months, widened by 10%). Only weeks and months that stayed inside their range are shown. No guarantee was broken in any market.</li>
+        <li><b>One-week sales</b> use 5-minute prices from Binance Vision. Gold is PAXG, a digital token backed by real gold. The euro is priced in USDT, a digital dollar. "US companies" joins Apple, Amazon, Google, Meta, Microsoft, Nvidia and Tesla. These are futures, contracts that follow the share price, and not the shares themselves. They began in 2026, so there are only 157 weeks in total, and the seven companies often move together.</li>
+        <li><b>One-month sales</b> use one price a day for 21 trading days, because we had no 5-minute prices for these markets. Oil and natural gas prices come from the U.S. Energy Information Administration, and the pound and yen from the Federal Reserve. US oil closed below zero on 20 April 2020. The rules need prices above zero, so that day is left out.</li>
+      </ul>
+      <p class="small muted">Made by <code>examples/week6_markets_seeds.py</code>; saved in <code>results/markets_seeds_summary.csv</code>.</p>
     </details>
   </div>
 </section>
@@ -364,7 +400,7 @@
           <p><b>What it shows:</b> how much money each rule has, day by day, in the simulated year.</p>
           <p><b>How to read it:</b> starting from 1, on a log scale (equal steps mean equal percentage changes). Each coloured line is a rule, named in the key; the dashed line is the floor and the shaded zone is below it. A rule must never enter the shaded zone.</p>
           <p><b>In more detail:</b> move the quality slider. With a good forecast, MOP and RAM climb far above the floor; with a random or backwards one they fall back towards it, but never below. That is the guarantee: the forecast decides how much you can gain, the floor decides how much you can lose.</p>
-          
+
         </details>
         </div>
         <div class="card chart">
@@ -391,7 +427,7 @@
     <p>Prices: <a href="https://data.binance.vision/">Binance Vision</a>, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. TrustDial is not affiliated with Binance.</p>
     <details><summary>Full credits and limits</summary>
     <p>Selling rules: Sun et al.'s Pareto-optimal one-way and sell-all-at-once rules (Sun, Lee, Hajiesmaili, Wierman and Tsang, NeurIPS 2021); PROFILE and ADA-PO (Elenter, Angelopoulos, Dürr and Lefki, NeurIPS 2024); the one-way threshold rule in the form of Sun et al., whose ratio El-Yaniv, Fiat, Karp and Turpin (2001) proved is the best possible without a forecast; El-Yaniv et al.'s √(LU) reservation price; selling evenly; and following the forecast. Portfolio rules: RAM (Zhang, Zhao and Zomaya, NeurIPS 2025), MOP and POP (Zhang, Zhao and Zomaya, NeurIPS 2026); the trust-dial split is TrustDial's own addition. TrustDial implements and benchmarks these rules; it did not invent them.</p>
-    <p>All results on this page are statistics computed from <a href="https://data.binance.vision/">Binance Vision</a> data, and are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (non-commercial, with credit). TrustDial is not affiliated with or endorsed by Binance.</p>
+    <p>The results on this page are statistics computed from <a href="https://data.binance.vision/">Binance Vision</a> data (oil, natural gas, pound and yen: public US government data), and are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (non-commercial, with credit). TrustDial is not affiliated with or endorsed by Binance.</p>
     <p>Model limits: no fees or market impact, and any fraction can be sold at once. Not financial advice.</p>
     </details>
   </div>
@@ -400,6 +436,7 @@
 
 <script src="assets/chart.js"></script>
 <script src="assets/results.js"></script>
+<script src="assets/markets.js"></script>
 <script src="assets/portfolio.js"></script>
 <script src="assets/terms.js"></script>
 </body>

@@ -414,7 +414,7 @@ details.extra[open] > summary { margin-bottom: 16px; }
 .built { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .built li { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow); }
 .built b { display: block; font-size: 19px; }
-.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
 .tabs a { display: grid; gap: 2px; align-content: start; padding: 12px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
 .tabs a span { color: var(--muted); font-size: 15px; font-style: italic; }
 .tabs a:hover { border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); }

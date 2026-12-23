@@ -51,7 +51,7 @@ def test_pages_stay_light(name, limit):
 
 def test_each_results_topic_stays_light():
     text = (SITE / "results.html").read_text()
-    panels = re.findall(r'<section class="panel">(.*?)</section>', text, re.S)
+    panels = re.findall(r'<section class="panel"[^>]*>(.*?)</section>', text, re.S)
     tabs = re.findall(r'<a href="#([^"]+)">', re.search(r'<nav class="tabs".*?</nav>', text, re.S).group(0))
     assert len(panels) == len(tabs) >= 4
     for tab, panel in zip(tabs, panels):

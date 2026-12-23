@@ -92,6 +92,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | 5b ✅ | λ-selection study (below) |
 | 5c ✅ | Write-up with figures: [docs/WRITEUP.md](docs/WRITEUP.md) |
 | 5d ✅ | Interactive demo in the browser (below) |
+| 6 ✅ | 1,000 random seeds and seven markets beyond crypto (below) |
 | P-A ✅ | Portfolio stretch, part A: RAM and its two guarantees (`examples/portfolio_a_demo.py`) |
 | P-B ✅ | RAM on a daily basket of 8 Binance coins with an ML ranking forecaster, and our trust dial (above) |
 | P-C ✅ | The 2026 paper's optimal rules MOP and POP, with and without fees (below) |
@@ -161,6 +162,35 @@ All settings (3 rules × 2 forecasters × 3 crash levels × 2 assets) are in [`r
 python examples/week5b_lambda.py --symbols BTCUSDT ETHUSDT --start 2021-01 --end 2025-11 --out results
 ```
 
+## Results: 1,000 random seeds and markets beyond crypto (Week 6)
+
+The benchmark's one random choice is which weeks crash. We redrew it with 1,000 seeds, and ran the same rules, untouched, on seven more markets: gold, the euro and seven large US companies (one-week sales, 5-minute prices, Binance Vision), and crude oil, natural gas, the British pound and the Japanese yen (one-month sales, daily prices, US government data). Each cell is the share of the best price in a bad 1-in-20 sale / on average, with a 30% chance of a crash, the GBM q0.3 forecast, λ = 0.5 and windows inside their range; it is the median over the seeds.
+
+| Market | Windows | follow-forecast | PROFILE | TWAP |
+|---|---|---|---|---|
+| Bitcoin | 221 | 77.2% / 93.5% | 89.5% / 94.0% | 90.7% / 94.9% |
+| Ethereum | 201 | 71.7% / 92.4% | 87.5% / 93.1% | 88.2% / 93.7% |
+| Gold | 242 | 88.0% / 97.2% | 92.5% / 96.7% | 95.9% / 98.0% |
+| Euro | 243 | 89.0% / 97.9% | 93.0% / 97.3% | 97.4% / 98.7% |
+| US companies | 157 | 81.5% / 94.5% | 90.6% / 95.2% | 92.5% / 96.0% |
+| Crude oil | 380 | 74.7% / 92.8% | 87.6% / 93.5% | 88.5% / 93.8% |
+| Natural gas | 259 | 65.8% / 89.4% | 75.0% / 90.8% | 79.8% / 90.1% |
+| British pound | 653 | 88.1% / 97.2% | 92.6% / 96.8% | 96.2% / 98.1% |
+| Japanese yen | 649 | 87.7% / 97.0% | 92.6% / 96.7% | 95.7% / 97.9% |
+| Bitcoin (daily) | 98 | 62.0% / 90.2% | 85.4% / 92.1% | 87.2% / 92.7% |
+
+- **No proven bound was broken** in any market, crashed or not.
+- **The tail result is not luck.** With a 30% crash chance PROFILE's bad 1-in-20 sale beat follow-the-forecast's in all 1,000 seeds, in every market, with both forecasts tested. With a 10% chance it did not: for gold, the euro and the pound it won in only about a third of the seeds with this forecast.
+- **On average the safety net can cost a little.** For gold, the euro, the pound and the yen, follow-the-forecast had the higher average.
+- **Selling evenly is still hard to beat.** TWAP's bad 1-in-20 sale beat PROFILE's in every market, and its average did everywhere but natural gas.
+- The forecaster's own seed changes nothing (`--check-forecast-seed`): this model has no random step at this data size.
+
+Limits: the US companies are futures that follow the share price and only began in 2026 (157 weeks, which often move together); gold is a gold-backed token; the monthly windows have 21 prices, so their crash is the last 2 days. Every line, with 95% ranges over the seeds: [`results/markets_seeds_summary.csv`](results/markets_seeds_summary.csv). To reproduce (about 5 minutes):
+
+```bash
+python examples/week6_markets_seeds.py
+```
+
 ## Results: portfolios on real coins (portfolio part B)
 
 RAM (Zhang, Zhao & Zomaya 2025) on a daily basket of 8 Binance coins, 2021–2025, one calendar year at a time, with an ML ranking (gradient-boosted trees, past days only) and a 7-day momentum ranking. Full table: [results/portfolio_b_table.md](results/portfolio_b_table.md).
@@ -227,6 +257,8 @@ python examples/week4_forecasts.py --start 2021-01 --end 2025-12
 ```
 
 Binance Vision provides this data under the [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) licence ([Binance Vision Dataset Terms](https://data.binance.vision/Binance_Vision-Terms_of_Use.pdf)): non-commercial use and sharing are allowed, with credit to Binance Vision, and shared derived work keeps the same licence. So the files here that are derived from it, the benchmark statistics in `results/` and the website's small extract of 20 real weeks per coin in `site/data/real_weeks/` and its coin statistics, credit Binance Vision and are shared under CC BY-NC-SA 4.0, not MIT. [`results/DATA_LICENSE.md`](results/DATA_LICENSE.md) lists them. TrustDial is not affiliated with Binance.
+
+`examples/week6_markets_seeds.py` also downloads daily oil and natural gas prices (U.S. Energy Information Administration) and exchange rates (Federal Reserve H.10). These are US government data in the public domain, read from the copies at [github.com/datasets](https://github.com/datasets).
 
 Prices use each 5-minute candle's close. Intrabar highs are not assumed reachable.
 
