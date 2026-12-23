@@ -185,7 +185,7 @@
   function drawBench() {
     const n = rows(S, S.crash)[0].st.n, nIn = rows(S, S.crash)[0].in_range.n;
     $("fNote").textContent = `${ASSET[S.asset]}: ${nIn} of ${rows(S, S.crash)[0].all.n} weeks stayed inside their range. ` +
-      (S.test === "sun" ? "Sun et al.'s test drops only the last price of a crashed week to L." : "Our test drops the last 10% of a crashed week's prices to L.");
+      (S.test === "sun" ? "In Sun et al.'s crash test, only the last price falls to the lowest price." : "In our crash test, the last 10% of the week falls to the lowest price.");
     drawScatter(); drawCrash(); drawBoxes(); drawTable();
     void n;
   }
@@ -233,18 +233,18 @@
   // ---------- headline cards (read from the data, not typed in) ----------
   function headline() {
     const ours = D.benchmark.ours, both = D.benchmark.ours.concat(D.benchmark.sun);
-    const btc = ours.find(e => e.asset === "BTCUSDT"), eth = ours.find(e => e.asset === "ETHUSDT");
+    const btc = ours.find(e => e.asset === "BTCUSDT");
     $("hWeeks").textContent = btc.all.n;
-    $("hWeeksText").textContent = `of Bitcoin and of Ethereum, 2021 to 2025. ${btc.in_range.n} and ${eth.in_range.n} of them stayed inside their range.`;
+    $("hWeeksText").textContent = "of Bitcoin, and as many of Ethereum, from 2021 to 2025.";
     $("hViol").textContent = both.reduce((s, e) => s + e.all.violations, 0);
-    $("hViolText").textContent = `No rule did worse than its proven bound on any week inside its range, across ${both.length} combinations of coin, forecast, crash and rule.`;
+    $("hViolText").textContent = "Every rule kept its proven minimum in every week that stayed inside its range.";
     const calm = ours.filter(e => e.crash === 0).map(e => e.in_range.mean_share);
     $("hCalm").textContent = `${Math.floor(Math.min(...calm) * 100)}–${Math.ceil(Math.max(...calm) * 100)}%`;
-    $("hCalmText").textContent = "of the week's best price, for every rule and forecast, when no crash is added. Real weekly ranges are narrow, so forecasts barely matter.";
+    $("hCalmText").textContent = "of the best price, whichever rule or forecast, when there is no crash.";
     const pick = rule => ours.find(e => e.asset === "BTCUSDT" && e.crash === 0.3 && e.rule === rule && (e.forecaster === "gbm-q0.3" || e.forecaster === "-")).in_range.worst;
     const fol = pick("follow-forecast"), pro = pick("profile(lam=0.5)"), twap = pick("twap");
     $("hGap").textContent = `${pct(fol, 0)} vs ${pct(pro, 0)}`;
-    $("hGapText").textContent = `Worst Bitcoin week inside its range, with a 30% chance of a crash and the boosted-trees forecast leaning low: following the forecast kept ${pct(fol, 0)} of the best price, PROFILE ${pct(pro, 0)}, selling evenly ${pct(twap, 0)}.`;
+    $("hGapText").textContent = `Bitcoin with a 30% chance of a crash and the forecast that leans low: following the forecast against PROFILE, a rule with a safety net. Selling evenly kept ${pct(twap, 0)}.`;
   }
 
   // ---------- controls ----------

@@ -173,16 +173,16 @@
     const promised = [...D.b, ...D.c].filter(e => e.floor_ok !== null || e.worst_ok !== null || e.bound_ok !== null);
     const broken = promised.filter(e => e.floor_ok === false || e.worst_ok === false || e.bound_ok === false).length;
     $("pViol").textContent = String(broken);
-    $("pViolText").textContent = `RAM, MOP and POP are proven never to end a day below the floor. Checked every day of ${promised.length} rule-years on real coins, random forecasts included.`;
+    $("pViolText").textContent = "The proven rules (RAM, MOP and POP) never ended a day below it, even with random forecasts.";
     const hits = YEARS.map(y => get("b", y, "RAM + ML ranking", "top_hit"));
     $("pSkill").textContent = pct(Math.min(...hits), 0) + "–" + pct(Math.max(...hits), 0);
-    $("pSkillText").textContent = "How often the boosted trees' top coin was the day's best, by year. A blind guess gets 12.5%.";
+    $("pSkillText").textContent = "How often the machine-learning forecast named the day's best coin. A blind guess gets 12.5%.";
     const loss = YEARS.map(y => 1 - get("c", y, "MOP + ML", "after_fees") / get("c", y, "MOP + ML"));
     $("pFees").textContent = pct(Math.min(...loss), 0) + "–" + pct(Math.max(...loss), 0);
-    $("pFeesText").textContent = "Of a year's wealth, for MOP with the boosted trees, at a 0.1% fee per trade: it moves 10–19% of its money every day.";
+    $("pFeesText").textContent = "of a year's wealth, for a rule (MOP) that trades every day at a 0.1% fee.";
     const opt = get("c", "2024", "MOP + perfect (oracle)");
-    $("pPerfect").textContent = big(opt);
-    $("pPerfectText").textContent = `What MOP would have made of 1 in 2024 had it known each next day's prices. With the real forecasts: ${fmt(get("c", "2024", "MOP + ML"))}.`;
+    $("pPerfect").textContent = "× " + Number(opt.toPrecision(2)).toLocaleString("en-US");
+    $("pPerfectText").textContent = `growth in 2024 for a rule (MOP) that knows tomorrow's prices. With the real forecast: × ${fmt(get("c", "2024", "MOP + ML"))}.`;
   }
 
   // ---------- portfolio playground (Pyodide, started on request) ----------
@@ -242,7 +242,7 @@
       py.FS.writeFile("/home/pyodide/portfolio_market.json", await (await fetch("data/portfolio_market.json")).text());
       py.runPython(`import sys, json\nsys.path.insert(0, "/home/pyodide")\nimport portfolio_playground as _pp\n_pp.load_market("/home/pyodide/portfolio_market.json")\ndef _pp_api(**kw):\n    return json.dumps(_pp.simulate(**kw))`);
       api = py.globals.get("_pp_api");
-      $("ppStartBox").hidden = true; $("ppControls").hidden = false; $("ppIdle").hidden = true; $("ppChart").hidden = false;
+      $("ppStartBox").hidden = true; $("ppControls").hidden = false; $("ppIdle").hidden = true; $("ppChart").removeAttribute("hidden");  // an SVG has no .hidden property
       run();
     } catch (e) {
       $("ppStart").disabled = $("ppStart2").disabled = false;

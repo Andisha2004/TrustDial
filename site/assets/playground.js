@@ -75,15 +75,15 @@
     // The worst-case path already ends in a crash to L, so its crash controls are hidden rather than greyed out.
     const wc = S.kind === "rise-crash";
     $("crash").parentElement.hidden = wc; $("crashTailRow").hidden = wc;
-    $("crashHint").textContent = wc ? "The worst-case path always ends in a crash to L, so there is nothing to add here. Pick another price path to add a crash." :
-      $("crash").checked ? "" : "Tick the box to add the crash; choosing what crashes ticks it for you.";
+    $("crashHint").textContent = wc ? "The worst case already ends in a crash. Pick another week to add one." :
+      $("crash").checked ? "" : "";
     $("kindHint").textContent = {
-      "rise-crash": "Worst case: the price climbs from the lowest price to the true top, then crashes back down. It is the hardest week for every rule, the one their guarantees are built for.",
-      "random": "Random walk: prices that wander up and down at random between the lowest price and the true top. An easier, more ordinary week.",
-      "btc-real": "A real Bitcoin week from 2021 to 2025 (Binance Vision data). Its range and forecast are set exactly as in our benchmark: the past four weeks' range, and last week's high.",
-      "eth-real": "A real Ethereum week from 2021 to 2025 (Binance Vision data). Its range and forecast are set exactly as in our benchmark: the past four weeks' range, and last week's high.",
-      "btc": "A made-up week that swings as much as a real Bitcoin week. Press \"New simulated week\" for another one.",
-      "eth": "A made-up week that swings as much as a real Ethereum week. Press \"New simulated week\" for another one.",
+      "rise-crash": "The price climbs to the top, then crashes. The hardest week for every rule.",
+      "random": "The price wanders up and down at random.",
+      "btc-real": "Real prices from 2021 to 2025. The forecast is last week's high.",
+      "eth-real": "Real prices from 2021 to 2025. The forecast is last week's high.",
+      "btc": "A made-up week that swings as much as a real Bitcoin week.",
+      "eth": "A made-up week that swings as much as a real Ethereum week.",
     }[S.kind];
   }
 
@@ -306,6 +306,7 @@
       if (needWeek && weekMode()) await loadWeek(true);
       both();
       let wasNarrow = narrow();
+      window.addEventListener("td:shown", both);
       window.addEventListener("resize", () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); both(); } });
     } catch (e) {
       const why = location.protocol === "file:" ? " Open this page through a web server, not as a file." : " Try reloading the page.";
