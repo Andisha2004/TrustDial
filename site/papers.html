@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Andisha Safdariyan">
 <title>TrustDial Papers: the research behind every rule</title>
 <meta name="description" content="The five research papers whose rules TrustDial implements, in plain words: what each proved, what TrustDial built from it, and what our checks against the full paper found.">
 <link rel="stylesheet" href="assets/style.css">
@@ -11,7 +12,7 @@
 <body>
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a>
+    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a><a class="by" href="index.html#author">by Andisha Safdariyan</a>
     <nav class="menu" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="playground.html">Playground</a>
@@ -27,7 +28,7 @@
   <div class="wrap">
     <p class="kicker">Papers</p>
     <h1>The research behind every rule</h1>
-    <p class="lead">TrustDial did not invent any of these rules. It implements them from five published papers, tests them against the papers' own promises, and benchmarks them on real prices. Each card opens with the paper's idea in one sentence, then says what it proved, what TrustDial built from it, and what we found when we checked our code against the full paper. Hard words are explained in the <a href="glossary.html">glossary</a>.</p>
+    <p class="lead">The rules on this site come from five published papers. TrustDial did not invent them. It turns them into code, checks them against the full papers, and tests them on real prices.</p>
     <div class="timeline" aria-label="The five papers by year">
       <a href="#elyaniv2001"><b>2001</b><span>El-Yaniv et al.</span></a>
       <a href="#sun2021"><b>2021</b><span>Sun et al.</span></a>
@@ -38,11 +39,23 @@
   </div>
 </section>
 
+<section class="tint">
+  <div class="wrap">
+    <p class="kicker">New from this project</p>
+    <h2 id="new">What Andisha's checks added</h2>
+    <div class="grid3 found">
+      <div class="card stat"><h3>Two rules become one</h3><p>With only two coins, the 2025 rule (RAM) and the 2026 rule (MOP) always make the same choice. The papers' tables show it, but the text never says it.</p></div>
+      <div class="card stat"><h3>Fragile only at the edge</h3><p>In TrustDial's tests, Sun et al.'s rule breaks down after a tiny forecast error only when the forecast is the very top of the price range. This fits Sun et al.'s own proof.</p></div>
+      <div class="card stat"><h3>A stronger result for POP</h3><p>TrustDial's version of POP earned 3.6 to 40 times what its paper reports. The likely reason is a more exact solver.</p></div>
+    </div>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <p class="kicker">Selling one coin</p>
     <h2>Three papers on when to sell</h2>
-    <p class="lead">You must sell one coin within a week. Prices stay between a known low L and high U, and <a class="term" href="glossary.html#theta">θ = U / L</a> measures how wide that <a class="term" href="glossary.html#range">range</a> is. A rule's <a class="term" href="glossary.html#ratio">ratio</a> is the week's best price divided by the average price the rule sold at: 1 is perfect, and lower is better.</p>
+    <p class="lead">You must sell one coin within a week. The papers score a rule by its <a class="term" href="glossary.html#ratio">ratio</a>: the best price divided by the average price it sold at. 1 is perfect.</p>
 
     <article class="card paper" id="elyaniv2001">
       <div class="paper-head">
@@ -52,14 +65,15 @@
           <p class="authors">Ran El-Yaniv, Amos Fiat, Richard M. Karp and G. Turpin · <i>Algorithmica</i> 30, pages 101–139</p>
         </div>
       </div>
-      <p class="inshort"><b>In one sentence:</b> Without any forecast, how close to the best price can a seller be sure to get? This paper found the exact answer.</p>
+      <p class="inshort"><b>In one sentence:</b> With no forecast at all, how close to the best price can a seller be sure to get? This paper found the exact answer.</p>
       <p class="links"><a href="https://doi.org/10.1007/s00453-001-0003-0">Paper (Springer, DOI)</a></p>
+      <details class="more"><summary>What it proved, what TrustDial built, and what the checks found</summary>
       <div class="paper-grid">
-        <div><h4>What it proved</h4><p>The best possible ratios when you have <b>no forecast</b>. Selling everything at once, the best rule waits for the price √(LU) and has ratio √θ. Selling a little at a time does better: its best ratio grows only like the logarithm of θ. No rule can beat these numbers on every price path.</p></div>
+        <div><h4>What it proved</h4><p>The best possible ratios when you have <b>no forecast</b>. Prices stay between a low L and a high U, and <a class="term" href="glossary.html#theta">θ = U / L</a> measures how wide that <a class="term" href="glossary.html#range">range</a> is. Selling everything at once, the best rule waits for the price √(LU) and has ratio √θ. Selling a little at a time does better: its best ratio grows only like the logarithm of θ. No rule can beat these numbers on every price path.</p></div>
         <div><h4>What TrustDial built</h4><p>The reservation price √(LU) and the optimal ratios, in <code>algorithms</code> and <code>bounds</code>. They are the safety baselines every forecast-based rule is compared with.</p></div>
         <div><h4>What our checks found</h4><p>Our numbers match the paper's Table 1 and Eq. 29. One wording fix: the smooth selling-curve rule we use is Sun et al.'s form; El-Yaniv et al. proved its best ratio with a different, "threat-based" rule, which our tests also rebuild and check.</p></div>
       </div>
-      <details class="formula"><summary>The formulas</summary>
+      <h4 class="fh">The formulas</h4>
         <p>Sell all at once: reservation price p* = √(LU), ratio √θ.</p>
         <p>Sell gradually: the best ratio α* solves (α* − 1) · e<sup>α*</sup> = θ − 1, so α* = 1 + W((θ − 1)/e), where W is the Lambert W function.</p>
       </details>
@@ -73,14 +87,15 @@
           <p class="authors">Bo Sun, Russell Lee, Mohammad Hajiesmaili, Adam Wierman and Danny H. K. Tsang · NeurIPS 2021</p>
         </div>
       </div>
-      <p class="inshort"><b>In one sentence:</b> How to use a forecast without being ruined when it is wrong: a trust dial that trades a better result when the forecast is right for a safer one when it is wrong, in the best way possible.</p>
+      <p class="inshort"><b>In one sentence:</b> The trust dial: choose between a better result when the forecast is right and a safer one when it is wrong.</p>
       <p class="links"><a href="https://papers.neurips.cc/paper_files/paper/2021/hash/55a988dfb00a914717b3000a3374694c-Abstract.html">NeurIPS proceedings</a> · <a href="https://arxiv.org/abs/2109.01556">arXiv:2109.01556</a></p>
+      <details class="more"><summary>What it proved, what TrustDial built, and what the checks found</summary>
       <div class="paper-grid">
         <div><h4>What it proved</h4><p>How to use a <b>forecast of the week's highest price</b> safely. A dial λ trades off two promises: how close to perfect the rule gets when the forecast is right (<a class="term" href="glossary.html#consistency">consistency</a>), and how bad it can ever be when the forecast is wrong (<a class="term" href="glossary.html#robustness">robustness</a>). For every setting of the dial, no rule can keep both promises better: the trade-off is <i>Pareto-optimal</i>.</p></div>
         <div><h4>What TrustDial built</h4><p>Sun et al.'s sell-at-once and sell-gradually rules with the λ dial, and their lower bounds, in <code>sun2021</code>, <code>thresholds</code> and <code>bounds</code>. The λ study on the Results page asks how to set the dial on real weeks.</p></div>
         <div><h4>What our checks found</h4><p>Every formula, rule and bound matches the paper, and tests show both promises hold, with equality on worst cases. One doc fix: their crash test drops only the week's last price, while ours drops the last 10%. We added theirs too (<code>--crash-tail 0</code>); results are nearly the same. They tune λ with a different learning method from ours.</p></div>
       </div>
-      <details class="formula"><summary>The formulas</summary>
+      <h4 class="fh">The formulas</h4>
         <p>Sell at once, dial λ ∈ [0, 1]: robustness γ(λ) = [√((1 − λ)² + 4λθ) − (1 − λ)] / (2λ), consistency η = θ / γ. λ = 0 trusts the forecast fully (η = 1, γ = θ); λ = 1 ignores it (η = γ = √θ).</p>
         <p>Sell gradually: γ(λ) = α* + (1 − λ)(θ − α*), and the best consistency for that γ is θ / [θ/γ + (θ − 1)(1 − ln((θ − 1)/(γ − 1)) / γ)] (their Theorem 4.2).</p>
       </details>
@@ -94,14 +109,15 @@
           <p class="authors">Alex Elenter, Spyros Angelopoulos, Christoph Dürr and Yanni Lefki · NeurIPS 2024</p>
         </div>
       </div>
-      <p class="inshort"><b>In one sentence:</b> The best trade-offs can be fragile, falling apart when the forecast is only a little off; this paper shows how to fix that.</p>
+      <p class="inshort"><b>In one sentence:</b> A tiny forecast error can ruin a rule that looks perfect. This paper shows how to fix that.</p>
       <p class="links"><a href="https://papers.neurips.cc/paper_files/paper/2024/hash/11c6625b0481a7d5625831369f6b7c82-Abstract-Conference.html">NeurIPS proceedings</a> · <a href="https://arxiv.org/abs/2408.04122">arXiv:2408.04122</a></p>
+      <details class="more"><summary>What it proved, what TrustDial built, and what the checks found</summary>
       <div class="paper-grid">
         <div><h4>What it proved</h4><p>Pareto-optimal rules can be <a class="term" href="glossary.html#brittle">brittle</a>: when the forecast is off by a tiny amount, the ratio can jump from the best case to the worst. Their fix is <b>PROFILE</b>, which lets you ask for a guarantee that changes smoothly with how far off the forecast is, and checks in linear time whether that guarantee is possible. They also give <b>ADA-PO</b>, a Pareto-optimal rule that adapts to the prices it sees.</p></div>
         <div><h4>What TrustDial built</h4><p>PROFILE (with a ±10% band around the forecast) and ADA-PO, in <code>angelopoulos2024</code>, plus a rerun of the paper's Section 6 experiments in <code>examples/elenter2024_section6_check.py</code>.</p></div>
         <div><h4>What our checks found</h4><p>Both rules match the paper's Algorithms 1 and 2 (one garbled line in print follows the paper's appendix). Sun et al.'s rule is brittle only when the forecast is the top of the range, as Sun et al.'s own proof implies, not at forecasts inside it. Rerunning their Figure 2c, PROFILE beats it by 14% on average, against 22% in the paper. On real weeks with crashes, PROFILE had the smallest worst case of the forecast-using rules, as the paper predicts.</p></div>
       </div>
-      <details class="formula"><summary>The idea in one line</summary>
+      <h4 class="fh">The idea in one line</h4>
         <p>A <i>profile</i> f(p) says the ratio you will accept if the true peak is p. PROFILE sells along the curve that keeps the ratio at most f(p) for every possible peak, if such a curve exists. In the paper's example (prices from 1 to 100, robustness 4), the profile is 2.416 within ±10% of the forecast and 4 elsewhere.</p>
       </details>
     </article>
@@ -112,7 +128,7 @@
   <div class="wrap">
     <p class="kicker">Investing in many assets</p>
     <h2>Two papers on portfolios</h2>
-    <p class="lead">Now money is spread over several assets and moved between them every day. The safety net is the <a class="term" href="glossary.html#floor">floor</a>: the geometric mean of the assets' own growth. Both papers give rules that never end a day below it, whatever the forecast says.</p>
+    <p class="lead">Money is spread over several assets and moved every day. These rules never end a day below a safe average called the <a class="term" href="glossary.html#floor">floor</a>.</p>
 
     <article class="card paper" id="zhang2025">
       <div class="paper-head">
@@ -122,14 +138,15 @@
           <p class="authors">Ziliang Zhang, Tianming Zhao and Albert Y. Zomaya · NeurIPS 2025</p>
         </div>
       </div>
-      <p class="inshort"><b>In one sentence:</b> For investing in many coins at once: follow a forecast's ranking of the coins, but never end a day below a safe average.</p>
+      <p class="inshort"><b>In one sentence:</b> Follow a forecast's ranking of the assets, but never end a day below a safe average.</p>
       <p class="links"><a href="https://papers.neurips.cc/paper_files/paper/2025/hash/76981cb7a06b5ad53639f5bbe9924388-Abstract-Conference.html">NeurIPS proceedings</a> · <a href="https://github.com/mroymd/OPML">Authors' code</a> <span class="muted small">(no licence, so used only as a reference)</span></p>
+      <details class="more"><summary>What it proved, what TrustDial built, and what the checks found</summary>
       <div class="paper-grid">
         <div><h4>What it proved</h4><p><b>RAM</b> takes a forecast that ranks the assets from best to worst for tomorrow and gives the most money to the top-ranked ones. Whatever the ranking, even backwards, its wealth never falls below the floor. With a perfect ranking it earns at least 1/m of the best possible wealth, for m assets.</p></div>
         <div><h4>What TrustDial built</h4><p>RAM, the floors, the paper's test forecaster (right, random or backwards with set chances), and ML and momentum rankings, in <code>portfolio</code>. Also TrustDial's own <i>trust dial</i> for portfolios, which mixes buy-and-hold with RAM; it is our addition, not the paper's.</p></div>
         <div><h4>What our checks found</h4><p>Our RAM gives the same final wealth as the authors' code, to every printed digit, and reproduces the paper's Table 2 on all 12 stock groups. On eight real coins the floor held every day. One slip in the paper's Lemma A.1 (a side example): the error rate at which growth stops is at least 1/2, not below it; a test records this.</p></div>
       </div>
-      <details class="formula"><summary>The two promises</summary>
+      <h4 class="fh">The two promises</h4>
         <p>For any ranking: wealth ≥ GM = (x<sub>1</sub> · x<sub>2</sub> · … · x<sub>m</sub>)<sup>1/m</sup>, where x<sub>j</sub> is asset j's growth over the whole period.</p>
         <p>With the perfect ranking: wealth ≥ OPT / m, where OPT is the wealth of holding the best asset every single day.</p>
       </details>
@@ -145,12 +162,13 @@
       </div>
       <p class="inshort"><b>In one sentence:</b> The best possible way to follow a forecast while keeping that safe average, with and without trading fees.</p>
       <p class="links"><a href="https://openreview.net/forum?id=fRxSvIiNAR">OpenReview</a></p>
+      <details class="more"><summary>What it proved, what TrustDial built, and what the checks found</summary>
       <div class="paper-grid">
         <div><h4>What it proved</h4><p><b>MOP</b> uses a forecast of each asset's gain and, each day, picks the portfolio the forecast likes best among those that can never fall below the floor. No rule with the same safety net can always do better. <b>POP</b> does the same while planning for trading fees. The paper also proves that once there are fees, no rule can be best on every price path.</p></div>
         <div><h4>What TrustDial built</h4><p>MOP and POP in <code>portfolio_frontier</code>, with POP's daily step solved by our own optimiser, plus the fee model and the paper's bounds.</p></div>
         <div><h4>What our checks found</h4><p>RAM and MOP reproduce the paper's NYSE table with fees exactly, on the stock groups and fee levels we checked. Our POP earns 3.6 to 40 times what the paper reports for POP. Each daily step matches an independent solver, and the paper does not say how it solved that step, so a weaker solver is the likely reason. With two assets MOP and RAM always coincide, which the paper's tables show but do not state.</p></div>
       </div>
-      <details class="formula"><summary>The bounds</summary>
+      <h4 class="fh">The bounds</h4>
         <p>MOP never ends a day below GM. With a perfect forecast it earns at least (1/m) [OPT + (m − 1)(GM<sup>m</sup> / OPT)<sup>1/(m−1)</sup>] (Theorem 3.4), which is above OPT / m.</p>
         <p>Fees: moving a share t of your wealth costs 2k · t at a fee of k on each sale and each purchase.</p>
       </details>
@@ -163,7 +181,7 @@
     <p class="kicker">Background</p>
     <h2>New to "algorithms with predictions"?</h2>
     <div class="card">
-      <p style="margin-top:0">A readable introduction to the whole field, where classic worst-case algorithms are given a machine-learned forecast and must stay safe when it is wrong: Michael Mitzenmacher and Sergei Vassilvitskii, <i>Algorithms with Predictions</i> (2020), <a href="https://arxiv.org/abs/2006.09123">arXiv:2006.09123</a>.</p>
+      <p style="margin-top:0">Start with this readable introduction to the whole field: Michael Mitzenmacher and Sergei Vassilvitskii, <i>Algorithms with Predictions</i> (2020), <a href="https://arxiv.org/abs/2006.09123">arXiv:2006.09123</a>.</p>
       <p style="margin-bottom:0" class="muted">To cite TrustDial itself, use the repository's <code>CITATION.cff</code>, and cite the papers whose rules you use.</p>
     </div>
   </div>
@@ -173,10 +191,16 @@
 <footer class="site">
   <div class="wrap">
     <div class="logo"><img src="assets/logo.svg" alt="" width="26" height="26"> TrustDial</div>
+    <p>Built by <b>Andisha Safdariyan</b> · <a href="https://github.com/Andisha2004/TrustDial">Code on GitHub</a> · <a href="https://www.linkedin.com/in/andisha-safdariyan-873286215">LinkedIn</a></p>
+    <p>The rules come from published research papers. TrustDial implements and tests them; it did not invent them. This is research, not financial advice.</p>
+    <p>Prices: <a href="https://data.binance.vision/">Binance Vision</a>, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. TrustDial is not affiliated with Binance.</p>
+    <details><summary>Full credits and limits</summary>
     <p>TrustDial implements and benchmarks published rules; it did not invent them. Papers: El-Yaniv, Fiat, Karp and Turpin (2001); Sun, Lee, Hajiesmaili, Wierman and Tsang (NeurIPS 2021); Elenter, Angelopoulos, Dürr and Lefki (NeurIPS 2024); Zhang, Zhao and Zomaya (NeurIPS 2025 and 2026).</p>
     <p>Code: MIT licence. Results from real markets are computed from <a href="https://data.binance.vision/">Binance Vision</a> data and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; TrustDial is not affiliated with Binance. Not financial advice.</p>
+    </details>
   </div>
 </footer>
+<script src="assets/site.js"></script>
 <script src="assets/terms.js"></script>
 </body>
 </html>

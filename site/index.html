@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Andisha Safdariyan">
 <title>TrustDial: how much should you trust a price forecast?</title>
 <meta name="description" content="A forecast can be right all week and wrong on the one day that matters. TrustDial tests research rules that follow a price forecast but always keep a guaranteed minimum, on real Bitcoin and Ethereum prices.">
 <link rel="stylesheet" href="assets/style.css">
@@ -11,7 +12,7 @@
 <body>
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a>
+    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a><a class="by" href="index.html#author">by Andisha Safdariyan</a>
     <nav class="menu" aria-label="Main">
       <a href="index.html" aria-current="page">Home</a>
       <a href="playground.html">Playground</a>
@@ -26,18 +27,18 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <p class="kicker">Free and open source · tested on real Bitcoin and Ethereum prices</p>
+      <p class="kicker">Free and open source · built by Andisha Safdariyan</p>
       <h1>How much should you <em>trust</em> a price forecast?</h1>
-      <p class="lead pitch">A <a class="term" href="glossary.html#forecast">forecast</a> can be right all week and wrong on the one day that matters. Say you must sell a coin like Bitcoin this week: trust the forecast fully and you sell near the top when it is right, and near the bottom when it is wrong.</p>
-      <p class="lead pitch"><b>TrustDial</b> puts selling and investing rules from five research papers to the test. They follow the forecast, but always keep a <a class="term" href="glossary.html#guarantee">guaranteed minimum</a>, and a <a class="term" href="glossary.html#trust-dial">trust dial</a> sets how much to rely on the forecast.</p>
-      <div class="proof" aria-label="What we found on real prices">
-        <div><b>62%</b><span>of the best price for a rule that trusts the forecast blindly</span></div>
-        <div><b>76%</b><span>for a rule with a safety net</span></div>
-        <div><b>82%</b><span>for selling a little at a time, with no forecast at all</span></div>
+      <p class="lead pitch">You must sell a Bitcoin this week, and a computer <a class="term" href="glossary.html#forecast">forecasts</a> the highest price. If you trust it fully and it is wrong, you can lose a lot.</p>
+      <p class="lead pitch"><b>TrustDial</b> tests selling rules that use the forecast but always keep a <a class="term" href="glossary.html#guarantee">guaranteed minimum</a>.</p>
+      <p class="proof-title">How much of the best price each rule kept in its worst week:</p>
+      <div class="proof" aria-label="What the tests found on real prices">
+        <div><b>62%</b><span>trusting the forecast blindly</span></div>
+        <div><b>76%</b><span>using the forecast with a safety net</span></div>
+        <div><b>82%</b><span>no forecast, selling a little at a time</span></div>
       </div>
-      <p class="small muted proof-note">Each rule's worst week out of 243 real Bitcoin weeks, 2021–2025, with last week's high as the forecast and a 30% chance of a <a class="term" href="glossary.html#crash">crash</a>. <a href="results.html">See every result</a></p>
-      <div class="btns"><a class="btn" href="#example">Try it in 30 seconds</a><a class="btn ghost" href="#picture">The whole picture</a></div>
-      <p class="small muted" style="margin:12px 0 0">New to this? Every underlined word is explained in the <a href="glossary.html">glossary</a>. Research, not financial advice.</p>
+      <p class="small muted proof-note">The worst week out of 243 real Bitcoin weeks, 2021–2025, with last week's high as the forecast and a 30% chance of a <a class="term" href="glossary.html#crash">crash</a> each week.</p>
+      <div class="btns"><a class="btn" href="#example">Try it in 30 seconds</a><a class="btn ghost" href="#findings">See the findings</a></div>
     </div>
     <svg class="hero-art" viewBox="0 0 560 390" role="img" aria-label="A price climbs towards a forecast, the seller sells a little at each new high, then the price crashes; a dial sets how much to trust the forecast">
       <defs>
@@ -69,17 +70,53 @@
 
 <section>
   <div class="wrap">
-    <p class="kicker">The whole picture</p>
-    <h2 id="picture">TrustDial in four steps</h2>
-    <div class="grid4 steps4">
+    <p class="kicker">How it works</p>
+    <h2 id="picture">The idea in three steps</h2>
+    <div class="grid3 steps3">
       <div class="card"><div class="step-no">1</div><h3>The problem</h3>
-        <p>You must sell a coin within a week, and every sale is final. Sell too early and you miss the top; wait too long and a crash leaves you selling at the bottom. A forecast says how high the price will go, but it can be wrong.</p></div>
-      <div class="card"><div class="step-no">2</div><h3>The idea</h3>
-        <p>Researchers have found <a class="term" href="glossary.html#rule">rules</a> that use the forecast when it is right and still keep a proven <a class="term" href="glossary.html#guarantee">safety net</a> when it is wrong. A <a class="term" href="glossary.html#trust-dial">trust dial</a> from 0 (trust fully) to 1 (ignore it) sets the balance.</p></div>
-      <div class="card"><div class="step-no">3</div><h3>What we did</h3>
-        <p>We wrote the rules of five papers as free Python code, checked every guarantee with thousands of automatic tests, and ran every rule on 243 real weeks of Bitcoin and of Ethereum, and on a mix of eight coins.</p></div>
-      <div class="card"><div class="step-no">4</div><h3>What we found</h3>
-        <p>Every guarantee held. On calm weeks all rules kept 94–96% of the best price, so the forecast barely mattered. When prices crashed, blind trust cost the most, and the simplest rule often did best.</p></div>
+        <p>You have one week to sell. Sell too early and you miss the top. Wait too long and the price may crash.</p></div>
+      <div class="card"><div class="step-no">2</div><h3>The trust dial</h3>
+        <p>A <a class="term" href="glossary.html#trust-dial">dial</a> from 0 to 1 sets how much a <a class="term" href="glossary.html#rule">rule</a> listens to the forecast. At 0 it trusts it fully. At 1 it ignores it.</p></div>
+      <div class="card"><div class="step-no">3</div><h3>The safety net</h3>
+        <p>Each setting comes with a proven minimum. However wrong the forecast is, you never get less than that share of the best price.</p></div>
+    </div>
+    <p class="small muted" style="margin:16px 0 0">The minimum holds as long as prices stay inside the <a class="term" href="glossary.html#range">range</a> the rule was told. Tap any underlined word to see what it means.</p>
+  </div>
+</section>
+
+<section id="findings" class="tint">
+  <div class="wrap">
+    <p class="kicker">Main findings</p>
+    <h2 id="findings-title">What the tests found</h2>
+    <div class="grid4 found">
+      <div class="card stat"><div class="num-big" id="violations">–</div><h3>broken <a class="term" href="glossary.html#broken-promise">guarantees</a></h3>
+        <p id="violationsText">Every rule kept its proven minimum on real prices.</p></div>
+      <div class="card stat"><div class="num-big">62% → 76%</div><h3>a safety net softens the worst week</h3>
+        <p>In their worst Bitcoin weeks, blind trust kept 62% of the best price. <a class="term" href="glossary.html#rule-profile">PROFILE</a>, a rule with a safety net, kept 76%.</p></div>
+      <div class="card stat"><div class="num-big">94–96%</div><h3>on normal weeks, any rule will do</h3>
+        <p>With no crash, every rule averaged 94–96% of the best price. The forecast hardly mattered.</p></div>
+      <div class="card stat"><div class="num-big">11–21%</div><h3>forecasts barely beat guessing</h3>
+        <p>That is how often a forecast picked the day's best of eight coins. A blind guess is right 12.5% of the time.</p></div>
+    </div>
+    <p style="margin:18px 0 0"><a href="results.html">See all the results →</a></p>
+  </div>
+</section>
+
+<section id="author">
+  <div class="wrap">
+    <p class="kicker">Who made this</p>
+    <div class="author">
+      <div>
+        <h2>Built by Andisha Safdariyan</h2>
+        <p class="lead">Andisha is a Cornell computer science graduate. The rules come from five research papers. The code, the tests, the experiments and this website are Andisha's work.</p>
+        <div class="btns"><a class="btn" href="https://github.com/Andisha2004/TrustDial">See the code</a><a class="btn ghost" href="https://www.linkedin.com/in/andisha-safdariyan-873286215">LinkedIn</a></div>
+      </div>
+      <ul class="built">
+        <li><b>One library for five papers.</b> Every rule is written in Python and checked against the full paper.</li>
+        <li><b>Tests that try to break the rules.</b> They search thousands of hard price paths for a broken guarantee.</li>
+        <li><b>A fair race on real prices.</b> Every rule faced the same <span id="weeks">243</span> weeks, forecasts and crashes, for Bitcoin and for Ethereum.</li>
+        <li><b>New additions.</b> A harsher crash test, a trust dial for investing in many coins, and a study of <a href="results.html#lambda">how to set the dial</a>.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -87,39 +124,52 @@
 <section id="example" class="tint">
   <div class="wrap">
     <p class="kicker">Try it</p>
-    <h2>Try it: how far should you trust the forecast?</h2>
-    <p class="lead">Here the price can move between $50k and $200k, and the forecast says the week's top will be <b>$150k</b>. Drag the two sliders: where the real top lands, and how much to trust the forecast. The boxes show what <a class="term" href="glossary.html#share">share of the best price</a> each rule gets: 100% means selling at the very top.</p>
+    <h2>How far should you trust the forecast?</h2>
+    <p class="lead">The forecast says the price will peak at <b>$150k</b>. Move the sliders and see what <a class="term" href="glossary.html#share">share of the best price</a> each rule gets.</p>
     <div class="example" style="margin-top:18px">
       <div class="card">
         <div class="control">
           <label for="peak">Where the real top (peak) lands <span class="val" id="peakVal"></span></label>
           <input id="peak" type="range" min="0" max="60" step="1" value="39">
           <div class="ticks"><span>$50k</span><span>forecast $150k</span><span>$200k</span></div>
-          <div class="hint">After the top, the price crashes to $50k: the hardest case for every rule.</div>
+          <div class="hint">After the top, the price crashes to $50k.</div>
         </div>
         <div class="control">
           <label for="lam">Trust dial (λ) <span class="val" id="lamVal"></span></label>
           <input id="lam" type="range" min="0" max="4" step="1" value="2">
           <div class="ticks"><span>0 trust fully</span><span>1 ignore it</span></div>
-          <div class="hint">Towards 1 trusts the forecast less and raises the guaranteed minimum.</div>
+          <div class="hint">Closer to 1 means less trust and a higher guaranteed minimum.</div>
         </div>
-        <p class="small muted" style="margin:14px 0 6px"><b>What the boxes show:</b> three rules sell the same coin in the same week. Each box gives the share of the best price that rule got, so you can compare them as you move the sliders.</p>
         <div class="results" id="results" aria-live="polite"><p class="loading">Loading the example…</p></div>
         <p class="note" id="promise"></p>
       </div>
       <div class="charts2">
         <div class="card chart">
           <h3>Share of the best price, wherever the peak lands</h3>
-          <p class="sub"><b>What it shows:</b> how well each rule does for every place the real top could land, not just one. <b>How to read it:</b> left to right is where the top lands; higher is a better share of the best price. The dashed line is the forecast, and the shaded floor is the trust-dial rule's guaranteed minimum. Point at the chart to move the top.</p>
+          <p class="sub">Left to right: where the real top lands. Higher is better. The shaded floor is the trust dial's guaranteed minimum.</p>
           <svg class="plot interactive" id="ratioChart" viewBox="0 0 640 300" role="img" aria-label="Share of the best price each rule gets, for every place the real peak could land"></svg>
-          <p class="takeaway"><b>What it tells us:</b> following the forecast is perfect when the top reaches $150k, but if the top stops just short it falls to about a third of the best price. Ignoring the forecast never drops below 62%, but never reaches 100% near the forecast either. The trust dial sits in between, and you choose where. This is the whole idea of the site: you can't have the best of both, so you choose how much to risk. <span class="where">Where the numbers come from: computed with the TrustDial code by <code>examples/build_site.py</code>, on a price that climbs to the top and then crashes.</span></p>
+          <p class="takeaway"><b>What it tells us:</b> following the forecast is perfect if the price reaches $150k, and falls to about a third if it stops just short. The trust dial lets you choose a middle way.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> how well each rule does for every place the real top could land, not just one.</p>
+          <p><b>How to read it:</b> left to right is where the top lands; higher is a better share of the best price. The dashed line is the forecast, and the shaded floor is the trust-dial rule's guaranteed minimum. Point at the chart to move the top.</p>
+          <p><b>In more detail:</b> following the forecast is perfect when the top reaches $150k, but if the top stops just short it falls to about a third of the best price. Ignoring the forecast never drops below 62%, but never reaches 100% near the forecast either. The trust dial sits in between, and you choose where. This is the whole idea of the site: you can't have the best of both, so you choose how much to risk.</p>
+          <p class="where">Where the numbers come from: computed with the TrustDial code by <code>examples/build_site.py</code>, on a price that climbs to the top and then crashes.</p>
+        </details>
         </div>
+        <details class="extra"><summary>Second chart: how each rule sells as the price climbs</summary>
         <div class="card chart">
           <h3>How each rule sells as the price climbs</h3>
-          <p class="sub"><b>What it shows:</b> <i>how</i> each rule sells, which explains its score above. <b>How to read it:</b> left to right is the price; up is how much of the coin the rule has sold by the time the price first reaches that level. A line that rises early sells early. Whatever is left at the top is sold in the crash at $50k.</p>
+          <p class="sub">Left to right: the price. Up: how much of the coin is sold by then.</p>
           <svg class="plot" id="curveChart" viewBox="0 0 640 260" role="img" aria-label="Share of the coin each rule has sold as the price rises"></svg>
-          <p class="takeaway"><b>What it tells us:</b> following the forecast sells nothing until $150k, which is why a crash before then hurts it so much. Ignoring the forecast starts selling early, so it always has some money in hand. Turning the trust dial towards 0 makes the trust-dial rule wait longer for the forecast. <span class="where">Where the numbers come from: the same TrustDial calculation as the chart above.</span></p>
+          <p class="takeaway"><b>What it tells us:</b> following the forecast sells nothing until $150k, so an earlier crash catches it with the whole coin.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> <i>how</i> each rule sells, which explains its score above.</p>
+          <p><b>How to read it:</b> left to right is the price; up is how much of the coin the rule has sold by the time the price first reaches that level. A line that rises early sells early. Whatever is left at the top is sold in the crash at $50k.</p>
+          <p><b>In more detail:</b> following the forecast sells nothing until $150k, which is why a crash before then hurts it so much. Ignoring the forecast starts selling early, so it always has some money in hand. Turning the trust dial towards 0 makes the trust-dial rule wait longer for the forecast.</p>
+          <p class="where">Where the numbers come from: the same TrustDial calculation as the chart above.</p>
+        </details>
         </div>
+        </details>
       </div>
     </div>
     <details class="formula">
@@ -133,37 +183,13 @@
 
 <section>
   <div class="wrap">
-    <p class="kicker">The project</p>
-    <h2 id="findings-title">What we built and what we found</h2>
-    <p class="lead">TrustDial is not a new method. It takes the rules from five research papers, checks each one against its published <a class="term" href="glossary.html#guarantee">guarantee</a>, and tests them all fairly on real Bitcoin and Ethereum prices (a <a class="term" href="glossary.html#benchmark">benchmark</a>).</p>
-    <p class="small muted" style="margin:10px 0 0"><b>What these numbers mean:</b> how much work went into the tests, and whether the rules kept the promises their papers proved.</p>
-    <div class="grid3" style="margin-top:12px" id="findings">
-      <div class="card"><div class="num-big">5</div><h3>papers implemented</h3>
-        <p>Selling rules from El-Yaniv et al. (2001), Sun et al. (2021) and Elenter et al. (2024), and portfolio rules from Zhang, Zhao and Zomaya (2025 and 2026), each re-checked against the full paper.</p><p class="why"><b>Why it matters:</b> you see each rule as its authors wrote it, not our own version.</p></div>
-      <div class="card"><div class="num-big" id="violations">–</div><h3>broken <a class="term" href="glossary.html#broken-promise">guarantees</a></h3>
-        <p id="violationsText">Automatic tests search thousands of the hardest price paths for a broken guarantee, and the benchmark checks every guarantee on every real week.</p><p class="why"><b>Why it matters:</b> a guarantee is only useful if it is true. Zero means every promise held.</p></div>
-      <div class="card"><div class="num-big" id="weeks">–</div><h3>real Bitcoin weeks</h3>
-        <p id="weeksText">Each rule sold one BTC in each week of Binance's public price history from 2021 to 2025, guided by a forecast of the week's high, with crashes added at random.</p><p class="why"><b>Why it matters:</b> real prices, not just made-up worst cases, show how the rules behave in practice.</p></div>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <h3>The worst week, with a 30% chance of a crash</h3>
-      <p class="muted small" style="margin-top:0"><b>What it shows:</b> the share of the best price each rule kept in its single worst real Bitcoin week, when 30% of weeks were made to end in a crash. Longer bars are better.</p>
-      <div class="bars" id="worstWeek"></div>
-      <p class="note" id="worstNote"></p>
-      <p class="takeaway"><b>What it tells us:</b> trusting the forecast blindly lost the most in a bad week, and a safety net (PROFILE) cut that loss. On these real weeks the plain, no-forecast rule of selling evenly did best of all, because real weeks are calmer than the worst case the guarantees are built for. A forecast helps only if it is good, and the safety net is what protects you when it isn't.</p>
-    </div>
-  </div>
-</section>
-
-<section class="tint">
-  <div class="wrap">
     <p class="kicker">Next pages</p>
     <h2>Explore further</h2>
     <div class="grid4">
-      <a class="card" href="playground.html" style="text-decoration:none;color:inherit"><h3>Playground →</h3><p>Every selling rule side by side, with your own forecast, crashes, and weeks that move like real Bitcoin and Ethereum weeks.</p></a>
-      <a class="card" href="results.html" style="text-decoration:none;color:inherit"><h3>Results →</h3><p>Interactive charts of the full benchmark on real Bitcoin and Ethereum weeks, the trust-dial study, and the portfolio rules on eight coins.</p></a>
-      <a class="card" href="papers.html" style="text-decoration:none;color:inherit"><h3>Papers →</h3><p>Each paper in plain words: what it proved, what we implemented and what our checks found.</p></a>
-      <a class="card" href="glossary.html" style="text-decoration:none;color:inherit"><h3>Glossary →</h3><p>Every hard word on this site, from "forecast" to "Pareto-optimal", in a sentence or two.</p></a>
+      <a class="card" href="playground.html" style="text-decoration:none;color:inherit"><h3>Playground →</h3><p>Try all seven selling rules on real weeks.</p></a>
+      <a class="card" href="results.html" style="text-decoration:none;color:inherit"><h3>Results →</h3><p>Charts of every test.</p></a>
+      <a class="card" href="papers.html" style="text-decoration:none;color:inherit"><h3>Papers →</h3><p>The five papers in plain words.</p></a>
+      <a class="card" href="glossary.html" style="text-decoration:none;color:inherit"><h3>Glossary →</h3><p>What every hard word means.</p></a>
     </div>
   </div>
 </section>
@@ -172,11 +198,17 @@
 <footer class="site">
   <div class="wrap">
     <div class="logo"><img src="assets/logo.svg" alt="" width="26" height="26"> TrustDial</div>
+    <p>Built by <b>Andisha Safdariyan</b> · <a href="https://github.com/Andisha2004/TrustDial">Code on GitHub</a> · <a href="https://www.linkedin.com/in/andisha-safdariyan-873286215">LinkedIn</a></p>
+    <p>The rules come from published research papers. TrustDial implements and tests them; it did not invent them. This is research, not financial advice.</p>
+    <p>Prices: <a href="https://data.binance.vision/">Binance Vision</a>, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. TrustDial is not affiliated with Binance.</p>
+    <details><summary>Full credits and limits</summary>
     <p>TrustDial implements and benchmarks published rules; it did not invent them. Papers: El-Yaniv, Fiat, Karp and Turpin (2001); Sun, Lee, Hajiesmaili, Wierman and Tsang (NeurIPS 2021); Elenter, Angelopoulos, Dürr and Lefki (NeurIPS 2024); Zhang, Zhao and Zomaya (NeurIPS 2025 and 2026).</p>
     <p>Model limits: no fees or market impact in the selling examples, and any fraction can be sold at once. Not financial advice.</p>
     <p>Code: MIT licence. Results from real markets are computed from <a href="https://data.binance.vision/">Binance Vision</a> data and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; TrustDial is not affiliated with Binance.</p>
+    </details>
   </div>
 </footer>
+<script src="assets/site.js"></script>
 
 <script src="assets/chart.js"></script>
 <script src="assets/home.js"></script>

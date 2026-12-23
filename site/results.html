@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Andisha Safdariyan">
 <title>TrustDial Results: the selling rules on real Bitcoin and Ethereum weeks</title>
 <meta name="description" content="How every selling rule in TrustDial did on 243 real weeks each of Bitcoin and Ethereum, with three forecasts and two crash tests, how best to set the trust dial, and how the portfolio rules did on eight coins.">
 <link rel="stylesheet" href="assets/style.css">
@@ -11,7 +12,7 @@
 <body>
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a>
+    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a><a class="by" href="index.html#author">by Andisha Safdariyan</a>
     <nav class="menu" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="playground.html">Playground</a>
@@ -26,38 +27,46 @@
 <section class="page-hero">
   <div class="wrap">
     <p class="kicker">Results</p>
-    <h1>How the rules did on real Bitcoin and Ethereum weeks</h1>
-    <p class="lead">Every <a class="term" href="glossary.html#rule">rule</a> had to sell one coin in each real week from 2021 to 2025, helped by a <a class="term" href="glossary.html#forecast">forecast</a> of the week's highest price. To test the <a class="term" href="glossary.html#guarantee">safety nets</a>, some weeks were made to end in a <a class="term" href="glossary.html#crash">crash</a>. The score is the <a class="term" href="glossary.html#share">share of the best price</a> each rule got: 100% means it sold at the very top.</p>
-    <p class="helpline"><b>The short version:</b> every guarantee held. On normal weeks all rules scored about the same, so the forecast barely mattered. With crashes, following the forecast blindly lost the most, rules with a strong safety net held up, and simply selling evenly was hard to beat. Further down: <a href="#lambda">how to set the trust dial</a>, and <a href="#portfolio">investing in eight coins</a> with a playground.</p>
-    <div class="grid4" id="headline" style="margin-top:22px">
-      <div class="card stat"><div class="num-big" id="hWeeks">–</div><h3>weeks per coin</h3><p class="small muted" id="hWeeksText"></p><p class="why"><b>Why it matters:</b> many real weeks, not a handful, so one lucky week can't decide the result.</p></div>
-      <div class="card stat"><div class="num-big" id="hViol">–</div><h3>broken <a class="term" href="glossary.html#broken-promise">guarantees</a></h3><p class="small muted" id="hViolText"></p><p class="why"><b>Why it matters:</b> every proven guarantee held on real prices, so the papers' promises can be trusted.</p></div>
-      <div class="card stat"><div class="num-big" id="hCalm">–</div><h3>kept on a normal week</h3><p class="small muted" id="hCalmText"></p><p class="why"><b>Why it matters:</b> on normal weeks, which rule you pick hardly matters.</p></div>
-      <div class="card stat"><div class="num-big" id="hGap">–</div><h3>in the worst crash week</h3><p class="small muted" id="hGapText"></p><p class="why"><b>Why it matters:</b> in a bad week the choice of rule matters a lot. This is what a safety net is for.</p></div>
-    </div>
+    <h1>What happened on real prices</h1>
+    <p class="lead">Every <a class="term" href="glossary.html#rule">rule</a> was tested on real coin prices from 2021 to 2025, with <a class="term" href="glossary.html#forecast">forecasts</a> made from past prices and added <a class="term" href="glossary.html#crash">crashes</a>. Pick a topic.</p>
+    <nav class="tabs" aria-label="Topics">
+      <a href="#benchmark"><b>Selling one coin</b><span>Which rule kept the most?</span></a>
+      <a href="#lambda"><b>Setting the dial</b><span>How much trust is right?</span></a>
+      <a href="#portfolio"><b>Investing in eight coins</b><span>Does a forecast help?</span></a>
+      <a href="#pplay"><b>Try it yourself</b><span>A simulated year</span></a>
+    </nav>
   </div>
 </section>
 
-<section>
+<section class="panel">
   <div class="wrap">
-    <p class="kicker">The benchmark</p>
-    <h2 id="benchmark">Every rule, every week</h2>
-    <p class="lead">Use the buttons to pick a coin, a forecast and how often weeks crash. Every chart below updates. Hover over or tap any dot or bar for its exact numbers. All numbers are read from the saved <a class="term" href="glossary.html#benchmark">benchmark</a> results.</p>
+    <h2 id="benchmark">Selling one coin in a week</h2>
+    <p class="lead">In this <a class="term" href="glossary.html#benchmark">benchmark</a>, each rule sold one coin in every week. Its score is the <a class="term" href="glossary.html#share">share of the best price</a> it got: 100% means it sold at the very top.</p>
+    <p class="helpline"><b>In short:</b> on normal weeks all rules did about the same. In crash weeks, blind trust in the forecast lost the most, and selling evenly was hard to beat.</p>
+    <div class="grid4" id="headline" style="margin-top:22px">
+      <div class="card stat"><div class="num-big" id="hWeeks">–</div><h3>weeks per coin</h3><p class="small muted" id="hWeeksText"></p></div>
+      <div class="card stat"><div class="num-big" id="hViol">–</div><h3>broken <a class="term" href="glossary.html#broken-promise">guarantees</a></h3><p class="small muted" id="hViolText"></p></div>
+      <div class="card stat"><div class="num-big" id="hCalm">–</div><h3>kept on a normal week</h3><p class="small muted" id="hCalmText"></p></div>
+      <div class="card stat"><div class="num-big" id="hGap">–</div><h3>in the worst crash week</h3><p class="small muted" id="hGapText"></p></div>
+    </div>
 
     <div class="card filters" role="group" aria-label="What to show">
       <div class="filter"><span class="flabel">Coin</span>
         <div class="seg" id="fAsset"><button type="button" data-v="BTCUSDT" aria-pressed="true">Bitcoin</button><button type="button" data-v="ETHUSDT" aria-pressed="false">Ethereum</button></div></div>
       <div class="filter wide"><span class="flabel">Forecast of the week's high (<a class="term" href="glossary.html#boosted-trees">what are these?</a>)</span>
         <div class="seg three" id="fFc"><button type="button" data-v="last-week-max" aria-pressed="false">Last week's high</button><button type="button" data-v="gbm" aria-pressed="false">Boosted trees</button><button type="button" data-v="gbm-q0.3" aria-pressed="true">Boosted trees, leaning low</button></div></div>
-      <div class="filter"><span class="flabel"><a class="term" href="glossary.html#crash">Crash test</a></span>
-        <div class="seg" id="fTest"><button type="button" data-v="ours" aria-pressed="true">Last 10% of week</button><button type="button" data-v="sun" aria-pressed="false">Last price only</button></div></div>
       <div class="filter"><span class="flabel">Chance of a crash</span>
         <div class="seg four" id="fCrash"></div></div>
+      <details class="small muted helpfilters"><summary>More choices, and what each button does</summary>
+      <div class="filters inner">
+      <div class="filter"><span class="flabel"><a class="term" href="glossary.html#crash">Crash test</a></span>
+        <div class="seg" id="fTest"><button type="button" data-v="ours" aria-pressed="true">Last 10% of week</button><button type="button" data-v="sun" aria-pressed="false">Last price only</button></div></div>
       <div class="filter"><span class="flabel"><a class="term" href="glossary.html#trust-dial">Trust dial (λ)</a></span>
         <div class="seg three" id="fLam"><button type="button" data-v="0.25" aria-pressed="false">0.25</button><button type="button" data-v="0.5" aria-pressed="true">0.5</button><button type="button" data-v="0.75" aria-pressed="false">0.75</button></div></div>
       <div class="filter"><span class="flabel">Weeks (<a class="term" href="glossary.html#range">why?</a>)</span>
         <div class="seg" id="fWeeks"><button type="button" data-v="in_range" aria-pressed="true">Inside their range</button><button type="button" data-v="all" aria-pressed="false">All weeks</button></div></div>
-      <details class="small muted helpfilters"><summary>What do these buttons do?</summary><ul class="cols">
+      </div>
+      <ul class="cols">
         <li><b>Coin:</b> show results for Bitcoin or for Ethereum.</li>
         <li><b>Forecast of the week's high:</b> which forecast the rules were given. "Last week's high" is the simplest; "boosted trees" is a machine-learning forecast; "leaning low" is the same, tuned to guess a little low, because guessing too high is the costly mistake.</li>
         <li><b>Crash test:</b> how a crash was added: the last 10% of the week falls to the lowest price (our test), or only the last price does (Sun et al.'s test).</li>
@@ -71,29 +80,50 @@
     <div class="grid2 rchart">
       <div class="card chart">
         <h3>Typical week against worst week</h3>
-        <p class="sub"><b>What it shows:</b> each rule's normal-week score against its worst-week score. <b>How to read it:</b> each dot is a rule. Further right: better on an average week. Higher up: better in its single worst week. The best rules sit top right. For the three rules with a trust dial, the faint line runs through λ = 0.25, 0.5 and 0.75 and the big dot is the λ you picked. Diamonds sell the whole coin at one price; circles sell it bit by bit.</p>
+        <p class="sub">Each dot is a rule. Further right is better on an average week. Higher is better in its worst week.</p>
         <div class="plotbox"><svg class="plot" id="scatter" viewBox="0 0 560 420" role="img" aria-label="Average share of the best price against worst-week share, one dot per rule"></svg><div class="tip" id="tipScatter" hidden></div></div>
-        <p class="takeaway"><b>What it tells us:</b> the dots are bunched closely left to right (with the default settings every rule averages 93–96% of the best price) but spread far up and down. So rules differ mainly in how badly they can do in a bad week, not in an ordinary one. With the default settings, selling evenly is highest and following the forecast is lowest. <span class="where">Where the numbers come from: the saved benchmark results (<code>results/benchmark_summary.csv</code>), from real Binance Vision prices.</span></p>
+        <p class="takeaway"><b>What it tells us:</b> the rules are close together on average weeks and far apart in their worst week. That is where the choice of rule matters.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> each rule's normal-week score against its worst-week score.</p>
+          <p><b>How to read it:</b> each dot is a rule. Further right: better on an average week. Higher up: better in its single worst week. The best rules sit top right. For the three rules with a trust dial, the faint line runs through λ = 0.25, 0.5 and 0.75 and the big dot is the λ you picked. Diamonds sell the whole coin at one price; circles sell it bit by bit.</p>
+          <p><b>In more detail:</b> the dots are bunched closely left to right (with the default settings every rule averages 93–96% of the best price) but spread far up and down. So rules differ mainly in how badly they can do in a bad week, not in an ordinary one. With the default settings, selling evenly is highest and following the forecast is lowest.</p>
+          <p class="where">Where the numbers come from: the saved benchmark results (<code>results/benchmark_summary.csv</code>), from real Binance Vision prices.</p>
+        </details>
       </div>
       <div class="card chart">
         <h3>What crashes do to the worst week</h3>
-        <p class="sub"><b>What it shows:</b> how each rule's worst week changes as crashes become more common. <b>How to read it:</b> left to right, the chance that a week ends in a crash; up, the share of the best price kept in the worst week. Each line is one rule, named at its right end (on phones, in the key below). A line that falls steeply is hurt by crashes; a flat line is protected.</p>
+        <p class="sub">Each line is a rule. Left to right, crashes become more common. A flat line is a protected rule.</p>
         <div class="plotbox"><svg class="plot" id="crashChart" viewBox="0 0 560 420" role="img" aria-label="Worst-week share against the chance of a crash, one line per rule"></svg><div class="tip" id="tipCrash" hidden></div></div>
         <div class="legend" id="crashLegend"></div>
-        <p class="takeaway"><b>What it tells us:</b> on Bitcoin with the default settings, following the forecast drops from 78% to 62% as crashes go from none to 30% of weeks, while PROFILE and selling evenly stay flat. A safety net is exactly what keeps a line flat. <span class="where">Where the numbers come from: the saved benchmark results (<code>results/benchmark_summary.csv</code>), from real Binance Vision prices.</span></p>
+        <p class="takeaway"><b>What it tells us:</b> with the first settings shown, following the forecast drops from 78% to 62% as crashes become common. PROFILE and selling evenly stay flat.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> how each rule's worst week changes as crashes become more common.</p>
+          <p><b>How to read it:</b> left to right, the chance that a week ends in a crash; up, the share of the best price kept in the worst week. Each line is one rule, named at its right end (on phones, in the key below). A line that falls steeply is hurt by crashes; a flat line is protected.</p>
+          <p><b>In more detail:</b> on Bitcoin with the default settings, following the forecast drops from 78% to 62% as crashes go from none to 30% of weeks, while PROFILE and selling evenly stay flat. A safety net is exactly what keeps a line flat.</p>
+          <p class="where">Where the numbers come from: the saved benchmark results (<code>results/benchmark_summary.csv</code>), from real Binance Vision prices.</p>
+        </details>
       </div>
     </div>
 
-    <div class="card chart" style="margin-top:22px">
+    <details class="extra"><summary>One more chart: the spread of all the weeks</summary>
+    <div class="card chart">
       <h3>The spread of weekly results</h3>
-      <p class="sub"><b>What it shows:</b> every week's score for each rule at once, not only the average and the worst. <b>How to read it:</b> one row per rule. The bar covers the middle half of the weeks; the thin line runs from a bad 1-in-20 week to a good 1-in-20 week; the tick is the <a class="term" href="glossary.html#median">middle (median)</a> week and the red dot is the worst week. Sorted by the worst week.</p>
+      <p class="sub">One row per rule. The bar is the middle half of the weeks, and the red dot is the worst week.</p>
       <div class="plotbox"><svg class="plot" id="boxes" viewBox="0 0 1100 420" role="img" aria-label="Spread of each rule's weekly share of the best price"></svg><div class="tip" id="tipBoxes" hidden></div></div>
-      <p class="takeaway"><b>What it tells us:</b> the bars nearly line up: in most weeks all rules do about the same. The differences are in the thin lines and red dots on the left, the rare bad weeks. That is where a guarantee earns its keep. <span class="where">Where the numbers come from: the saved benchmark results (<code>results/benchmark_summary.csv</code>), from real Binance Vision prices.</span></p>
+      <p class="takeaway"><b>What it tells us:</b> the bars nearly line up, so most weeks look alike. The rare bad weeks on the left are what set the rules apart.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> every week's score for each rule at once, not only the average and the worst.</p>
+          <p><b>How to read it:</b> one row per rule. The bar covers the middle half of the weeks; the thin line runs from a bad 1-in-20 week to a good 1-in-20 week; the tick is the <a class="term" href="glossary.html#median">middle (median)</a> week and the red dot is the worst week. Sorted by the worst week.</p>
+          <p><b>In more detail:</b> the bars nearly line up: in most weeks all rules do about the same. The differences are in the thin lines and red dots on the left, the rare bad weeks. That is where a guarantee earns its keep.</p>
+          <p class="where">Where the numbers come from: the saved benchmark results (<code>results/benchmark_summary.csv</code>), from real Binance Vision prices.</p>
+        </details>
     </div>
+    </details>
 
-    <div class="card chart" style="margin-top:22px">
+    <details class="extra"><summary>All the numbers in a table</summary>
+    <div class="card chart">
       <h3>All the numbers</h3>
-      <p class="sub">Click a column to sort. Percentages are the share of the best price (higher is better). The <a class="term" href="glossary.html#ratio">ratio</a> is the same score turned upside down, as researchers write it (1 is perfect, higher is worse). A <a class="term" href="glossary.html#broken-promise">broken promise</a> would be a week where a rule did worse than its proven guarantee.</p>
+      <p class="sub">Click a column to sort. Higher shares are better. For the <a class="term" href="glossary.html#ratio">ratio</a>, 1 is perfect and higher is worse.</p>
       <div class="table-wrap"><table class="nice sortable" id="table">
         <thead><tr>
           <th data-k="name">Rule</th><th data-k="uses">Uses forecast</th>
@@ -104,10 +134,11 @@
         <li><b>Uses forecast:</b> whether the rule looks at the forecast.</li>
         <li><b>Average week, Bad 1-in-20 week, Worst week:</b> the share of the best price the rule got on an average week, on a week worse than 19 out of 20, and on its very worst week. Higher is better.</li>
         <li><b>Ratio: average, Ratio: worst:</b> the same scores written as researchers do (best price ÷ the rule's average selling price). 1 is perfect; higher is worse.</li>
-        <li><b>Broken promises:</b> the number of in-range weeks where the rule did worse than its proven guarantee. Every row should say 0.</li>
+        <li><b>Broken promises:</b> the number of in-range weeks where the rule did worse than its proven guarantee (a <a class="term" href="glossary.html#broken-promise">broken promise</a>). Every row should say 0.</li>
       </ul>
       <p class="note" id="tableNote"></p>
     </div>
+    </details>
 
     <details class="formula">
       <summary>How this was measured</summary>
@@ -124,11 +155,11 @@
   </div>
 </section>
 
-<section class="tint">
+<section class="panel">
   <div class="wrap">
-    <p class="kicker">Setting the trust dial</p>
-    <h2 id="lambda">Which λ should a seller pick?</h2>
-    <p class="lead">The <a class="term" href="glossary.html#trust-dial">trust dial</a> λ sets how much a rule trusts the forecast: 0 trusts it fully, 1 ignores it. A real seller has to pick it before the week starts. We ran each rule at eleven settings and compared <a class="term" href="glossary.html#lambda-choice">ways of picking λ</a> week by week, using only what was known so far.</p>
+    <h2 id="lambda">Setting the trust dial</h2>
+    <p class="lead">A seller must set the <a class="term" href="glossary.html#trust-dial">trust dial</a> (λ) before the week starts: 0 trusts the forecast fully, 1 ignores it. This study compares <a class="term" href="glossary.html#lambda-choice">ways to choose it</a>.</p>
+    <p class="helpline"><b>In short:</b> no single setting is always best. When weeks can crash, full trust is usually the riskiest. Hedge, which spreads the coin over all the settings, never did worse than the worst fixed setting.</p>
 
     <div class="card filters" role="group" aria-label="What to show for the trust dial">
       <div class="filter"><span class="flabel">Coin</span>
@@ -144,9 +175,15 @@
     <div class="grid2 rchart">
       <div class="card chart">
         <h3>Average week and worst week, by way of choosing λ</h3>
-        <p class="sub"><b>What it shows:</b> how well each way of picking the trust dial worked. <b>How to read it:</b> one row per way of picking λ. The left dot is the worst week and the right dot the average week, as a share of the best price over all 243 weeks (including weeks that broke their range). Further right is better; the lowest worst week is in red.</p>
+        <p class="sub">One row per way of choosing λ. Left dot: worst week. Right dot: average week. Further right is better.</p>
         <div class="plotbox"><svg class="plot" id="lamBars" viewBox="0 0 560 440" role="img" aria-label="Average and worst-week share for each way of choosing lambda"></svg><div class="tip" id="tipLam" hidden></div></div>
-        <p class="takeaway"><b>What it tells us:</b> full trust (λ = 0) gives Sun et al.'s rule and ADA-PO their lowest worst week when crashes happen. Hedge, which spreads over all settings, was never worse than the worst fixed setting, so it is a safe way to pick λ without knowing the future. Switch the rule, coin and crash chance to see how the best choice moves. <span class="where">Where the numbers come from: <code>results/lambda_study.csv</code>, from real Binance Vision prices.</span></p>
+        <p class="takeaway"><b>What it tells us:</b> Hedge's worst week was never worse than that of the worst fixed setting. With crashes, full trust (λ = 0) gave Sun et al.'s rule and ADA-PO their lowest worst week.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> how well each way of picking the trust dial worked.</p>
+          <p><b>How to read it:</b> one row per way of picking λ. The left dot is the worst week and the right dot the average week, as a share of the best price over all 243 weeks (including weeks that broke their range). Further right is better; the lowest worst week is in red.</p>
+          <p><b>In more detail:</b> full trust (λ = 0) gives Sun et al.'s rule and ADA-PO their lowest worst week when crashes happen. Hedge, which spreads over all settings, never had a worse worst week than the worst fixed setting, so it is a safe way to pick λ without knowing the future. Switch the rule, coin and crash chance to see how the best choice moves.</p>
+          <p class="where">Where the numbers come from: <code>results/lambda_study.csv</code>, from real Binance Vision prices.</p>
+        </details>
       </div>
       <div class="card chart">
         <h3>The ways of choosing λ</h3>
@@ -155,80 +192,114 @@
         <ul class="small methods">
           <li><b>Fixed:</b> one λ for every week.</li>
           <li><b>Follow the leader:</b> each week, the λ with the best average so far.</li>
-          <li><b>Hedge:</b> spreads the coin over all eleven settings, giving more to those that did well so far. Selling a mix is itself a valid rule, so it keeps their guarantees.</li>
-          <li><b>Best in hindsight:</b> the single λ that turned out best. No seller could know it in advance; it is the yardstick.</li>
+          <li><b>Hedge:</b> spreads the coin over eleven settings, with more on those that did well so far.</li>
+          <li><b>Best in hindsight:</b> the single best λ, known only afterwards. It is the yardstick.</li>
         </ul>
-        <p class="note" id="lamNote"></p>
+        <details class="more"><summary>What the columns mean</summary>
         <ul class="small muted cols"><li><b>Average λ:</b> the trust dial setting each method used, on average over the weeks (0 = full trust, 1 = ignore the forecast).</li><li><b>Regret:</b> how much worse in total the method did than the single best fixed λ, which you could only know afterwards. Smaller is better; 0 is the best possible.</li></ul>
+        <p class="note" id="lamNote"></p>
+        </details>
+        
       </div>
     </div>
-    <div class="card" style="margin-top:22px">
-      <h3>What this shows</h3>
+    <details class="formula">
+      <summary>The findings in full</summary>
       <ul class="findings">
         <li><b>No single λ is right.</b> Across the 36 settings tested, the best λ in hindsight ranges from 0 to 1.</li>
         <li><b>Full trust (λ = 0) is the risky choice</b> for Sun et al.'s rule and ADA-PO: with crashes, it always has their worst worst-week.</li>
-        <li><b>Hedge is the safest learned choice:</b> its worst week was never worse than the worst of the three fixed settings, and its regret stayed far inside its proven bound.</li>
+        <li><b>Hedge is a safe way to choose.</b> A mix of these rules is itself a valid rule, so it keeps their guarantees. Its worst week was never worse than the worst of the three fixed settings, and its regret stayed far inside its proven bound.</li>
         <li><b>Follow the leader chases noise.</b> PROFILE barely depends on λ: its tolerance band matters more, and on Bitcoin its worst week is in fact a little worse at λ = 1 than at λ = 0.</li>
       </ul>
       <p class="small muted">Sun et al. (2021) also learn λ as they go, with a different method (Maillard and Munos, 2010). The methods here are our own choice, not a rerun of theirs. Made by <code>examples/week5b_lambda.py</code>; saved in <code>results/lambda_study.csv</code>.</p>
-    </div>
+    </details>
   </div>
 </section>
 
-<section>
+<section class="panel">
   <div class="wrap">
-    <p class="kicker">Portfolio rules</p>
     <h2 id="portfolio">Investing in eight coins at once</h2>
-    <p class="lead">A different task: invest money in a <a class="term" href="glossary.html#portfolio">mix of eight coins</a> (BTC, ETH, BNB, XRP, ADA, DOGE, LTC and LINK) and move it between them every day. A forecast says which coins will do best tomorrow. The safety net here is the <a class="term" href="glossary.html#floor">floor</a>, a kind of average of the eight coins' growth: the rules <a class="term" href="glossary.html#rule-ram">RAM</a>, <a class="term" href="glossary.html#rule-mop">MOP</a> and <a class="term" href="glossary.html#rule-pop">POP</a> are proven never to end a day below it, whatever the forecast says.</p>
-    <p class="helpline"><b>The short version:</b> the floor held every day. The forecasts we tried were barely better than guessing, so the rules mostly stayed near the floor, and simply rebalancing equally was hard to beat. A perfect forecast would have been worth a fortune: all the value is in the forecast.</p>
+    <p class="lead">Here the money is spread over <a class="term" href="glossary.html#portfolio">eight coins</a> and moved every day, following a forecast of tomorrow's best coins. The safety net is the <a class="term" href="glossary.html#floor">floor</a>, a kind of average of the coins' growth.</p>
+    <p class="helpline"><b>In short:</b> the floor held every day. The forecasts were barely better than guessing, so keeping equal amounts in every coin was hard to beat.</p>
     <div class="grid4" style="margin-top:18px">
-      <div class="card stat"><div class="num-big" id="pViol">–</div><h3>days below the floor</h3><p class="small muted" id="pViolText"></p><p class="why"><b>Why it matters:</b> the portfolio guarantee held on real prices, even with random forecasts.</p></div>
-      <div class="card stat"><div class="num-big" id="pSkill">–</div><h3><a class="term" href="glossary.html#ranking">top pick</a> right</h3><p class="small muted" id="pSkillText"></p><p class="why"><b>Why it matters:</b> the forecasts were barely better than guessing, which explains the results below.</p></div>
-      <div class="card stat"><div class="num-big" id="pFees">–</div><h3>lost to <a class="term" href="glossary.html#fees">fees</a></h3><p class="small muted" id="pFeesText"></p><p class="why"><b>Why it matters:</b> trading every day costs real money, so a rule must plan for fees.</p></div>
-      <div class="card stat"><div class="num-big" id="pPerfect">–</div><h3>with a <a class="term" href="glossary.html#perfect-forecast">perfect forecast</a></h3><p class="small muted" id="pPerfectText"></p><p class="why"><b>Why it matters:</b> shows how much a good forecast would be worth: the value is all in the forecast.</p></div>
+      <div class="card stat"><div class="num-big" id="pViol">–</div><h3>days below the floor</h3><p class="small muted" id="pViolText"></p></div>
+      <div class="card stat"><div class="num-big" id="pSkill">–</div><h3><a class="term" href="glossary.html#ranking">top pick</a> right</h3><p class="small muted" id="pSkillText"></p></div>
+      <div class="card stat"><div class="num-big" id="pFees">–</div><h3>lost to <a class="term" href="glossary.html#fees">fees</a></h3><p class="small muted" id="pFeesText"></p></div>
+      <div class="card stat"><div class="num-big" id="pPerfect">–</div><h3>with a <a class="term" href="glossary.html#perfect-forecast">perfect forecast</a></h3><p class="small muted" id="pPerfectText"></p></div>
     </div>
 
     <div class="card filters" role="group" aria-label="Which year and fees">
-      <div class="filter wide"><span class="flabel">Year (each starts again from 1)</span>
+      <div class="filter wide"><span class="flabel">Year</span>
         <div class="seg five" id="pYear"></div></div>
       <div class="filter"><span class="flabel">Trading fees</span>
         <div class="seg" id="pFee"><button type="button" data-v="0" aria-pressed="true">None</button><button type="button" data-v="1" aria-pressed="false">0.1% each way</button></div></div>
-      <p class="small muted" style="margin:6px 0 0"><b>Year:</b> which calendar year to show; each year starts again with wealth 1. <b>Trading fees:</b> show results without fees, or with 0.1% charged on every purchase and every sale.</p>
+      <p class="small muted" style="margin:6px 0 0">Each year starts again with wealth 1.</p>
       <p class="small muted fnote" id="pNote"></p>
     </div>
 
     <div class="card chart">
       <h3>Where each rule ended the year</h3>
-      <p class="sub"><b>What it shows:</b> the result of a whole year of investing for every rule, side by side. <b>How to read it:</b> one row per rule; <a class="term" href="glossary.html#wealth">Wealth</a> at the end of the year, starting from 1 (so 1.5 means +50%). Further right is better. The dashed line is the floor; the shaded zone left of it is where the proven rules may never end up. <b>Shapes:</b> squares are simple strategies (buy and hold, rebalance equally, the best coin in hindsight); circles use the boosted trees or a random forecast; diamonds use 7-day momentum; triangles are our trust-dial split. <b>Colours:</b> one per rule (RAM, MOP, POP). Hollow rings show the worst of many random forecasts.</p>
+      <p class="sub">Wealth at the end of the year, starting from 1 (1.5 means +50%). Further right is better. The dashed line is the floor.</p>
       <div class="plotbox"><svg class="plot" id="pDots" viewBox="0 0 1100 520" role="img" aria-label="Wealth at the end of the year for each portfolio rule, with the floor"></svg><div class="tip" id="tipP" hidden></div></div>
-      <p class="takeaway"><b>What it tells us:</b> every proven rule ends to the right of the floor, as promised. But few beat simply rebalancing equally, because the forecasts had almost no skill. The best single coin in hindsight is far ahead, but nobody could have picked it in advance. <span class="where">Where the numbers come from: <code>results/portfolio_b.csv</code> and <code>results/portfolio_c.csv</code>, from real Binance Vision daily prices.</span></p>
+      <p class="takeaway"><b>What it tells us:</b> the rules with a proven floor (<a class="term" href="glossary.html#rule-ram">RAM</a>, <a class="term" href="glossary.html#rule-mop">MOP</a> and <a class="term" href="glossary.html#rule-pop">POP</a>) finished above it every year. None of them beat keeping equal amounts in every coin every year.</p>
+        <details class="more"><summary>How to read this chart, and what the shapes mean</summary>
+          <p><b>What it shows:</b> the result of a whole year of investing for every rule, side by side.</p>
+          <p><b>How to read it:</b> one row per rule, showing its <a class="term" href="glossary.html#wealth">wealth</a> at the end of the year, starting from 1 (so 1.5 means +50%). Further right is better. The dashed line is the floor; the shaded zone left of it is where the proven rules may never end up.</p>
+          <p><b>Shapes:</b> squares are simple strategies (buy and hold, rebalance equally, the best coin in hindsight); circles use the boosted trees or a random forecast; diamonds use 7-day momentum; triangles are our trust-dial split.</p>
+          <p><b>Colours:</b> one per rule (RAM, MOP, POP). Hollow rings show the worst of many random forecasts.</p>
+          <p><b>In more detail:</b> every proven rule ends to the right of the floor, as promised. Whether they beat simply rebalancing equally depends on the year: 2024 was a good one, and in 2025 none did. The forecasts had almost no skill. The best single coin in hindsight is far ahead, but nobody could have picked it in advance.</p>
+          <p class="where">Where the numbers come from: <code>results/portfolio_b.csv</code> and <code>results/portfolio_c.csv</code>, from real Binance Vision daily prices.</p>
+        </details>
     </div>
 
-    <div class="card chart" style="margin-top:22px">
+    <details class="extra"><summary>Every rule in every year, as a table</summary>
+    <div class="card chart">
       <h3>Year by year</h3>
-      <p class="sub"><b>What it shows:</b> every rule in every year, as numbers. <b>How to read it:</b> Wealth at the end of each year. Blue cells beat simply keeping equal amounts in every coin (<a class="term" href="glossary.html#rebalance">rebalancing equally</a>); coral cells did worse. Rows marked with a ✓ never ended a day below the floor. <b>The numbers:</b> wealth at the end of the year, starting from 1, so 1.50 means +50% and 0.70 means −30%.</p>
+      <p class="sub">Blue cells beat keeping equal amounts in every coin (<a class="term" href="glossary.html#rebalance">rebalancing equally</a>). Coral cells did worse.</p>
       <div class="table-wrap"><table class="nice heat" id="pTable"><thead></thead><tbody></tbody></table></div>
-      <p class="takeaway"><b>What it tells us:</b> whole rows of coral mean a rule rarely beat simple equal rebalancing; a blue cell is a year where the forecast helped. Fees turn several blue cells coral. <span class="where">Where the numbers come from: the same saved portfolio results.</span></p>
+      <p class="takeaway"><b>What it tells us:</b> no forecast rule beat equal rebalancing in every year, and fees make it harder still.</p>
+        <details class="more"><summary>How to read this table</summary>
+          <p><b>What it shows:</b> every rule in every year, as numbers.</p>
+          <p><b>How to read it:</b> each cell is the wealth at the end of a year. Blue cells beat simply keeping equal amounts in every coin (<a class="term" href="glossary.html#rebalance">rebalancing equally</a>); coral cells did worse. Rows marked with a ✓ never ended a day below the floor.</p>
+          <p><b>The numbers:</b> wealth at the end of the year, starting from 1, so 1.50 means +50% and 0.70 means −30%.</p>
+          <p><b>In more detail:</b> a coral cell is a year where the rule fell behind simple equal rebalancing; a blue cell is a year where the forecast helped. Fees turn several blue cells coral.</p>
+          <p class="where">Where the numbers come from: the same saved portfolio results.</p>
+        </details>
     </div>
+    </details>
 
-    <div class="grid2 rchart" style="margin-top:22px">
+    <details class="extra"><summary>Two more: how good the forecasts were, and what a perfect one would earn</summary>
+    <div class="grid2 rchart">
       <div class="card chart">
         <h3>How good were the forecasts?</h3>
-        <p class="sub">How often each forecast's top coin<b>What it shows:</b> whether the forecasts were any good. <b>How to read it:</b>  really was the day's best, and its <a class="term" href="glossary.html#rank-correlation">rank correlation</a> (1 = perfect order, 0 = no better than chance). A blind guess gets 12.5% and 0. <b>Columns:</b> "top pick" is how often the forecast's first choice was the day's best coin; "rank corr." scores the whole order, from −1 (backwards) to 1 (perfect).</p>
+        <p class="sub">How often each forecast's first choice really was the day's best coin. A blind guess gets 12.5%.</p>
         <div class="table-wrap"><table class="nice" id="pSkillTable"><thead></thead><tbody></tbody></table></div>
-        <p class="takeaway"><b>What it tells us:</b> the top pick was right on 11% to 21% of days, against 12.5% for a blind guess, and the rank correlation stayed between −0.04 and +0.05, practically zero. The forecasts had almost no skill, so the rules could not gain much from them and stayed near their floor. <span class="where">Where the numbers come from: the saved portfolio results.</span></p>
+        <p class="takeaway"><b>What it tells us:</b> the forecasts had almost no skill, so the rules could not gain much from them.</p>
+        <details class="more"><summary>How to read this table</summary>
+          <p><b>What it shows:</b> whether the forecasts were any good.</p>
+          <p><b>How to read it:</b> how often each forecast's top coin really was the day's best, and its <a class="term" href="glossary.html#rank-correlation">rank correlation</a> (1 = perfect order, 0 = no better than chance). A blind guess gets 12.5% and 0.</p>
+          <p><b>Columns:</b> "top pick" is how often the forecast's first choice was the day's best coin; "rank corr." scores the whole order, from −1 (backwards) to 1 (perfect).</p>
+          <p><b>In more detail:</b> the top pick was right on 11% to 21% of days, against 12.5% for a blind guess, and the rank correlation stayed between −0.04 and +0.05, practically zero. The forecasts had almost no skill, so the rules could not gain much from them and stayed near their floor.</p>
+          <p class="where">Where the numbers come from: the saved portfolio results.</p>
+        </details>
       </div>
       <div class="card chart">
         <h3>What a perfect forecast would earn</h3>
-        <p class="sub"><b>What it shows:</b> what the rules would earn if the forecast were perfect. <b>How to read it:</b> one group per year; each shape is a rule, named in the key. With tomorrow's prices known, wealth grows thousands of times (<a class="term" href="glossary.html#log-scale">log scale</a>). Every year MOP beat RAM and stayed above its proven minimum (the short bar).</p>
+        <p class="sub">Wealth after a year if tomorrow's prices were known. Each step up the scale is a multiplication (<a class="term" href="glossary.html#log-scale">log scale</a>).</p>
         <div class="plotbox"><svg class="plot" id="pPerfectChart" viewBox="0 0 560 400" role="img" aria-label="Wealth with a perfect forecast by year, log scale"></svg><div class="tip" id="tipPerfect" hidden></div></div>
         <div class="legend" id="pPerfectLegend"></div>
-        <p class="takeaway"><b>What it tells us:</b> with perfect knowledge, wealth would multiply thousands of times in a year. The gap between this and the real results is the value a forecast could add, and the real forecasts captured almost none of it. <span class="where">Where the numbers come from: the saved portfolio results, with a forecast that is given tomorrow's real prices.</span></p>
+        <p class="takeaway"><b>What it tells us:</b> a perfect forecast would multiply the money thousands of times. All the value is in the forecast.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> what the rules would earn if the forecast were perfect.</p>
+          <p><b>How to read it:</b> one group per year; each shape is a rule, named in the key. With tomorrow's prices known, wealth grows thousands of times (<a class="term" href="glossary.html#log-scale">log scale</a>). Every year MOP beat RAM and stayed above its proven minimum (the short bar).</p>
+          <p><b>In more detail:</b> with perfect knowledge, wealth would multiply thousands of times in a year. The gap between this and the real results is the value a forecast could add, and the real forecasts captured almost none of it.</p>
+          <p class="where">Where the numbers come from: the saved portfolio results, with a forecast that is given tomorrow's real prices.</p>
+        </details>
       </div>
     </div>
+    </details>
 
-    <div class="card" style="margin-top:22px">
-      <h3>What this shows</h3>
+    <details class="formula">
+      <summary>The findings in full</summary>
       <ul class="findings" id="pFindings">
         <li><b>The floor held on real data,</b> every day of every year, for every rule that promises it, including the worst of many random forecasts.</li>
         <li><b>The forecasts had almost no skill:</b> neither the boosted trees nor 7-day momentum ordered the coins better than chance. So the rules mostly stayed near their floor.</li>
@@ -236,7 +307,7 @@
         <li><b>Fees matter:</b> following a daily forecast means trading a lot. With the boosted trees, POP, which plans for fees, traded half to three-quarters as much as MOP and ended above it after fees every year. With a perfect forecast it ended below MOP: the 2026 paper proves that no rule can be best on every path once there are fees.</li>
         <li><b>A perfect forecast would be worth a fortune,</b> so all the value is in the forecast, and none of these forecasts had it.</li>
       </ul>
-    </div>
+    </details>
 
     <details class="formula">
       <summary>How this was measured</summary>
@@ -252,11 +323,10 @@
   </div>
 </section>
 
-<section class="tint">
+<section class="panel">
   <div class="wrap">
-    <p class="kicker">Portfolio playground</p>
     <h2 id="pplay">Try it: how much is a forecast worth?</h2>
-    <p class="lead">Make up a year of eight coins that move like the real ones (<a class="term" href="glossary.html#simulated">simulated</a>), choose how good the forecast is, and watch RAM and MOP against the floor. Try "always right", then "random", then "always backwards": the floor holds in every case. This runs TrustDial's real code <a class="term" href="glossary.html#pyodide">in your browser</a>.</p>
+    <p class="lead">Make up a year of eight coins that move like the real ones (<a class="term" href="glossary.html#simulated">simulated</a>). Then choose how good the forecast is and see if the rules stay above the floor.</p>
     <div class="play">
       <aside class="card controls" aria-label="Portfolio playground controls">
         <div id="ppStartBox">
@@ -270,11 +340,10 @@
             <input id="ppQ" type="range" min="0" max="100" value="50">
             <div class="ticks"><span>always backwards</span><span>random</span><span>always right</span></div>
             <div class="hint" id="ppQhint"></div>
-            <div class="hint">Right: the forecast orders the coins correctly. Middle: a random order. Left: exactly backwards.</div>
           </div>
           <h3>Trading fees</h3>
           <div class="seg three" id="ppFee"><button type="button" data-v="0" aria-pressed="true">None</button><button type="button" data-v="0.001" aria-pressed="false">0.1%</button><button type="button" data-v="0.003" aria-pressed="false">0.3%</button></div>
-          <p class="hint small muted" style="margin:6px 0 0">Charged on each sale and each purchase.</p>
+          <p class="hint small muted" style="margin:6px 0 0">Paid on every sale and purchase.</p>
           <h3>Market</h3>
           <p style="margin:0"><button type="button" class="small-btn" id="ppNew">Simulate another year</button> <span class="small muted" id="ppSeed"></span></p>
         </div>
@@ -283,14 +352,20 @@
       <div class="charts2">
         <div class="card chart">
           <h3>Wealth over the year</h3>
-          <p class="sub"><b>What it shows:</b> how much money each rule has, day by day, in the simulated year. <b>How to read it:</b> starting from 1, on a log scale (equal steps mean equal percentage changes). Each coloured line is a rule, named in the key; the dashed line is the floor and the shaded zone is below it. A rule must never enter the shaded zone.</p>
+          <p class="sub">Money over time, starting from 1. The dashed line is the floor. No rule should enter the shaded zone below it.</p>
           <div class="idle" id="ppIdle">
             <p>Nothing has run yet. The playground starts only when you ask, because it first downloads Python into your browser (about 30 MB, 10 to 30 seconds).</p>
             <button type="button" class="btn" id="ppStart2">Start the playground</button>
           </div>
           <div class="legend" id="ppLegend"></div>
           <div class="plotbox"><svg class="plot" id="ppChart" hidden viewBox="0 0 760 420" role="img" aria-label="Wealth of each portfolio rule over the simulated year"></svg><div class="tip" id="tipPP" hidden></div></div>
-          <p class="takeaway"><b>What it tells us:</b> move the quality slider. With a good forecast, MOP and RAM climb far above the floor; with a random or backwards one they fall back towards it, but never below. That is the guarantee: the forecast decides how much you can gain, the floor decides how much you can lose.</p>
+          <p class="takeaway"><b>What it tells us:</b> a good forecast lifts the rules far above the floor. A bad one pulls them back towards it, but never below.</p>
+        <details class="more"><summary>How to read this chart</summary>
+          <p><b>What it shows:</b> how much money each rule has, day by day, in the simulated year.</p>
+          <p><b>How to read it:</b> starting from 1, on a log scale (equal steps mean equal percentage changes). Each coloured line is a rule, named in the key; the dashed line is the floor and the shaded zone is below it. A rule must never enter the shaded zone.</p>
+          <p><b>In more detail:</b> move the quality slider. With a good forecast, MOP and RAM climb far above the floor; with a random or backwards one they fall back towards it, but never below. That is the guarantee: the forecast decides how much you can gain, the floor decides how much you can lose.</p>
+          
+        </details>
         </div>
         <div class="card chart">
           <h3>At the end of the year</h3>
@@ -300,7 +375,10 @@
         </div>
       </div>
     </div>
-    <p class="small muted" style="margin-top:14px">The simulated coins use the daily averages, swings and co-movements measured on the eight real coins from 2021 to 2025 (Binance Vision data). The forecast is the paper's test forecaster: on each day it is right with some chance, backwards with some chance, and otherwise a random order. MOP gets forecast gains in the same order. POP, which plans for fees, is too slow to run live here; its real results are above.</p>
+    <details class="formula"><summary>How this playground works</summary>
+      <p>It runs TrustDial's real code <a class="term" href="glossary.html#pyodide">in your browser</a>.</p>
+      <p>The simulated coins use the daily averages, swings and co-movements measured on the eight real coins from 2021 to 2025 (Binance Vision data). The forecast is the paper's test forecaster: on each day it is right with some chance, backwards with some chance, and otherwise a random order. MOP gets forecast gains in the same order. POP, which plans for fees, is too slow to run live here; its real results are above.</p>
+    </details>
   </div>
 </section>
 </main>
@@ -308,11 +386,17 @@
 <footer class="site">
   <div class="wrap">
     <div class="logo"><img src="assets/logo.svg" alt="" width="26" height="26"> TrustDial</div>
+    <p>Built by <b>Andisha Safdariyan</b> · <a href="https://github.com/Andisha2004/TrustDial">Code on GitHub</a> · <a href="https://www.linkedin.com/in/andisha-safdariyan-873286215">LinkedIn</a></p>
+    <p>The rules come from published research papers. TrustDial implements and tests them; it did not invent them. This is research, not financial advice.</p>
+    <p>Prices: <a href="https://data.binance.vision/">Binance Vision</a>, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. TrustDial is not affiliated with Binance.</p>
+    <details><summary>Full credits and limits</summary>
     <p>Selling rules: Sun et al.'s Pareto-optimal one-way and sell-all-at-once rules (Sun, Lee, Hajiesmaili, Wierman and Tsang, NeurIPS 2021); PROFILE and ADA-PO (Elenter, Angelopoulos, Dürr and Lefki, NeurIPS 2024); the one-way threshold rule in the form of Sun et al., whose ratio El-Yaniv, Fiat, Karp and Turpin (2001) proved is the best possible without a forecast; El-Yaniv et al.'s √(LU) reservation price; selling evenly; and following the forecast. Portfolio rules: RAM (Zhang, Zhao and Zomaya, NeurIPS 2025), MOP and POP (Zhang, Zhao and Zomaya, NeurIPS 2026); the trust-dial split is TrustDial's own addition. TrustDial implements and benchmarks these rules; it did not invent them.</p>
     <p>All results on this page are statistics computed from <a href="https://data.binance.vision/">Binance Vision</a> data, and are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (non-commercial, with credit). TrustDial is not affiliated with or endorsed by Binance.</p>
     <p>Model limits: no fees or market impact, and any fraction can be sold at once. Not financial advice.</p>
+    </details>
   </div>
 </footer>
+<script src="assets/site.js"></script>
 
 <script src="assets/chart.js"></script>
 <script src="assets/results.js"></script>
