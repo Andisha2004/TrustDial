@@ -72,7 +72,7 @@ for sym in args.symbols:
                     summary.append(d)
     print(f"{sym}: {len(weeks)} weeks done")
 
-cols = ["asset", "forecaster", "crash_prob", "family", "method", "weeks", "mean", "p95", "worst",
+cols = ["asset", "forecaster", "crash_prob", "family", "method", "weeks", "mean", "mean_share", "p95", "worst",
         "mean_lambda", "regret", "regret_bound"]
 write_csv(out / "lambda_study.csv", [{c: d[c] for c in cols} for d in summary])
 print(f"wrote {out}/lambda_study.csv ({len(summary)} lines)")
