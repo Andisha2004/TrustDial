@@ -82,7 +82,6 @@
   function findings(f) {
     $("violations").textContent = f.bound_violations;
     $("violationsText").textContent = `Every rule kept its proven minimum in all ${f.result_rows_checked} tests on real prices.`;
-    $("weeks").textContent = f.worst_week.follow.weeks;
   }
 
   Promise.all(["data/home_example.json", "data/home_findings.json"].map(u => fetch(u).then(r => {
