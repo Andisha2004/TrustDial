@@ -12,7 +12,7 @@
 <body>
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a><span class="by">by Andisha Safdariyan</span>
+    <a class="logo" href="index.html"><img src="assets/logo.svg" alt="" width="24" height="24"> TrustDial</a><a class="by" href="index.html#author">by Andisha Safdariyan</a>
     <nav class="menu" aria-label="Main">
       <a href="index.html" aria-current="page">Home</a>
       <a href="playground.html">Playground</a>
@@ -102,7 +102,26 @@
   </div>
 </section>
 
-<section id="example">
+<section id="author">
+  <div class="wrap">
+    <p class="kicker">Who made this</p>
+    <div class="author">
+      <div>
+        <h2>Built by Andisha Safdariyan</h2>
+        <p class="lead">The trading rules come from five research papers. This project turns them into working code, tries to break them, and tests them on real prices.</p>
+        <div class="btns"><a class="btn" href="https://github.com/Andisha2004/TrustDial">See the code</a><a class="btn ghost" href="https://www.linkedin.com/in/andisha-safdariyan-873286215">LinkedIn</a></div>
+      </div>
+      <ul class="built">
+        <li><b>One library for five papers.</b> Every rule is written in Python and checked against the full paper.</li>
+        <li><b>Tests that try to break the rules.</b> They search thousands of hard price paths for a broken guarantee.</li>
+        <li><b>A fair race on real prices.</b> Every rule faced the same <span id="weeks">243</span> weeks, forecasts and crashes, for Bitcoin and for Ethereum.</li>
+        <li><b>New additions.</b> A harsher crash test, a trust dial for investing in many coins, and a study of <a href="results.html#lambda">how to set the dial</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="example" class="tint">
   <div class="wrap">
     <p class="kicker">Try it</p>
     <h2>How far should you trust the forecast?</h2>
@@ -162,7 +181,7 @@
   </div>
 </section>
 
-<section class="tint">
+<section>
   <div class="wrap">
     <p class="kicker">Next pages</p>
     <h2>Explore further</h2>

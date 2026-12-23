@@ -387,6 +387,7 @@ a.term:hover, a.term:focus-visible { color: var(--blue); text-decoration-color: 
 /* ---------- less on screen: folds, tabs, "?" hints, and who made it ---------- */
 [hidden] { display: none !important; }
 .by { color: var(--muted); font-size: 16px; font-style: italic; text-decoration: none; margin-left: -8px; }
+.by:hover { color: var(--blue); }
 .proof-title { margin: 20px 0 0; font-weight: 700; }
 .proof-title + .proof { margin-top: 10px; }
 details > summary { cursor: pointer; }
@@ -408,6 +409,11 @@ details.extra[open] > summary { margin-bottom: 16px; }
 .found h3 { margin-top: 4px; }
 .found .num-big { font-size: clamp(28px, 3vw, 36px); white-space: nowrap; }
 .found .card p { font-size: 17px; }
+#author { scroll-margin-top: 60px; }
+.author { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 44px; align-items: start; }
+.built { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.built li { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow); }
+.built b { display: block; font-size: 19px; }
 .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
 .tabs a { display: grid; gap: 2px; align-content: start; padding: 12px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
 .tabs a span { color: var(--muted); font-size: 15px; font-style: italic; }
@@ -436,5 +442,5 @@ footer.site details { margin-top: 10px; }
 footer.site summary { color: #93c5fd; font-style: italic; }
 footer.site summary::marker { color: #fdba74; }
 @media (prefers-color-scheme: dark) { .tabs a[aria-current] { color: #081a2e; } }
-@media (max-width: 900px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .author { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 @media (max-width: 640px) { .found.grid4 { grid-template-columns: minmax(0, 1fr); } .tabs a { padding: 10px 12px; } .panel .num-big { font-size: 27px; } details.group { padding: 0 14px; } .by { margin-left: 0; } }
