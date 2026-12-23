@@ -117,7 +117,7 @@
         <li><b>The forecasts</b> of each week's highest price, all made from past data only: last week's high (Sun et al.'s choice); gradient-boosted trees on volatility, range and momentum, retrained every four weeks; and the same trees aimed at the 30% quantile, so that they lean low, since forecasting too high is the costly mistake for a seller.</li>
         <li><b>The crash tests.</b> Each week, with the chance shown, its prices drop to L. In our test the last 10% of the week drops; in Sun et al.'s test (their Section 5) only the last price drops. Every rule sees the same crashed weeks.</li>
         <li><b>The score.</b> The ratio is the week's highest price divided by the rule's average selling price, so lower is better and 1 is perfect. The share of the best price is 1 ÷ ratio. The rules that sell in one go (following the forecast, the reservation price and Sun et al.'s sell-all-at-once rule) solve a slightly different problem from the rules that sell gradually, so their proven bounds differ.</li>
-        <li><b>Limits.</b> No fees, slippage or market impact; any fraction can be sold at the 5-minute close. Two coins on one exchange, and one random seed for the crashes.</li>
+        <li><b>Limits.</b> No fees, slippage or market impact; any fraction can be sold at the 5-minute close. This part covers two coins on one exchange, with one random seed for the crashes; <a href="#markets">more seeds and other markets</a> are below.</li>
       </ul>
       <p class="small muted">Made by <code>examples/week5_benchmark.py</code>; saved in <code>results/benchmark_summary.csv</code> and <code>results/benchmark_summary_sun_crash.csv</code>.</p>
     </details>
@@ -172,6 +172,36 @@
       </ul>
       <p class="small muted">Sun et al. (2021) also learn λ as they go, with a different method (Maillard and Munos, 2010). The methods here are our own choice, not a rerun of theirs. Made by <code>examples/week5b_lambda.py</code>; saved in <code>results/lambda_study.csv</code>.</p>
     </div>
+  </div>
+</section>
+
+<section id="markets-section">
+  <div class="wrap">
+    <p class="kicker">Luck and other markets</p>
+    <h2 id="markets">Different luck, other markets</h2>
+    <p class="lead">Do the results depend on luck, or only hold for crypto? We picked the crash weeks at random 1,000 times (1,000 <a class="term" href="glossary.html#random-seed">random seeds</a>), in nine markets. When 30% of weeks crash, PROFILE, the rule with a safety net, beat blindly following the forecast in a bad week or month: in every market, in every one of the 1,000 tries.</p>
+    <div class="card chart">
+      <div class="filters" style="margin-top:0">
+        <div class="filter"><span class="flabel">Show</span>
+          <div class="seg" id="marketsShow" role="group" aria-label="Which score to show"><button type="button" data-v="bad" aria-pressed="true">Bad 1-in-20 sale</button><button type="button" data-v="average" aria-pressed="false">Average sale</button></div></div>
+      </div>
+      <h3>The same test in nine markets</h3>
+      <p class="sub"><b>What it shows:</b> the <a class="term" href="glossary.html#share">share of the best price</a> three rules got in each market. Further right is better. The pale bar behind each mark is how far the score moved across the 1,000 tries: a short bar means luck hardly matters.</p>
+      <div class="legend" id="marketsLegend"></div>
+      <div class="plotbox"><svg class="plot" id="marketsChart" viewBox="0 0 1100 490" role="img" aria-label="Share of the best price for three rules in nine markets, with the spread over 1,000 random seeds"></svg><div class="tip" id="tipMarkets" hidden></div></div>
+      <p class="takeaway"><b>What it tells us:</b> the safety net works outside crypto too, but it has a cost. On an average sale of gold, euros, pounds or yen, following the forecast did slightly better than PROFILE. If only 10% of weeks crash, following the forecast usually did better in a bad week too, for gold, euros and pounds. And selling evenly, with no forecast at all, beat PROFILE in a bad week in all nine markets.</p>
+    </div>
+    <details class="formula">
+      <summary>How this was measured</summary>
+      <ul>
+        <li><b>What the random seed does.</b> A seed is the number that decides which weeks end in a crash. Each week had a 30% chance. The other charts for selling one coin use one seed; here we used 1,000. The mark is the middle result, and the pale bar covers 95% of them. The forecast also has a seed, but five different ones gave exactly the same Bitcoin forecasts.</li>
+        <li><b>With fewer crashes the gap is smaller.</b> With a 10% chance of a crash, PROFILE beat following the forecast in a bad week in at least 99% of tries for Bitcoin, Ethereum, US companies, oil and natural gas. For the yen it was about half of the tries, and for gold, the euro and the pound about a third.</li>
+        <li><b>Nothing was re-tuned.</b> Every market uses the same rules, forecast (boosted trees, leaning low), trust dial (λ = 0.5) and price range (the last four weeks or months, widened by 10%). Only weeks and months that stayed inside their range are shown. No guarantee was broken in any market.</li>
+        <li><b>One-week sales</b> use 5-minute prices from Binance Vision. Gold is PAXG, a digital token backed by real gold. The euro is priced in USDT, a digital dollar. "US companies" joins Apple, Amazon, Google, Meta, Microsoft, Nvidia and Tesla. These are futures, contracts that follow the share price, and not the shares themselves. They began in 2026, so there are only 157 weeks in total, and the seven companies often move together.</li>
+        <li><b>One-month sales</b> use one price a day for 21 trading days, because no free 5-minute prices were available. Oil and natural gas prices come from the U.S. Energy Information Administration, and the pound and yen from the Federal Reserve. US oil closed below zero on 20 April 2020. The rules need prices above zero, so that day is left out.</li>
+      </ul>
+      <p class="small muted">Made by <code>examples/week6_markets_seeds.py</code>; saved in <code>results/markets_seeds_summary.csv</code>.</p>
+    </details>
   </div>
 </section>
 
@@ -316,6 +346,7 @@
 
 <script src="assets/chart.js"></script>
 <script src="assets/results.js"></script>
+<script src="assets/markets.js"></script>
 <script src="assets/portfolio.js"></script>
 <script src="assets/terms.js"></script>
 </body>
