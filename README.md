@@ -72,7 +72,7 @@ Run a heavier search with `pytest --hypothesis-profile=ci-heavy`.
 | `trustdial.angelopoulos2024` | `Profile` (a step function "if the peak lands here, my ratio must be ≤ t"), `profile_threshold` / `is_feasible` (Algorithm 1, PROFILE: decides feasibility in O(l) and builds the selling curve), `tolerance_profile` (the paper's ±10% profile), `ProfileAlgorithm`, and `AdaPO(r)` (Algorithm 2: adaptive Pareto-optimal) |
 | `trustdial.bounds` | Closed-form ratios from the papers: `√θ` (1-max-search), `α* = 1 + W((θ−1)/e)` (one-way trading), the naive linear-blend robustness, and the Pareto lower bound `θ/γ` |
 | `trustdial.data` | Binance public data: `download_klines` (monthly zips with SHA-256 checksum checks, into a local git-ignored folder), `load_klines` (handles millisecond and post-2025 microsecond timestamps, headers, duplicates), and the `trustdial-fetch` command |
-| `trustdial.benchmark` | `run_benchmark` (every rule × forecaster × crash level on the same weeks, ratio = best price / revenue, checks each proven bound on weeks inside `[L, U]`), `default_rules` (all rules, with PROFILE and ADA-PO matched to Sun et al.'s robustness at the same λ), `summarize` (mean, 95th percentile, worst) |
+| `trustdial.benchmark` | `run_benchmark` (every rule × forecaster × crash level on the same weeks, ratio = best price / revenue, checks each proven bound on weeks inside `[L, U]`), `default_rules` (all rules, with PROFILE and ADA-PO matched to Sun et al.'s robustness at the same λ), `summarize` (mean ratio, mean share of the best price, 95th percentile, worst) |
 | `trustdial.lambda_selection` | Ways to set the trust dial λ week by week from past weeks only: `fixed`, `follow_the_leader`, `hedge` (multiplicative weights; the coin is split across λ settings, which `Split` runs exactly), and `best_in_hindsight` as the yardstick, with `regret` and the Hedge regret bound |
 | `docs/demo/` | The interactive demo: `index.html` (page), `demo.py` (Python side, tested in `tests/test_demo.py`) and a copy of the package made by `examples/build_demo.py` |
 | `site/` | The website: static pages, shared style and charts in `site/assets/`, and data in `site/data/` written by `examples/build_site.py` and tested in `tests/test_site.py` |
@@ -115,7 +115,7 @@ Binance BTCUSDT and ETHUSDT, 5-minute closes, January 2021 to November 2025: 243
 What it shows:
 
 - **No proven bound was broken** on any in-range week (0 violations across all 252 summary rows).
-- **Without crashes, every rule averages 5–6% below the week's best price, and the rules differ from each other by under 2%.** The trailing range is narrow (median θ = U/L of 1.51 for BTC and 1.62 for ETH), so a forecast has little room to help.
+- **Without crashes, every rule averages 4–6% below the week's best price, and the rules differ from each other by under 2%.** The trailing range is narrow (median θ = U/L of 1.51 for BTC and 1.62 for ETH), so a forecast has little room to help.
 - **Crashes separate the rules.** Rules that trust the forecast most (follow-forecast, Sun et al. with λ = 0.25, ADA-PO) have the worst tails: up to 1.61 on BTC and 1.90 on ETH. PROFILE keeps the smallest worst case of the forecast-using rules (1.27 BTC, 1.23 ETH), as Elenter et al. (2024) predict.
 - **TWAP (sell evenly) is a strong simple baseline** on these mild weeks: under crashes it has the lowest worst case on BTC (1.16) and is close to PROFILE on ETH (1.25 vs 1.23). This is reported as measured.
 
@@ -131,9 +131,9 @@ python examples/week5_benchmark.py --symbols BTCUSDT ETHUSDT --start 2021-01 --e
 Every forecast-using rule has a trust dial λ (0 = trust the forecast, 1 = ignore it). The best setting depends on how good the forecasts turn out to be, which is only known afterwards. We ran Sun et al.'s one-way rule, PROFILE and ADA-PO at λ = 0, 0.1, …, 1 on the same 243 weeks per asset as Week 5a (now all weeks, including those that broke their trailing range), in time order, and compared ways of setting λ each week using past weeks only:
 
 - **fixed**: one λ for every week.
-- **follow-the-leader**: use the λ with the best average so far.
+- **follow-the-leader**: use the λ with the best mean share of the best price so far.
 - **hedge**: multiplicative weights over the 11 settings. The coin is *split* across the settings by their weights. Because revenue is linear in the amount sold, this split is itself a valid selling rule, and its ratio is never worse than the weighted average of its parts' ratios (so it keeps their worst-case guarantees). It uses the standard rate η = √(8 ln K / T).
-- **best in hindsight**: the single λ that turned out best. Not usable in practice, it is the yardstick.
+- **best in hindsight**: the single λ with the best mean share of the best price over all weeks. Not usable in practice, it is the yardstick. **Regret** is how far a method falls behind it: divided by the number of weeks, it is the gap between their mean shares.
 
 Sun et al. one-way rule with the GBM q0.3 forecast; each cell is mean / worst ratio:
 
@@ -150,7 +150,7 @@ What it shows:
 
 - **No single λ is right.** The best λ in hindsight ranges from 0 to 1 across assets, forecasters, crash levels and rules.
 - **Trusting the forecast fully (λ = 0) is the risky choice** for Sun et al.'s rule and ADA-PO: it has their worst tail whenever crashes happen (up to 1.90 on ETH). PROFILE barely depends on λ.
-- **Hedge is the safest learned choice.** It stays close to a balanced λ (average weighted λ between 0.47 and 0.56 in every setting), and its worst week was never worse than the worst of the three fixed settings in any of the 36 settings, and is often among the best (1.30 on BTC with no crash vs 1.42 for λ = 0 and 0.5). Its regret stayed far inside its theoretical bound (at most 2.06 vs 17.07). The bound is loose because weekly differences between λ settings are tiny.
+- **Hedge is the safest learned choice.** It stays close to a balanced λ (average weighted λ between 0.47 and 0.56 in every setting), and its worst week was never worse than the worst of the three fixed settings in any of the 36 settings, and is often among the best (1.30 on BTC with no crash vs 1.42 for λ = 0 and 0.5). Its regret stayed far inside its bound: at most 2.06 against 17.07 in total over the 243 weeks, which is 0.85% against 7.0% of the best price per week. The bound is loose because weekly differences between λ settings are tiny.
 - **Follow-the-leader chases noise.** It can match the yardstick under crashes, but on BTC with no crash it has the worst mean of all methods in 5 of the 6 rule and forecaster pairs.
 - **PROFILE barely depends on λ:** λ = 0, 0.5 and the best λ give the same mean to three decimals in most settings. Its ±10% profile shape matters more than the robustness level.
 - The ETH worst case of 1.561 for every method comes from a week that broke its trailing `[L, U]` range, where no guarantee applies.

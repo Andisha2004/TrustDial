@@ -25,7 +25,9 @@
 
   const parse = rule => { const m = rule.match(/^(.*)\(lam=([\d.]+)\)$/); return m ? {fam: m[1], lam: +m[2]} : {fam: rule, lam: null}; };
   const pct = (r, d = 1) => (100 / r).toFixed(d) + "%";
-  const share = r => 1 / r;
+  const share = r => 1 / r;  // one week's ratio as a share of the best price (also fine for a median, percentile or worst week)
+  // An average share is the average of the weekly shares (mean_share). It is not 1 / (average ratio), which comes out lower.
+  const pctShare = (s, d = 1) => (100 * s).toFixed(d) + "%";
   const f3 = x => x.toFixed(3);
   const narrow = () => window.innerWidth < 640;
 
@@ -58,7 +60,7 @@
     el.addEventListener("pointerleave", () => untip(box));
     el.addEventListener("click", e => { e.stopPropagation(); tip(box, html, e); });
   }
-  const tipHtml = r => `<b>${label(r)}</b><br>Average week: ${pct(r.st.mean)} (ratio ${f3(r.st.mean)})<br>` +
+  const tipHtml = r => `<b>${label(r)}</b><br>Average week: ${pctShare(r.st.mean_share)} (average ratio ${f3(r.st.mean)})<br>` +
     `Bad 1-in-20 week: ${pct(r.st.p95)}<br>Worst week: ${pct(r.st.worst)} (ratio ${f3(r.st.worst)})<br><span class="muted">${r.st.n} weeks</span>`;
 
   // ---------- charts ----------
@@ -71,7 +73,7 @@
   function drawScatter() {
     const svg = $("scatter"), box = svg.parentElement, [w, h] = size(svg, 560, 420, 380, 400);
     const rs = rows(S, S.crash);
-    const xs = rs.map(r => share(r.st.mean)), ys = rs.map(r => share(r.st.worst));
+    const xs = rs.map(r => r.st.mean_share), ys = rs.map(r => share(r.st.worst));
     const [xlo, xhi] = padRange(Math.min(...xs), Math.max(...xs), 0.12), [ylo, yhi] = padRange(Math.min(...ys), Math.max(...ys), 0.12);
     const p = axes(svg, {x: 62, y: 14, w: w - 78, h: h - 70}, {xlo, xhi, ylo, yhi, xn: narrow() ? 4 : 6, yn: 5,
       xfmt: v => (v * 100).toFixed(1) + "%", yfmt: v => (v * 100).toFixed(0) + "%",
@@ -79,16 +81,16 @@
     // dial rules: a faint line through their three λ settings
     for (const fam of Object.keys(FAM).filter(f => FAM[f].dial)) {
       const pts = rs.filter(r => r.fam === fam).sort((a, b) => a.lam - b.lam);
-      if (pts.length > 1) line(p, pts.map(r => share(r.st.mean)), pts.map(r => share(r.st.worst)), {color: FAM[fam].color, width: 1.6, dash: "3 4"}).setAttribute("opacity", .55);
+      if (pts.length > 1) line(p, pts.map(r => r.st.mean_share), pts.map(r => share(r.st.worst)), {color: FAM[fam].color, width: 1.6, dash: "3 4"}).setAttribute("opacity", .55);
       for (const r of pts) if (r.lam !== S.lam) {
-        const c = svgEl("circle", {cx: p.X(share(r.st.mean)), cy: p.Y(share(r.st.worst)), r: 4.5, fill: "var(--card)", stroke: FAM[fam].color, "stroke-width": 1.6}, p.data);
+        const c = svgEl("circle", {cx: p.X(r.st.mean_share), cy: p.Y(share(r.st.worst)), r: 4.5, fill: "var(--card)", stroke: FAM[fam].color, "stroke-width": 1.6}, p.data);
         hoverable(c, box, tipHtml(r));
       }
     }
     const main = atLam(rs, S.lam).sort((a, b) => share(b.st.worst) - share(a.st.worst));
     const placed = [];
     for (const r of main) {
-      const cx = p.X(share(r.st.mean)), cy = p.Y(share(r.st.worst)), fam = FAM[r.fam];
+      const cx = p.X(r.st.mean_share), cy = p.Y(share(r.st.worst)), fam = FAM[r.fam];
       const g = svgEl("g", {}, p.data);
       if (fam.once) svgEl("rect", {x: cx - 7, y: cy - 7, width: 14, height: 14, rx: 2, fill: fam.color, stroke: "var(--card)", "stroke-width": 2, transform: `rotate(45 ${cx} ${cy})`}, g);
       else svgEl("circle", {cx, cy, r: 8, fill: fam.color, stroke: "var(--card)", "stroke-width": 2}, g);
@@ -121,7 +123,7 @@
       cs.forEach((c, i) => {
         const dot = svgEl("circle", {cx: p.X(c), cy: p.Y(ys[i]), r: 5, fill: fam.color, stroke: "var(--card)", "stroke-width": 1.5}, p.data);
         const rr = rows(S, c).find(q => q.rule === r.rule);
-        hoverable(dot, box, `<b>${label(r)}</b><br>Crash chance ${Math.round(c * 100)}%<br>Worst week: ${pct(rr.st.worst)}<br>Average week: ${pct(rr.st.mean)}`);
+        hoverable(dot, box, `<b>${label(r)}</b><br>Crash chance ${Math.round(c * 100)}%<br>Worst week: ${pct(rr.st.worst)}<br>Average week: ${pctShare(rr.st.mean_share)}`);
       });
       ends.push({y: p.Y(ys[ys.length - 1]), name: fam.name, color: fam.color});
     }
@@ -163,7 +165,7 @@
 
   function drawTable() {
     const rs = atLam(rows(S, S.crash), S.lam).map(r => ({r, name: label(r), uses: FAM[r.fam].uses ? 1 : 0,
-      mean: share(r.st.mean), p95: share(r.st.p95), worst: share(r.st.worst), rmean: r.st.mean, rworst: r.st.worst, viol: r.all.violations}));
+      mean: r.st.mean_share, p95: share(r.st.p95), worst: share(r.st.worst), rmean: r.st.mean, rworst: r.st.worst, viol: r.all.violations}));
     const k = S.sortK, sgn = S.sortUp ? 1 : -1;
     rs.sort((a, b) => typeof a[k] === "string" ? sgn * b[k].localeCompare(a[k]) : sgn * (a[k] - b[k]));
     const best = key => Math.max(...rs.map(x => x[key]));
@@ -194,7 +196,7 @@
     const rs = D.lambda_study.filter(e => e.asset === L.asset && e.family === L.fam && e.forecaster === L.fc && e.crash === L.crash);
     const order = ["fixed lam=0", "fixed lam=0.5", "fixed lam=1", "follow-the-leader", "hedge", "best-in-hindsight"];
     rs.sort((a, b) => order.findIndex(o => a.method.startsWith(o)) - order.findIndex(o => b.method.startsWith(o)));
-    const vals = rs.flatMap(r => [share(r.mean), share(r.worst)]);
+    const vals = rs.flatMap(r => [r.mean_share, share(r.worst)]);
     const [xlo] = padRange(Math.min(...vals), 1, 0.06);
     const left = narrow() ? 118 : 150;
     const p = axes(svg, {x: left, y: 26, w: w - left - 20, h: h - 80}, {xlo: Math.max(0, xlo), xhi: 1, ylo: 0, yhi: rs.length, yticks: [],
@@ -203,12 +205,12 @@
     rs.forEach((r, i) => {
       const y = p.box.y + i * rowH, g = svgEl("g", {}, p.data), hedge = r.method.startsWith("hedge");
       // a dumbbell: the worst week (left dot) joined to the average week (right dot), so no bar length is implied
-      const yc = y + rowH / 2, xm = p.X(share(r.mean)), xw = p.X(share(r.worst));
+      const yc = y + rowH / 2, xm = p.X(r.mean_share), xw = p.X(share(r.worst));
       svgEl("line", {x1: xw, x2: xm, y1: yc, y2: yc, stroke: "var(--sky-mid)", "stroke-width": hedge ? 6 : 4, "stroke-linecap": "round"}, g);
       svgEl("circle", {cx: xw, cy: yc, r: hedge ? 9 : 7.5, fill: share(r.worst) === worstMin ? "var(--bad)" : "var(--coral)", stroke: "var(--card)", "stroke-width": 2}, g);
       svgEl("circle", {cx: xm, cy: yc, r: hedge ? 9 : 7.5, fill: "var(--sky-deep)", stroke: "var(--card)", "stroke-width": 2}, g);
       svgEl("rect", {x: p.box.x, y, width: p.box.w, height: rowH, fill: "transparent"}, g);
-      hoverable(g, box, `<b>${methodName(r.method)}</b><br>Average week: ${pct(r.mean)} (ratio ${f3(r.mean)})<br>Worst week: ${pct(r.worst)} (ratio ${f3(r.worst)})<br>Average λ: ${r.mean_lambda.toFixed(2)}`);
+      hoverable(g, box, `<b>${methodName(r.method)}</b><br>Average week: ${pctShare(r.mean_share)} (average ratio ${f3(r.mean)})<br>Worst week: ${pct(r.worst)} (ratio ${f3(r.worst)})<br>Average λ: ${r.mean_lambda.toFixed(2)}`);
       const t = svgEl("text", {x: left - 10, y: y + rowH * 0.55, "text-anchor": "end", class: "row-label"}, p.g);
       t.textContent = methodName(r.method);
       if (hedge) t.setAttribute("font-weight", "700");
@@ -218,10 +220,14 @@
     svgEl("text", {x: left + 20, y: 15, class: "dot-label"}, lg).textContent = "average week";
     svgEl("circle", {cx: left + 137, cy: 11, r: 6, fill: "var(--coral)"}, lg);
     svgEl("text", {x: left + 150, y: 15, class: "dot-label"}, lg).textContent = "worst week";
+    // regret is saved as a total over all weeks; per week it is the gap between two average shares, in cents per $1 of the best price
+    const cents = (total, r) => 100 * total / r.weeks;
+    const best = rs.find(r => r.method === "best-in-hindsight"), hg = rs.find(r => r.method.startsWith("hedge"));
     $("lamTable").querySelector("tbody").innerHTML = rs.map(r => `<tr><td>${methodName(r.method)}</td><td class="num">${r.mean_lambda.toFixed(2)}</td>` +
-      `<td class="num">${r.method.startsWith("hedge") ? `${r.regret.toFixed(2)} <span class="muted">(bound ${r.regret_bound.toFixed(1)})</span>` : r.regret.toFixed(2)}</td></tr>`).join("");
-    $("lamNote").textContent = `Regret: how much worse in total than the best single λ in hindsight, in ratio points summed over the ${rs[0].weeks} weeks. ` +
-      `${FAM[L.fam].name}, ${ASSET[L.asset]}, forecast: ${FC[L.fc]}, ${Math.round(L.crash * 100)}% chance of a crash.`;
+      `<td class="num">${cents(r.regret, r).toFixed(2)}</td></tr>`).join("");
+    $("lamNote").textContent = `Regret in these results: the best single λ sold for ${pctShare(best.mean_share, 2)} of the best price in an average week. Hedge sold for ${pctShare(hg.mean_share, 2)}. ` +
+      `The gap is Hedge's regret: about ${cents(hg.regret, hg).toFixed(2)} cents for every $1 of the best price. The proof says it can never be more than ${cents(hg.regret_bound, hg).toFixed(1)} cents. ` +
+      `(${FAM[L.fam].name}, ${ASSET[L.asset]}, forecast: ${FC[L.fc]}, ${Math.round(L.crash * 100)}% chance of a crash, ${hg.weeks} weeks.)`;
   }
 
   // ---------- headline cards (read from the data, not typed in) ----------
@@ -232,7 +238,7 @@
     $("hWeeksText").textContent = "of Bitcoin, and as many of Ethereum, from 2021 to 2025.";
     $("hViol").textContent = both.reduce((s, e) => s + e.all.violations, 0);
     $("hViolText").textContent = "Every rule kept its proven minimum in every week that stayed inside its range.";
-    const calm = ours.filter(e => e.crash === 0).map(e => share(e.in_range.mean));
+    const calm = ours.filter(e => e.crash === 0).map(e => e.in_range.mean_share);
     $("hCalm").textContent = `${Math.floor(Math.min(...calm) * 100)}–${Math.ceil(Math.max(...calm) * 100)}%`;
     $("hCalmText").textContent = "of the best price, whichever rule or forecast, when there is no crash.";
     const pick = rule => ours.find(e => e.asset === "BTCUSDT" && e.crash === 0.3 && e.rule === rule && (e.forecaster === "gbm-q0.3" || e.forecaster === "-")).in_range.worst;

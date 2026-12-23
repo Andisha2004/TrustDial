@@ -4,7 +4,9 @@
 
 ## 1. The question
 
-You must sell one unit of an asset within a fixed window (here: one week). Prices arrive one at a time, every sale is final, and whatever is left at the end is sold at the last price. Prices are assumed to stay in a known range `[L, U]`, and `θ = U / L` measures how wide that range is. A rule is scored by its **competitive ratio**: the best price of the window divided by the rule's revenue. 1 is perfect; lower is better.
+You must sell one unit of an asset within a fixed window (here: one week). Prices arrive one at a time, every sale is final, and whatever is left at the end is sold at the last price. Prices are assumed to stay in a known range `[L, U]`, and `θ = U / L` measures how wide that range is. A rule is scored by its **competitive ratio**: the best price of the window divided by the rule's revenue. 1 is perfect; lower is better. For one week, 1 divided by the ratio is the **share of the best price** the rule got.
+
+Two averages appear below. The tables give the *mean ratio*: the average of the weekly ratios. Percentages "of the best price" give the *mean share*: the average of the weekly shares. They are close but not the same: 1 / (mean ratio) is never above the mean share (Jensen's inequality), because the mean ratio gives bad weeks more weight. The results files hold both (`mean` and `mean_share`).
 
 A machine-learning model can forecast the window's highest price `P`. If the forecast is right, a rule that trusts it can sell near the top. If it is wrong, trusting it can be very costly. *Learning-augmented* rules try to have both:
 
@@ -47,7 +49,7 @@ Every guarantee in the table is tested with property-based tests (Hypothesis). T
 - PROFILE meets every feasible profile on every path, and shrinking the smallest feasible profile by 0.1% makes it infeasible;
 - Hedge's regret stays within its bound, splitting the coin across λ settings never does worse than the weighted average of its parts, and no rule ever looks ahead.
 
-The full suite has 218 tests, and it passes on Python 3.10, 3.12 and 3.13 in CI.
+The full suite has over 350 tests, and it passes on Python 3.10, 3.12 and 3.13 in CI.
 
 ## 4. Revisiting the 2024 paper's comparison
 
@@ -109,7 +111,7 @@ Mean / 95th percentile / worst ratio on in-range weeks (from `results/week5a_tab
 Findings:
 
 1. **No proven bound was broken** on any in-range week.
-2. **Without crashes, the forecasts barely matter.** Every rule averages 5–6% below the week's best price, and the rules are within 2% of each other. Real trailing ranges are narrow (median `θ` of 1.51 for BTC and 1.62 for ETH), while the theory's worst cases need wide ranges.
+2. **Without crashes, the forecasts barely matter.** Every rule averages 4–6% below the week's best price, and the rules are within 2% of each other. Real trailing ranges are narrow (median `θ` of 1.51 for BTC and 1.62 for ETH), while the theory's worst cases need wide ranges.
 3. **Crashes separate the rules.** The rules that trust the forecast most have the worst bad weeks: up to 1.61 on BTC and 1.90 on ETH. Among forecast-using rules, PROFILE has the smallest worst case (1.27 on BTC, 1.23 on ETH), as Elenter et al. predict.
 4. **Selling evenly (TWAP) is a strong baseline on mild weeks.** Under crashes it has the lowest worst case on BTC (1.16) and is close to PROFILE on ETH (1.25 vs 1.23). It has no guarantee, however, and its strength depends on weeks being mild.
 
@@ -118,9 +120,11 @@ Findings:
 Sun et al.'s one-way rule, PROFILE and ADA-PO were run at λ = 0, 0.1, …, 1 on the same weeks, in time order and now including weeks that broke their range. We then compared ways of setting λ each week:
 
 - **fixed:** one λ for every week;
-- **follow-the-leader:** the λ with the best average so far;
+- **follow-the-leader:** the λ with the best mean share of the best price so far;
 - **Hedge:** multiplicative weights over the 11 settings, with the standard rate `η = √(8 ln K / T)`. The coin is *split* across the settings by their weights. Revenue is linear in the amount sold, so the split is itself a valid selling rule, and by Jensen's inequality its ratio is never worse than the weighted average of its parts' ratios. It therefore keeps their worst-case guarantees.
-- **best in hindsight:** the single λ that turned out best, as a yardstick.
+- **best in hindsight:** the single λ with the best mean share of the best price over all weeks, as a yardstick.
+
+A method's **regret** is its total loss minus the total loss of the best single λ in hindsight. The loss of a week is the share of the best price that was missed (1 − revenue / best price). So regret divided by the number of weeks is exactly how far the method's mean share is below the best λ's. This is the usual definition for Hedge. Sun et al. (2021, Figure 3c–d) also judge their learned λ by average normalised profit and by regret against the best static λ.
 
 Sun et al. (2021) also learn λ online in their experiment, but with a different method: the adversarial Lipschitz algorithm of Maillard & Munos (2010). The three methods above are our own choice and are not a rerun of theirs.
 
@@ -135,11 +139,13 @@ Sun et al.'s one-way rule with the gradient-boosted 0.3-quantile forecast, mean 
 | Hedge | 1.057 / 1.304 | 1.070 / 1.331 | 1.077 / 1.561 | 1.093 / 1.561 |
 | Best in hindsight | 1.056 / 1.421 | 1.060 / 1.256 | 1.075 / 1.561 | 1.088 / 1.561 |
 
+The yardstick is chosen by mean share, so another row can have a slightly lower mean *ratio*. This happens in 8 of the 36 settings, by at most 0.0011.
+
 Findings:
 
 1. **No single λ is right.** Across 36 settings (3 rules × 2 forecasters × 3 crash levels × 2 assets), the best λ in hindsight ranges from 0 to 1.
 2. **Full trust (λ = 0) is the risky choice** for Sun et al.'s rule and ADA-PO: whenever crashes happen, it has their worst tail. PROFILE is the exception: on BTC its worst week is slightly worse at λ = 1 (1.342 to 1.357) than at λ = 0 (1.246 to 1.314).
-3. **Hedge is the safest learned choice.** Its weighted λ stays between 0.47 and 0.56 on average in every setting, and its worst week was never worse than the worst of the three fixed settings in any of the 36. Its regret stayed far inside its bound (at most 2.06 against 17.07): the bound is loose because the weekly differences between λ settings are tiny.
+3. **Hedge is the safest learned choice.** Its weighted λ stays between 0.47 and 0.56 on average in every setting, and its worst week was never worse than the worst of the three fixed settings in any of the 36. Its regret stayed far inside its bound: at most 2.06 against 17.07 in total over the 243 weeks, which is 0.85% against 7.0% of the best price per week. The bound is loose because the weekly differences between λ settings are tiny.
 4. **Follow-the-leader chases noise.** Under crashes it can match the yardstick, but on BTC with no crash it has the worst mean of all methods in 5 of the 6 rule and forecaster pairs.
 5. **PROFILE barely depends on λ.** Its ±10% profile shape matters more than its robustness level.
 6. The ETH worst case of 1.561 for every method comes from a week that broke its trailing range, where no guarantee applies.
@@ -157,7 +163,7 @@ Findings:
 
 ```bash
 pip install -e ".[test,ml]"
-pytest -q                                              # 218 tests
+pytest -q                                              # over 350 tests
 python examples/week4_forecasts.py --start 2021-01 --end 2025-11
 python examples/week5_benchmark.py --symbols BTCUSDT ETHUSDT --start 2021-01 --end 2025-11 --out results
 python examples/week5b_lambda.py   --symbols BTCUSDT ETHUSDT --start 2021-01 --end 2025-11 --out results

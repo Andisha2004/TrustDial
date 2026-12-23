@@ -132,8 +132,8 @@
         </tr></thead><tbody></tbody></table></div>
       <ul class="small muted cols">
         <li><b>Uses forecast:</b> whether the rule looks at the forecast.</li>
-        <li><b>Average week, Bad 1-in-20 week, Worst week:</b> the share of the best price the rule got on an average week, on a week worse than 19 out of 20, and on its very worst week. Higher is better.</li>
-        <li><b>Ratio: average, Ratio: worst:</b> the same scores written as researchers do (best price ÷ the rule's average selling price). 1 is perfect; higher is worse.</li>
+        <li><b>Average week, Bad 1-in-20 week, Worst week:</b> the share of the best price the rule got on average over the weeks, on a week worse than 19 out of 20, and on its very worst week. Higher is better.</li>
+        <li><b>Ratio: average, Ratio: worst:</b> the score as researchers write it (best price ÷ the rule's average selling price). 1 is perfect; higher is worse. Each average is taken over the weekly scores, so 1 ÷ the average ratio is a little lower than the average share.</li>
         <li><b>Broken promises:</b> the number of in-range weeks where the rule did worse than its proven guarantee (a <a class="term" href="glossary.html#broken-promise">broken promise</a>). Every row should say 0.</li>
       </ul>
       <p class="note" id="tableNote"></p>
@@ -147,7 +147,7 @@
         <li><b>The range [L, U].</b> Each week's lowest and highest possible price is taken from the past four weeks, widened by 10%. It is known in advance, like a real seller's guess, but real prices can break it. The proven promises only hold for weeks inside the range, so those are shown by default.</li>
         <li><b>The forecasts</b> of each week's highest price, all made from past data only: last week's high (Sun et al.'s choice); gradient-boosted trees on volatility, range and momentum, retrained every four weeks; and the same trees aimed at the 30% quantile, so that they lean low, since forecasting too high is the costly mistake for a seller.</li>
         <li><b>The crash tests.</b> Each week, with the chance shown, its prices drop to L. In our test the last 10% of the week drops; in Sun et al.'s test (their Section 5) only the last price drops. Every rule sees the same crashed weeks.</li>
-        <li><b>The score.</b> The ratio is the week's highest price divided by the rule's average selling price, so lower is better and 1 is perfect. The share of the best price is 1 ÷ ratio. The rules that sell in one go (following the forecast, the reservation price and Sun et al.'s sell-all-at-once rule) solve a slightly different problem from the rules that sell gradually, so their proven bounds differ.</li>
+        <li><b>The score.</b> The ratio is the week's highest price divided by the rule's average selling price, so lower is better and 1 is perfect. For one week, the share of the best price is 1 ÷ ratio. For the average week, we work out each week's share first and then average the shares. The rules that sell in one go (following the forecast, the reservation price and Sun et al.'s sell-all-at-once rule) solve a slightly different problem from the rules that sell gradually, so their proven bounds differ.</li>
         <li><b>Limits.</b> No fees, slippage or market impact; any fraction can be sold at the 5-minute close. Two coins on one exchange, and one random seed for the crashes.</li>
       </ul>
       <p class="small muted">Made by <code>examples/week5_benchmark.py</code>; saved in <code>results/benchmark_summary.csv</code> and <code>results/benchmark_summary_sun_crash.csv</code>.</p>
@@ -187,19 +187,19 @@
       </div>
       <div class="card chart">
         <h3>The ways of choosing λ</h3>
+        <p class="sub">Regret is what you lose by not knowing the best λ in advance, in cents per $1 of the best price. Smaller is better.</p>
         <div class="table-wrap"><table class="nice" id="lamTable">
-          <thead><tr><th>How λ is chosen</th><th class="num">Average λ</th><th class="num"><a class="term" href="glossary.html#regret">Regret</a></th></tr></thead><tbody></tbody></table></div>
+          <thead><tr><th>How λ is chosen</th><th class="num">Average λ</th><th class="num"><a class="term" href="glossary.html#regret">Regret</a><br>(cents per $1)</th></tr></thead><tbody></tbody></table></div>
         <ul class="small methods">
           <li><b>Fixed:</b> one λ for every week.</li>
-          <li><b>Follow the leader:</b> each week, the λ with the best average so far.</li>
+          <li><b>Follow the leader:</b> each week, the λ with the best average share so far.</li>
           <li><b>Hedge:</b> spreads the coin over eleven settings, with more on those that did well so far.</li>
           <li><b>Best in hindsight:</b> the single best λ, known only afterwards. It is the yardstick.</li>
         </ul>
         <details class="more"><summary>What the columns mean</summary>
-        <ul class="small muted cols"><li><b>Average λ:</b> the trust dial setting each method used, on average over the weeks (0 = full trust, 1 = ignore the forecast).</li><li><b>Regret:</b> how much worse in total the method did than the single best fixed λ, which you could only know afterwards. Smaller is better; 0 is the best possible.</li></ul>
+        <ul class="small muted cols"><li><b>Average λ:</b> the trust dial setting each method used, on average over the weeks (0 = full trust, 1 = ignore the forecast).</li><li><b>Regret:</b> how much you lost by not knowing the best λ in advance. It is the average week of the best single λ minus the average week of this method, in cents for every $1 of the week's best price. Smaller is better. 0 means the method did as well as the best single λ.</li></ul>
         <p class="note" id="lamNote"></p>
         </details>
-        
       </div>
     </div>
     <details class="formula">

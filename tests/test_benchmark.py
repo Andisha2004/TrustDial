@@ -5,7 +5,7 @@ import pytest
 
 from trustdial import AdaPO, gbm_path, rolling_windows, run
 from trustdial.benchmark import (
-    AdaPOAtLambda, ProfileAtLambda, default_rules, robustness_for, run_benchmark, summarize,
+    AdaPOAtLambda, ProfileAtLambda, Row, default_rules, robustness_for, run_benchmark, summarize,
 )
 from trustdial.bounds import sun_one_way_tradeoff
 from trustdial.predictors import LastWindowMax
@@ -65,3 +65,10 @@ def test_crash_depth_option(setup):
                          crash_probs=(1.0,), crash_to=0.8)
     for r in rows:
         assert r.ratio >= 1.0 and not math.isnan(r.ratio)
+
+
+def test_mean_share_averages_the_weekly_shares():
+    def row(week, ratio):
+        return Row("X", "-", 0.0, "r", "one-way", week, 4.0, True, ratio, 1.0, ratio, math.nan, math.nan)
+    s = summarize([row(0, 1.0), row(1, 2.0)])[0]  # shares 100% and 50%
+    assert s["mean"] == pytest.approx(1.5) and s["mean_share"] == pytest.approx(0.75)

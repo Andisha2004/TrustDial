@@ -37,7 +37,7 @@ def test_the_home_pitch_numbers_match_the_saved_results():
         assert f"<b>{v}%</b>" in home
     assert "worst week out of 243 real Bitcoin weeks" in home and "last week's high as the forecast" in home
     rows = json.loads((SITE / "data" / "results_conversion.json").read_text())["benchmark"]["ours"]
-    calm = [100 / e["in_range"]["mean"] for e in rows if e["crash"] == 0]
+    calm = [100 * e["in_range"]["mean_share"] for e in rows if e["crash"] == 0]
     assert round(min(calm)) == 94 and round(max(calm)) == 96 and "94–96%" in home
 
 

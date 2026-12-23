@@ -21,7 +21,7 @@ def test_all_week_numbers_are_the_saved_summary(test):
     for s in summ:
         e = got[(s["asset"], s["forecaster"], float(s["crash_prob"]), s["rule"])]
         assert e["family"] == s["family"] and e["all"]["n"] == int(s["n"])
-        for k in ("mean", "p95", "worst"):
+        for k in ("mean", "mean_share", "p95", "worst"):
             assert e["all"][k] == pytest.approx(float(s[k]), abs=1e-6)
         assert e["all"]["violations"] == int(s["bound_violations"]) == 0
         assert e["in_range"]["n"] == int(s["in_range_weeks"])
@@ -60,7 +60,7 @@ def test_lambda_study_is_the_saved_csv_and_backs_the_page_text():
     assert len(DATA["lambda_study"]) == len(saved)
     for e, s in zip(DATA["lambda_study"], saved):
         assert (e["asset"], e["family"], e["method"]) == (s["asset"], s["family"], s["method"])
-        for k in ("mean", "p95", "worst", "mean_lambda", "regret"):
+        for k in ("mean", "mean_share", "p95", "worst", "mean_lambda", "regret"):
             assert e[k] == pytest.approx(float(s[k]), abs=1e-6)
     # the claims written on the page
     groups = {}
@@ -80,6 +80,25 @@ def test_lambda_study_is_the_saved_csv_and_backs_the_page_text():
         for crash in (0.1, 0.3):
             g = groups[("BTCUSDT", fc, crash, "profile")]
             assert g["fixed lam=1"]["worst"] > g["fixed lam=0"]["worst"]
+
+
+def test_average_share_and_regret_agree():
+    """The page's "average week" is the mean of the weekly shares, so the best λ in hindsight has the highest one
+    of the fixed settings, and regret per week is exactly the gap between two of the averages on the page."""
+    groups = {}
+    for e in DATA["lambda_study"]:
+        groups.setdefault((e["asset"], e["forecaster"], e["crash"], e["family"]), []).append(e)
+    for g in groups.values():
+        best = next(e for e in g if e["method"] == "best-in-hindsight")["mean_share"]
+        for e in g:
+            assert e["regret"] / e["weeks"] == pytest.approx(best - e["mean_share"], abs=2e-6)
+            assert e["mean_share"] <= best + 1e-6
+    for test in DATA["benchmark"].values():
+        for e in test:
+            for st in (e["all"], e["in_range"]):
+                assert 1 / st["mean"] <= st["mean_share"] + 1e-6 and 1 / st["worst"] <= st["mean_share"] <= 1
+    js = (SITE / "assets" / "results.js").read_text()
+    assert not re.search(r"(share|pct)\([\w.]*mean\)", js), "an average share must come from mean_share, not 1 / mean ratio"
 
 
 def test_page_credits_the_data_and_loads_its_files():
